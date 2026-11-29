@@ -7,68 +7,105 @@
 script = ExtResource("1_line")
 speaker = &"player"
 text = "Huh wha-"
+note = "GDD Opening"
 
 [sub_resource type="Resource" id="Line_02"]
 script = ExtResource("1_line")
 speaker = &"god"
 text = "Hello my child"
+note = "GDD Opening"
 
 [sub_resource type="Resource" id="Line_03"]
 script = ExtResource("1_line")
 speaker = &"player"
 text = "God, is that you? What happened to me?"
+note = "GDD Opening"
 
 [sub_resource type="Resource" id="Line_04"]
 script = ExtResource("1_line")
 speaker = &"god"
 text = "You had an accident"
+note = "GDD Opening"
 
 [sub_resource type="Resource" id="Line_05"]
 script = ExtResource("1_line")
 speaker = &"player"
 text = "I remember at the Radical totally tubular extreme skateboardz competition. I wiped out."
+note = "GDD Opening"
 
 [sub_resource type="Resource" id="Line_06"]
 script = ExtResource("1_line")
 speaker = &"player"
 text = "What happened to me, why are you here!?!?"
+note = "GDD Opening"
 
 [sub_resource type="Resource" id="Line_07"]
 script = ExtResource("1_line")
 speaker = &"god"
 text = "I'm a defensive measure your brain has created to lessen the blow"
+note = "GDD Opening"
 
 [sub_resource type="Resource" id="Line_08"]
 script = ExtResource("1_line")
 speaker = &"player"
 text = "Lessen the blow?"
+note = "GDD Opening"
 
 [sub_resource type="Resource" id="Line_09"]
 script = ExtResource("1_line")
 speaker = &"god"
 text = "Your leg snapped, it'll never heal properly. This is the end of your skateboarding career."
+note = "GDD Opening"
 
 [sub_resource type="Resource" id="Line_10"]
 script = ExtResource("1_line")
 speaker = &"player"
-text = "No. NO NO NO NO NO. I REFUSE. I'LL FIND A WAY I'LL DO IT."
+text = "No"
+note = "GDD Opening"
 
 [sub_resource type="Resource" id="Line_11"]
 script = ExtResource("1_line")
 speaker = &"god"
-text = "Do you truly believe you can shift the fates and become a skater once more."
+text = "I'm sorry I have to say this but it's the truth"
+note = "GDD Opening"
 
 [sub_resource type="Resource" id="Line_12"]
 script = ExtResource("1_line")
 speaker = &"player"
-text = "I'll do it. I have to. It's all I've ever been good at."
+text = "NO. SKATEBOARDING IS ALL I HAVE. IT'S ALL I'VE KNOWN."
+note = "GDD Opening"
 
 [sub_resource type="Resource" id="Line_13"]
 script = ExtResource("1_line")
 speaker = &"god"
+text = "I understand my child bu-"
+note = "GDD Opening"
+
+[sub_resource type="Resource" id="Line_14"]
+script = ExtResource("1_line")
+speaker = &"player"
+text = "NO BUTS. I don't give a shit what happens, I'll become the best skateboarder regardless of what happened."
+note = "GDD Opening"
+
+[sub_resource type="Resource" id="Line_15"]
+script = ExtResource("1_line")
+speaker = &"god"
+text = "Do you truly believe you can shift the fates and become a skater once more?"
+note = "GDD Opening"
+
+[sub_resource type="Resource" id="Line_16"]
+script = ExtResource("1_line")
+speaker = &"player"
+text = "I ca- no. I will do it."
+note = "GDD Opening"
+
+[sub_resource type="Resource" id="Line_17"]
+script = ExtResource("1_line")
+speaker = &"god"
 text = "Well then I'll watch you on your journey. As you shift the fates and become a god of skateboarding."
+note = "GDD Opening"
 
 [resource]
 script = ExtResource("2_seq")
 id = &"opening"
-lines = Array[ExtResource("1_line")]([SubResource("Line_01"), SubResource("Line_02"), SubResource("Line_03"), SubResource("Line_04"), SubResource("Line_05"), SubResource("Line_06"), SubResource("Line_07"), SubResource("Line_08"), SubResource("Line_09"), SubResource("Line_10"), SubResource("Line_11"), SubResource("Line_12"), SubResource("Line_13")])
+lines = Array[ExtResource("1_line")]([SubResource("Line_01"), SubResource("Line_02"), SubResource("Line_03"), SubResource("Line_04"), SubResource("Line_05"), SubResource("Line_06"), SubResource("Line_07"), SubResource("Line_08"), SubResource("Line_09"), SubResource("Line_10"), SubResource("Line_11"), SubResource("Line_12"), SubResource("Line_13"), SubResource("Line_14"), SubResource("Line_15"), SubResource("Line_16"), SubResource("Line_17")])

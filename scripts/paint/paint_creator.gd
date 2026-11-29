@@ -15,13 +15,21 @@ extends Node3D
 ## paint the rig already shows. Tools: the brush draws a continuous line (opacity, edge
 ## softness and a mirror that paints the other side too), the bucket floods the connected
 ## area of one colour (or the whole part, [enum FillMode]), the eraser paints back to the
-## unpainted look, the eyedropper takes a colour off the model and the finish tool gives the
-## clicked part a material finish ([PaintFinish]) and then goes back to the paint tool.
-## Each stroke, fill or finish is one undo step (Ctrl+Z). A left drag off the model, or a
-## right drag anywhere, turns the view; the wheel zooms. A ring under the mouse shows the
-## brush at the size it paints. Keys: B brush, F fill, E eraser, I eyedropper (or
-## Alt+click), M finish, X mirror, [ and ] brush size.
-## [br]Done stores the painted textures and finishes in [member appearance] (loaded from
+## unpainted look and the eyedropper takes a colour off the model. Each stroke or fill is
+## one undo step (Ctrl+Z). A left drag off the model, or a right drag anywhere, turns the
+## view; the wheel zooms. A ring under the mouse shows the brush at the size it paints.
+## Keys: B brush, F fill, E eraser, I eyedropper (or Alt+click), X mirror, [ and ] brush
+## size, P / Shift+P the next / last pose.
+## [br]Painting yourself, the Pose button ([method step_pose]) holds the rider in a still pose
+## ([constant PAINT_POSES]: crouch, ollie, grabs, flips part way round, grind...) so parts the
+## standing pose hides can be reached; the rig runs just long enough to settle into it, then
+## stands still again and picking follows the drawn pose. Done gives the rider back unposed.
+## [br]Painting the board, the orbit is centred on the board, fitted to the free space right of
+## the panel, and passes through the floor so the underside can be painted too.
+## [br]A controller works it too ([PadPointer]): the left stick moves the pointer and Cross
+## clicks / paints, the right stick turns the view, L2 / R2 zoom, Square steps the tool,
+## Triangle mirrors, L1 / R1 brush size, Circle undoes and d-pad right / left change the pose.
+## [br]Done stores the painted textures in [member appearance] (loaded from
 ## [member save_path] when none is given, so the whole saved look is kept), saves it when
 ## [member save_path] is set and emits [signal finished].
 ## [br]The tools sit in a side panel in the gods' style (Cinzel headings, warm light);
@@ -35,11 +43,11 @@ extends Node3D
 signal finished(appearance: Appearance)
 
 enum Mode { PLAYER, BOARD }
-enum Tool { BRUSH, FILL, ERASER, PICK, FINISH }
+enum Tool { BRUSH, FILL, ERASER, PICK }
 ## What the fill tool floods: the connected area of the clicked colour, or the whole part.
 enum FillMode { CONNECTED, WHOLE_PART }
 
-## The tools that put paint on (the eyedropper and finish tool go back to the last of them).
+## The tools that put paint on (the eyedropper goes back to the last of them).
 const PAINT_TOOLS: Array[Tool] = [Tool.BRUSH, Tool.FILL, Tool.ERASER]
 const RIG_SCENE := preload("res://scenes/player/skater_rig.tscn")
 const BODY_PATH := ^"TrickPivot/Body"
@@ -48,34 +56,67 @@ const TITLES: Dictionary[Mode, String] = {
 	Mode.PLAYER: "Paint yourself",
 	Mode.BOARD: "Paint your board",
 }
+## Space (px) between the tool panel and the hint beside it.
+const HINT_GAP := 16.0
 const HINT_TURN := "drag the sky or right drag to turn  ·  wheel to zoom"
+## The hint while a controller is in use.
+const PAD_HINT := "Left stick moves the pointer, Cross paints  ·  right stick turns  ·  " \
+		+ "L2 / R2 zoom  ·  Square tool  ·  Triangle mirror  ·  L1 / R1 size  ·  Circle undo" \
+		+ "  ·  d-pad pose"
+## Poses the Pose button steps through when painting yourself: the first stands on the board,
+## the rest are [constant FreeCamMode.POSES] by name (their [method SkaterRig.hold_photo_pose]
+## setups).
+const STANDING_POSE := "Standing"
+const PAINT_POSES: Array[String] = [STANDING_POSE, "Crouch", "Ollie", "Indy", "Method",
+	"Stalefish", "Christ Air", "Superman", "Kickflip", "Back Flip", "Grind", "Push", "Carve"]
+const POSE_TEXT := "Pose: %s"
+## Seconds the rig runs after a pose is picked so it settles into it (as in free cam).
+const POSE_SETTLE_SECONDS := FreeCamMode.POSE_SETTLE_SECONDS
+## Board view: margin round the board's bounding sphere when fitting it to the free space.
+const BOARD_FIT_MARGIN := 1.08
+## Controller view turning (px of drag per second at full stick) and zoom (notches / s).
+const PAD_TURN_SPEED := 900.0
+const PAD_ZOOM_SPEED := 4.0
+const PAD_DEADZONE := 0.2
+## The tools in the order Square steps through them.
+const PAD_TOOL_ORDER: Array[Tool] = [Tool.BRUSH, Tool.FILL, Tool.ERASER, Tool.PICK]
 const HINTS: Dictionary[Mode, String] = {
 	Mode.PLAYER: "Drag on yourself to paint  ·  " + HINT_TURN,
 	Mode.BOARD: "Drag on the board to paint  ·  " + HINT_TURN,
 }
-## What the panel says once a finish went on: the whole shown half, or one part.
-const FINISH_DONE_TEXT: Dictionary[Mode, String] = {
-	Mode.PLAYER: "Whole body is now %s",
-	Mode.BOARD: "Whole board is now %s",
+## The panel's colours in each level, keyed by the level scene's file name, taken from that
+## level's own look: the stone's dark and light tones, the accent (inlay, headings, the lit
+## choice), how much the stone shows strata and how many glowing motes float in it (and
+## their colour).
+const LEVEL_LOOKS: Dictionary[String, Dictionary] = {
+	"intro": {
+		"dark": Color(0.17, 0.0, 0.07), "light": Color(0.5, 0.03, 0.22),
+		"accent": Color(1.0, 0.45, 0.62), "strata": 0.08, "motes": 1.0,
+		"mote": Color(0.95, 0.12, 0.42),
+	},
+	"level_1": {
+		"dark": Color(0.2, 0.15, 0.1), "light": Color(0.62, 0.5, 0.36),
+		"accent": Color(0.78, 0.9, 1.0), "strata": 0.3, "motes": 0.0,
+		"mote": Color.WHITE,
+	},
+	"level_2": {
+		"dark": Color(0.02, 0.04, 0.2), "light": Color(0.11, 0.18, 0.58),
+		"accent": Color(0.98, 0.78, 0.3), "strata": 0.1, "motes": 0.0,
+		"mote": Color.WHITE,
+	},
+	"level_3": {
+		"dark": Color(0.0, 0.0, 0.22), "light": Color(0.06, 0.06, 0.62),
+		"accent": Color(1.0, 0.38, 0.88), "strata": 0.1, "motes": 0.6,
+		"mote": Color(1.0, 0.29, 0.87),
+	},
 }
-const PART_FINISH_DONE_TEXT := "That part is now %s"
-## Seconds a confirmation stays in the hint line.
-const CONFIRM_SECONDS := 2.5
-## The studio sky lent to the view where the world has no sky of its own, so glossy, metal
-## and chrome finishes have something to reflect: its top, horizon and ground colours.
-const STUDIO_SKY_TOP := Color(0.62, 0.64, 0.7)
-const STUDIO_SKY_HORIZON := Color(0.95, 0.92, 0.86)
-const STUDIO_GROUND := Color(0.08, 0.08, 0.1)
-const FINISH_ALL_TEXT: Dictionary[Mode, String] = {
-	Mode.PLAYER: "Whole body %s",
-	Mode.BOARD: "Whole board %s",
-}
+## The look the panel wears outside any level (the paint screen on its own).
+const DEFAULT_LOOK := "level_2"
 const TOOL_NAMES: Dictionary[Tool, String] = {
 	Tool.BRUSH: "Brush  ·  B",
 	Tool.FILL: "Paint bucket  ·  F",
 	Tool.ERASER: "Eraser  ·  E",
 	Tool.PICK: "Eyedropper  ·  I",
-	Tool.FINISH: "Click a part to make it %s  ·  M",
 }
 ## The two parts that mirror each other in each mode: the mirror plane runs between them.
 const MIRROR_PAIRS: Dictionary[Mode, Array] = {
@@ -103,14 +144,14 @@ const ICON_BRUSH := ""
 const ICON_FILL := ""
 const ICON_ERASER := ""
 const ICON_PICK := ""
-const ICON_FINISH := ""
 const ICON_UNDO := ""
 const ICON_DOT := ""
-## Cinzel weight of the headings and Done.
-const HEADING_WEIGHT := 600
-## Metadata keys: a recent-colour chip's colour, a finish button's finish.
+## Cinzel weight of the headings and Done (heavy, so they survive the CRT scanlines).
+const HEADING_WEIGHT := 900
+## Inter weight of the panel's small text.
+const PANEL_TEXT_WEIGHT := 700
+## Metadata key: a recent-colour chip's colour.
 const META_CHIP_COLOR := &"chip_color"
-const META_FINISH := &"finish"
 ## Brush diameter limits (m) and the change per [ or ] key press (a factor).
 const MIN_BRUSH := 0.01
 const MAX_BRUSH := 0.16
@@ -139,9 +180,6 @@ const PALETTE_GAP := 12.0
 ## Microseconds per frame a paint-bucket click pours its fill for (the rest of the frame
 ## stays free, so a big fill flows in instead of freezing the game).
 const FILL_STEP_USEC := 6000
-## Finish buttons: their swatch ball's diameter (px) and text size.
-const SWATCH_SIZE := 18
-const FINISH_FONT_SIZE := 13
 
 ## Which part of the rig is painted.
 @export var mode: Mode = Mode.PLAYER:
@@ -181,12 +219,6 @@ const FINISH_FONT_SIZE := 13
 		mirror = value
 		if is_node_ready():
 			mirror_check.set_pressed_no_signal(value)
-## The finish the finish tool gives a part ([PaintFinish] id).
-@export var finish_choice: StringName = PaintFinish.GLOSS:
-	set(value):
-		finish_choice = value
-		if is_node_ready():
-			_sync_finish_buttons()
 ## Undo steps kept.
 @export var max_undo: int = 32
 ## When set, Done also saves the appearance there (and a creator given no appearance starts
@@ -205,7 +237,7 @@ var target_rig: Node3D = null
 var glide_from: Camera3D = null
 ## The texture painter of the shown half of the rig.
 var canvas: PaintCanvas
-## Strokes, fills and finishes that can still be undone.
+## Strokes and fills that can still be undone.
 var stroke_count: int:
 	get:
 		return canvas.undo_count if canvas != null else 0
@@ -221,10 +253,6 @@ var _last_screen: Vector2 = Vector2.ZERO
 var _has_last_screen: bool = false
 ## Hit of the last screen sample of the open stroke (empty: it missed the model).
 var _last_stroke_hit: Dictionary = {}
-## The colour the finish swatches show (they are redrawn only when the brush colour changes).
-var _swatch_color: Color = Color(0.0, 0.0, 0.0, 0.0)
-## Seconds the confirmation in the hint line has left (0: the hint shows).
-var _confirm_left: float = 0.0
 ## Visibility of the rig's body and board before painting, put back by [method finish].
 var _rig_visibility: Dictionary[NodePath, bool] = {}
 ## Process modes of the rig's animation players and skeletons before painting froze them,
@@ -236,8 +264,7 @@ var _finished: bool = false
 ## False until picking has been switched to the pose the rig is drawn with (it is recorded
 ## on the rig's first skeleton update after the canvas is made).
 var _pose_synced: bool = false
-## The paint tool to go back to after the eyedropper took a colour or the finish tool gave
-## a part its finish.
+## The paint tool to go back to after the eyedropper took a colour.
 var _paint_tool: Tool = Tool.BRUSH
 ## Mirror plane of the shown half: its frame (the shown node) and the plane's axis and
 ## position in that frame. Axis -1: no mirror pair found.
@@ -246,6 +273,12 @@ var _mirror_axis: int = -1
 var _mirror_at: float = 0.0
 ## Colour of the fill pouring in (remembered as a recent colour once it is in).
 var _pouring_color: Color = Color.WHITE
+## Index in [constant PAINT_POSES] of the pose the rider holds (0: standing).
+var pose_index: int = 0
+## Seconds the rig still runs to settle into the picked pose, and its process mode before.
+var _pose_settle_left: float = 0.0
+var _pose_settling: bool = false
+var _rig_mode_before_pose: Node.ProcessMode = Node.PROCESS_MODE_INHERIT
 
 @onready var preview: Node3D = $Preview
 @onready var orbit: OrbitCamera = $CameraPivot
@@ -256,7 +289,6 @@ var _pouring_color: Color = Color.WHITE
 @onready var fill_button: Button = %Fill
 @onready var eraser_button: Button = %Eraser
 @onready var pick_button: Button = %Eyedropper
-@onready var finish_tool_button: Button = %FinishTool
 @onready var tool_name_label: Label = %ToolName
 @onready var fill_modes: Control = %FillModes
 @onready var connected_button: Button = %Connected
@@ -271,11 +303,12 @@ var _pouring_color: Color = Color.WHITE
 @onready var opacity_slider: HSlider = %Opacity
 @onready var softness_slider: HSlider = %Softness
 @onready var mirror_check: BaseButton = %Mirror
-@onready var finish_grid: GridContainer = %Finishes
-@onready var finish_all_button: Button = %FinishAll
+@onready var pose_button: Button = %Pose
 @onready var undo_button: Button = %Undo
 @onready var done_button: Button = %Done
 @onready var brush_cursor: PaintCursor = %BrushCursor
+
+var _pad_pointer: PadPointer = null
 
 
 func _ready() -> void:
@@ -284,6 +317,9 @@ func _ready() -> void:
 	if appearance == null:
 		appearance = Appearance.new()
 	MouseCursor.release()
+	var stone := %Stone as Control
+	stone.resized.connect(func() -> void:
+		(stone.material as ShaderMaterial).set_shader_parameter(&"rect_size", stone.size))
 	_rig = target_rig
 	if _rig == null:
 		_rig = RIG_SCENE.instantiate() as Node3D
@@ -294,10 +330,18 @@ func _ready() -> void:
 			_rig_visibility[path] = part.visible
 	_freeze_rig()
 	_recent = STARTER_COLORS.duplicate()
+	_pad_pointer = PadPointer.new()
+	_pad_pointer.name = "PadPointer"
+	_pad_pointer.active = true
+	add_child(_pad_pointer)
+	InputBindings.device_changed.connect(_on_input_bindings_device_changed)
+	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	frame_panel.resized.connect(_fit_hint)
+	get_viewport().size_changed.connect(_fit_hint)
 	_connect_ui()
+	_wear_level_look()
 	_refresh_mode()
 	orbit.camera.make_current()
-	_lend_studio_sky()
 	if glide_from != null:
 		orbit.glide_from(glide_from, glide_seconds)
 
@@ -313,10 +357,8 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
-	if _confirm_left > 0.0:
-		_confirm_left -= delta
-		if _confirm_left <= 0.0:
-			hint_label.text = HINTS[mode]
+	_pad_view(delta)
+	_settle_pose(delta)
 	if canvas != null:
 		canvas.settle_warm_up()
 		canvas.flush()
@@ -357,6 +399,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var key := event as InputEventKey
 	if key != null and key.pressed and not key.echo and _handle_key(key):
+		get_viewport().set_input_as_handled()
+		return
+	var pad := event as InputEventJoypadButton
+	if pad != null and pad.pressed and _handle_pad_button(pad.button_index):
 		get_viewport().set_input_as_handled()
 
 
@@ -457,27 +503,7 @@ func pick_color_at(part_name: StringName, local_pos: Vector3, normal: Vector3) -
 	return _take_color(_hit_on_part(part_name, local_pos, normal))
 
 
-## Gives the part [param part_name] the finish [member finish_choice]. One undo step.
-func set_part_finish(part_name: StringName) -> bool:
-	var mesh := _shown_mesh(part_name)
-	return mesh != null and canvas.set_finish(mesh, finish_choice)
-
-
-## Gives every shown part the finish [member finish_choice]. One undo step.
-func set_finish_everywhere() -> bool:
-	return canvas.set_finish_all(_shown_meshes, finish_choice)
-
-
-## The finish the part [param part_name] wears now.
-func part_finish(part_name: StringName) -> StringName:
-	var mesh := _shown_mesh(part_name)
-	if mesh == null:
-		return PaintFinish.ORIGINAL
-	var layers := canvas.layers_of(mesh)
-	return layers[0].finish() if not layers.is_empty() else PaintFinish.ORIGINAL
-
-
-## Takes back the last stroke, fill or finish. False when there is nothing to undo.
+## Takes back the last stroke or fill. False when there is nothing to undo.
 func undo() -> bool:
 	_painting = false
 	_has_last_screen = false
@@ -715,12 +741,6 @@ func _begin_left_drag(pos: Vector2, alt: bool = false) -> void:
 		Tool.FILL:
 			_fill_hit(hit, true)
 			return
-		Tool.FINISH:
-			# One part per click, then back to painting (so the next drag paints over it).
-			set_part_finish(hit["part"])
-			_confirm(PART_FINISH_DONE_TEXT % PaintFinish.display_name(finish_choice))
-			tool = _paint_tool
-			return
 	begin_stroke()
 	_painting = true
 	_stroke_screen_to(pos)
@@ -748,10 +768,10 @@ func _handle_key(key: InputEventKey) -> bool:
 			tool = Tool.ERASER
 		KEY_I:
 			tool = Tool.PICK
-		KEY_M:
-			tool = Tool.FINISH
 		KEY_X:
 			mirror = not mirror
+		KEY_P:
+			step_pose(-1 if key.shift_pressed else 1)
 		KEY_BRACKETLEFT:
 			_set_brush_size(brush_size / BRUSH_KEY_FACTOR)
 		KEY_BRACKETRIGHT:
@@ -761,22 +781,92 @@ func _handle_key(key: InputEventKey) -> bool:
 	return true
 
 
+## A controller's tool buttons (see the class notes). Returns true when one was used.
+func _handle_pad_button(button: JoyButton) -> bool:
+	match button:
+		JOY_BUTTON_X:
+			var at := PAD_TOOL_ORDER.find(tool)
+			tool = PAD_TOOL_ORDER[(at + 1) % PAD_TOOL_ORDER.size()]
+		JOY_BUTTON_Y:
+			mirror = not mirror
+		JOY_BUTTON_B:
+			undo()
+		JOY_BUTTON_LEFT_SHOULDER:
+			_set_brush_size(brush_size / BRUSH_KEY_FACTOR)
+		JOY_BUTTON_RIGHT_SHOULDER:
+			_set_brush_size(brush_size * BRUSH_KEY_FACTOR)
+		JOY_BUTTON_DPAD_RIGHT:
+			step_pose(1)
+		JOY_BUTTON_DPAD_LEFT:
+			step_pose(-1)
+		_:
+			return false
+	return true
+
+
+## The controller's right stick turns the view and the triggers zoom (only while the
+## controller is the device in use).
+func _pad_view(delta: float) -> void:
+	if InputBindings.last_device != InputBindings.Device.PAD or _finished:
+		return
+	var device := InputBindings.last_pad
+	var stick := Vector2(Input.get_joy_axis(device, JOY_AXIS_RIGHT_X),
+			Input.get_joy_axis(device, JOY_AXIS_RIGHT_Y))
+	if stick.length() > PAD_DEADZONE:
+		orbit.rotate_by(stick * PAD_TURN_SPEED * delta)
+	var zoom := Input.get_joy_axis(device, JOY_AXIS_TRIGGER_RIGHT) \
+			- Input.get_joy_axis(device, JOY_AXIS_TRIGGER_LEFT)
+	if absf(zoom) > PAD_DEADZONE:
+		orbit.zoom_by(zoom * PAD_ZOOM_SPEED * delta)
+
+
+func _show_hint() -> void:
+	var on_pad := InputBindings.last_device == InputBindings.Device.PAD
+	hint_label.text = PAD_HINT if on_pad else HINTS[mode]
+	_fit_hint()
+
+
+## Keeps the hint in the strip right of the tool panel, wrapped to fit (it grows upward).
+func _fit_hint() -> void:
+	if not is_node_ready():
+		return
+	var right_of_panel := frame_panel.position.x + frame_panel.size.x + HINT_GAP
+	hint_label.offset_left = right_of_panel if frame_panel.visible else HINT_GAP
+	hint_label.offset_top = hint_label.offset_bottom \
+			- hint_label.get_combined_minimum_size().y
+
+
+func _on_input_bindings_device_changed(_device: int) -> void:
+	_show_hint()
+
+
 ## Moves the brush ring to the mouse; hidden over the panel and while turning the view.
 func _update_cursor() -> void:
 	var viewport := get_viewport()
-	var mouse := viewport.get_mouse_position()
-	var over_ui := viewport.gui_get_hovered_control() != null
+	# A controller's pointer is where the brush is (inside a level's view the viewport's
+	# mouse is not where the pushed events went).
+	var on_pad := _pad_pointer != null and _pad_pointer.in_use()
+	var mouse := _pad_pointer.position if on_pad else viewport.get_mouse_position()
+	var over_ui := _over_panels(mouse) if on_pad else viewport.gui_get_hovered_control() != null
 	if over_ui or _orbiting or _finished:
 		brush_cursor.visible = false
 		Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 		return
 	var hit := pick(mouse)
 	var at: Vector3 = hit["world"] if not hit.is_empty() else orbit.global_position
-	var shown := Color.WHITE if tool in [Tool.ERASER, Tool.FINISH] else brush_color
-	var point_only := tool in [Tool.FILL, Tool.PICK, Tool.FINISH]
+	var shown := Color.WHITE if tool == Tool.ERASER else brush_color
+	var point_only := tool in [Tool.FILL, Tool.PICK]
 	brush_cursor.show_at(mouse, brush_radius_px(at), shown, point_only)
 	Input.set_default_cursor_shape(Input.CURSOR_CROSS if not hit.is_empty()
 			else Input.CURSOR_ARROW)
+
+
+## True when [param point] (viewport pixels) is on the tool panel or the open palette.
+func _over_panels(point: Vector2) -> bool:
+	for panel: Control in [frame_panel, palette]:
+		if panel != null and panel.is_visible_in_tree() and panel.get_global_rect().has_point(point):
+			return true
+	return false
 
 
 ## Shifts the view so the model sits in the middle of the space right of the panel.
@@ -817,6 +907,10 @@ func _freeze_rig() -> void:
 func _restore_rig() -> void:
 	if _rig == null or not is_instance_valid(_rig):
 		return
+	_end_pose_settle()
+	var posed := _rig as SkaterRig
+	if posed != null and posed.holding_photo_pose():
+		posed.release_photo_pose()
 	for path: NodePath in _rig_visibility:
 		(_rig.get_node(path) as Node3D).visible = _rig_visibility[path]
 	for node: Node in _frozen_modes:
@@ -850,8 +944,8 @@ func _refresh_mode() -> void:
 	_shown_meshes = PaintCanvas.paintable_meshes(shown)
 	_find_mirror_plane(shown)
 	title_label.text = TITLES[mode]
-	hint_label.text = HINTS[mode]
-	_sync_finish_buttons()
+	pose_button.visible = mode == Mode.PLAYER and _rig is SkaterRig
+	_show_hint()
 	_frame_camera()
 
 
@@ -885,9 +979,97 @@ func _frame_camera() -> void:
 	# The view yaw is relative to the rig, so it frames the rider's front however it stands.
 	var rig_yaw := _rig.global_basis.get_euler().y
 	var size := bounds.get_longest_axis_size()
-	var pitch := VIEW_PITCH if mode == Mode.PLAYER else BOARD_VIEW_PITCH
+	# The board stands on the floor: the camera may pass through it to see the underside.
+	orbit.pass_floors = mode == Mode.BOARD
+	if mode == Mode.BOARD:
+		orbit.frame(bounds.get_center(), _board_fit_distance(bounds), rig_yaw + VIEW_YAW,
+				BOARD_VIEW_PITCH)
+		return
 	orbit.frame(bounds.get_center() + Vector3.DOWN * size * FOCUS_DROP, size * FRAME_MARGIN,
-			rig_yaw + VIEW_YAW, pitch)
+			rig_yaw + VIEW_YAW, VIEW_PITCH)
+
+
+## Camera distance at which the board's bounding sphere fits the free space right of the panel
+## (and the screen height) whichever way the orbit turns.
+func _board_fit_distance(bounds: AABB) -> float:
+	var view := get_viewport().get_visible_rect().size
+	var tan_half_v := tan(deg_to_rad(orbit.camera.fov) * 0.5)
+	var free_share := 0.5
+	if view.x > 0.0 and frame_panel.size.x > 0.0:
+		free_share = 1.0 - clampf(frame_panel.get_global_rect().end.x / view.x, 0.0, 0.5)
+	var aspect := view.x / maxf(view.y, 1.0) if view.x > 0.0 else 4.0 / 3.0
+	var tan_limit := minf(tan_half_v, tan_half_v * aspect * free_share)
+	var radius := bounds.size.length() * 0.5
+	return radius * BOARD_FIT_MARGIN / sin(atan(tan_limit))
+
+
+## Moves [param step] poses along [constant PAINT_POSES] (wrapping round).
+func step_pose(step: int) -> void:
+	set_pose(posmod(pose_index + step, PAINT_POSES.size()))
+
+
+## Holds the rider in pose [param index] of [constant PAINT_POSES] (0 stands on the board) and
+## lets the rig settle into it. Only when painting yourself on a [SkaterRig].
+func set_pose(index: int) -> void:
+	var rig := _rig as SkaterRig
+	if mode != Mode.PLAYER or rig == null or _finished:
+		return
+	if canvas != null:
+		canvas.end_stroke()
+	pose_index = clampi(index, 0, PAINT_POSES.size() - 1)
+	var pose_name := PAINT_POSES[pose_index]
+	pose_button.text = POSE_TEXT % pose_name
+	if pose_index == 0:
+		rig.release_photo_pose()
+	else:
+		rig.hold_photo_pose(_pose_setup(pose_name))
+	_begin_pose_settle()
+
+
+static func _pose_setup(pose_name: String) -> Dictionary:
+	for entry: Dictionary in FreeCamMode.POSES:
+		if entry["name"] == pose_name:
+			return entry["setup"]
+	return {}
+
+
+## Lets the frozen rig run (also while the game is paused) so it settles into the new pose.
+func _begin_pose_settle() -> void:
+	if not _pose_settling:
+		_rig_mode_before_pose = _rig.process_mode
+	_pose_settling = true
+	_pose_settle_left = POSE_SETTLE_SECONDS
+	_rig.process_mode = Node.PROCESS_MODE_ALWAYS
+	_rig.set_process(true)
+	for node: Node in _frozen_modes:
+		if node is AnimationMixer and is_instance_valid(node):
+			node.process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func _settle_pose(delta: float) -> void:
+	if _pose_settle_left <= 0.0:
+		return
+	_pose_settle_left -= delta
+	if _pose_settle_left <= 0.0:
+		_end_pose_settle()
+	# Picking follows the pose being drawn (and the one it ends on).
+	if canvas != null:
+		canvas.refresh_pose()
+
+
+## Holds the rig still again in the pose it settled into.
+func _end_pose_settle() -> void:
+	if not _pose_settling:
+		return
+	_pose_settling = false
+	_pose_settle_left = 0.0
+	if not is_instance_valid(_rig):
+		return
+	_rig.process_mode = _rig_mode_before_pose
+	_rig.set_process(false)
+	for node: Node in _frozen_modes:
+		if node is AnimationMixer and is_instance_valid(node):
+			node.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 func _connect_ui() -> void:
@@ -897,15 +1079,15 @@ func _connect_ui() -> void:
 	for heading: Node in get_tree().get_nodes_in_group(&"paint_heading"):
 		if is_ancestor_of(heading):
 			(heading as Control).add_theme_font_override(&"font", heading_font)
-	var ui_font := FontLibrary.ui_font()
+	var ui_font := FontLibrary.ui_font(PANEL_TEXT_WEIGHT)
 	for label: Node in get_tree().get_nodes_in_group(&"paint_text"):
 		if is_ancestor_of(label):
 			(label as Control).add_theme_font_override(&"font", ui_font)
+	_dress_chrome()
 	brush_button.text = ICON_BRUSH
 	fill_button.text = ICON_FILL
 	eraser_button.text = ICON_ERASER
 	pick_button.text = ICON_PICK
-	finish_tool_button.text = ICON_FINISH
 	undo_button.text = ICON_UNDO
 	size_small.text = ICON_DOT
 	size_large.text = ICON_DOT
@@ -913,7 +1095,6 @@ func _connect_ui() -> void:
 	fill_button.pressed.connect(func() -> void: tool = Tool.FILL)
 	eraser_button.pressed.connect(func() -> void: tool = Tool.ERASER)
 	pick_button.pressed.connect(func() -> void: tool = Tool.PICK)
-	finish_tool_button.pressed.connect(func() -> void: tool = Tool.FINISH)
 	connected_button.pressed.connect(_choose_fill.bind(FillMode.CONNECTED))
 	whole_part_button.pressed.connect(_choose_fill.bind(FillMode.WHOLE_PART))
 	_sync_tool_buttons()
@@ -934,8 +1115,9 @@ func _connect_ui() -> void:
 	softness_slider.value_changed.connect(func(value: float) -> void: brush_softness = value)
 	mirror_check.set_pressed_no_signal(mirror)
 	mirror_check.toggled.connect(func(on: bool) -> void: mirror = on)
-	_build_finish_buttons()
-	finish_all_button.pressed.connect(_on_finish_all_pressed)
+	pose_button.text = POSE_TEXT % PAINT_POSES[pose_index]
+	pose_button.pressed.connect(func() -> void:
+		step_pose(-1 if Input.is_key_pressed(KEY_SHIFT) else 1))
 	undo_button.pressed.connect(undo)
 	done_button.pressed.connect(finish)
 	palette.visible = false
@@ -944,13 +1126,57 @@ func _connect_ui() -> void:
 	UiSounds.wire(frame_panel)
 
 
+## The key of [constant LEVEL_LOOKS] for the level the paint screen opened in (the level
+## above the painted rig, or above the paint screen), or [constant DEFAULT_LOOK].
+func level_look() -> String:
+	var node: Node = target_rig if target_rig != null else self
+	while node != null:
+		if node is LevelController:
+			var key := node.scene_file_path.get_file().get_basename()
+			return key if LEVEL_LOOKS.has(key) else DEFAULT_LOOK
+		node = node.get_parent()
+	return DEFAULT_LOOK
+
+
+## The Chrome Halo panel ([ChromeKit]): the brushed chrome slab comes from the scene; here
+## the title turns chrome and every label on the slab is inked dark, which reads through the
+## CRT filter (the old pale-on-stone text did not).
+func _dress_chrome() -> void:
+	ChromeKit.chrome_label(title_label, true, 3)
+	for node: Node in frame_panel.find_children("*", "Label", true, false):
+		if node != title_label:
+			ChromeKit.ink_label(node as Label)
+	(%TitleRule as CanvasItem).visible = false
+
+
+## Tints the panel's accents like the level it opened in ([method level_look]). The text stays
+## inked on the chrome; only the choice lights and the colour flyout take the level's accent.
+func _wear_level_look() -> void:
+	var look: Dictionary = LEVEL_LOOKS[level_look()]
+	var accent: Color = look["accent"]
+	var stone := (%Stone as Control).material as ShaderMaterial
+	stone.set_shader_parameter(&"stone_dark", look["dark"])
+	stone.set_shader_parameter(&"stone_light", look["light"])
+	stone.set_shader_parameter(&"gold", accent)
+	stone.set_shader_parameter(&"strata_amount", look["strata"])
+	stone.set_shader_parameter(&"motes", look["motes"])
+	stone.set_shader_parameter(&"mote_color", look["mote"])
+	for node in frame_panel.find_children("*", "Button", true, false):
+		if node is PaintChoiceButton:
+			(node as PaintChoiceButton).light_color = accent
+	var flyout := palette.get_theme_stylebox(&"panel").duplicate() as StyleBoxFlat
+	if flyout != null:
+		flyout.border_color = accent
+		flyout.bg_color = (look["dark"] as Color)
+		palette.add_theme_stylebox_override(&"panel", flyout)
+
+
 func _sync_tool_buttons() -> void:
 	brush_button.set_pressed_no_signal(tool == Tool.BRUSH)
 	fill_button.set_pressed_no_signal(tool == Tool.FILL)
 	eraser_button.set_pressed_no_signal(tool == Tool.ERASER)
 	pick_button.set_pressed_no_signal(tool == Tool.PICK)
-	finish_tool_button.set_pressed_no_signal(tool == Tool.FINISH)
-	_show_tool_name()
+	tool_name_label.text = TOOL_NAMES[tool]
 	# The bucket's fill modes take the tool name's place (one slot of one height, so nothing
 	# below jumps when the tool changes).
 	fill_modes.visible = tool == Tool.FILL
@@ -959,93 +1185,9 @@ func _sync_tool_buttons() -> void:
 	whole_part_button.set_pressed_no_signal(fill_mode == FillMode.WHOLE_PART)
 
 
-func _build_finish_buttons() -> void:
-	for child in finish_grid.get_children():
-		finish_grid.remove_child(child)
-		child.queue_free()
-	var font := FontLibrary.ui_font()
-	for finish_id in PaintFinish.ORDER:
-		var button := PaintChoiceButton.new()
-		button.text = PaintFinish.display_name(finish_id)
-		button.tooltip_text = "Give a part the %s finish" % button.text
-		button.toggle_mode = true
-		button.focus_mode = Control.FOCUS_NONE
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.set_meta(META_FINISH, finish_id)
-		button.add_theme_font_override(&"font", font)
-		button.add_theme_font_size_override(&"font_size", FINISH_FONT_SIZE)
-		button.add_theme_constant_override(&"h_separation", 6)
-		button.pressed.connect(_on_finish_pressed.bind(finish_id))
-		finish_grid.add_child(button)
-	_swatch_color = Color(0.0, 0.0, 0.0, 0.0)
-	_sync_finish_buttons()
-
-
-## Shows each finish on a ball in the brush colour, so the buttons preview the look.
-func _paint_finish_swatches() -> void:
-	if _swatch_color == brush_color:
-		return
-	_swatch_color = brush_color
-	for child in finish_grid.get_children():
-		var button := child as Button
-		var finish_id := StringName(button.get_meta(META_FINISH))
-		button.icon = ImageTexture.create_from_image(
-				PaintFinish.swatch(finish_id, brush_color, SWATCH_SIZE))
-
-
-func _on_finish_all_pressed() -> void:
-	# Said even when it already wore that finish, so the press never seems to do nothing.
-	set_finish_everywhere()
-	_confirm(FINISH_DONE_TEXT[mode] % PaintFinish.display_name(finish_choice))
-
-
-## Says [param text] in the hint line for a moment.
-func _confirm(text: String) -> void:
-	hint_label.text = text
-	_confirm_left = CONFIRM_SECONDS
-
-
-## Where the world has no sky of its own (the paint screen on its own, a level without one),
-## gives the view a soft studio sky to reflect, so finishes show. The background stays
-## as it was.
-func _lend_studio_sky() -> void:
-	var camera := orbit.camera
-	var world := camera.get_world_3d()
-	if camera.environment != null or (world != null and world.environment != null):
-		return
-	var sky_material := ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = STUDIO_SKY_TOP
-	sky_material.sky_horizon_color = STUDIO_SKY_HORIZON
-	sky_material.ground_horizon_color = STUDIO_SKY_HORIZON
-	sky_material.ground_bottom_color = STUDIO_GROUND
-	var sky := Sky.new()
-	sky.sky_material = sky_material
-	var studio := Environment.new()
-	studio.background_mode = Environment.BG_CLEAR_COLOR
-	studio.sky = sky
-	studio.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
-	studio.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	camera.environment = studio
-
-
 func _choose_fill(chosen: FillMode) -> void:
 	fill_mode = chosen
 	tool = Tool.FILL
-
-
-func _show_tool_name() -> void:
-	var text := TOOL_NAMES[tool]
-	tool_name_label.text = text % PaintFinish.display_name(finish_choice) \
-			if tool == Tool.FINISH else text
-
-
-func _sync_finish_buttons() -> void:
-	_show_tool_name()
-	finish_all_button.text = FINISH_ALL_TEXT[mode] % PaintFinish.display_name(finish_choice)
-	for child in finish_grid.get_children():
-		var button := child as Button
-		button.set_pressed_no_signal(StringName(button.get_meta(META_FINISH)) == finish_choice)
 
 
 func _set_brush_size(value: float) -> void:
@@ -1062,7 +1204,6 @@ func _show_brush_color() -> void:
 	for chip in recent_row.get_children():
 		var chip_color: Color = chip.get_meta(META_CHIP_COLOR)
 		_style_chip(chip as Button, chip_color, chip_color.is_equal_approx(color))
-	_paint_finish_swatches()
 
 
 ## Puts [param color] first in the recent colours.
@@ -1132,13 +1273,8 @@ func _on_picker_color_changed(color: Color) -> void:
 
 func _on_recent_pressed(color: Color) -> void:
 	brush_color = color
-	if tool in [Tool.ERASER, Tool.PICK, Tool.FINISH]:
+	if tool in [Tool.ERASER, Tool.PICK]:
 		tool = Tool.BRUSH
-
-
-func _on_finish_pressed(finish_id: StringName) -> void:
-	finish_choice = finish_id
-	tool = Tool.FINISH
 
 
 func _on_brush_size_value_changed(value: float) -> void:

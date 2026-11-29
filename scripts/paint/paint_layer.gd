@@ -143,9 +143,6 @@ func ensure_image() -> void:
 	if image != null:
 		return
 	var shown := _shown_paint_image()
-	var current := mesh_instance.get_surface_override_material(surface)
-	var shown_finish := PaintFinish.of(current) if is_paint_material(current) \
-			else PaintFinish.ORIGINAL
 	if shown != null and _size == Vector2i.ZERO:
 		_size = shown.get_size()
 	var source := _source_material()
@@ -173,7 +170,6 @@ func ensure_image() -> void:
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
 	texture = ImageTexture.create_from_image(image)
 	material.albedo_texture = texture
-	PaintFinish.apply(material, shown_finish, source)
 	mesh_instance.set_surface_override_material(surface, material)
 
 
@@ -206,12 +202,11 @@ func flush() -> void:
 	_dirty = false
 
 
-## Builds a mipmapped texture for play (smoother at a distance than the painting texture).
 ## Shows [param shown] (RGBA8, no mipmaps) through [param shown_texture] (its mipmapped
-## texture) with finish [param finish_id], for play: no image of its own is made, so several
-## rigs can share one decoded look. Neither may be written to afterwards; a paint screen
+## texture), for play: no image of its own is made, so several rigs can share one decoded
+## look. Neither may be written to afterwards; a paint screen
 ## starts its own image from [param shown] ([constant META_PAINT_IMAGE]).
-func show_for_play(shown: Image, shown_texture: ImageTexture, finish_id: StringName) -> void:
+func show_for_play(shown: Image, shown_texture: ImageTexture) -> void:
 	var source := _source_material()
 	material = (source.duplicate() if source is BaseMaterial3D
 			else StandardMaterial3D.new()) as BaseMaterial3D
@@ -226,10 +221,10 @@ func show_for_play(shown: Image, shown_texture: ImageTexture, finish_id: StringN
 	material.albedo_color = Color.WHITE
 	material.albedo_texture = shown_texture
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	PaintFinish.apply(material, finish_id, source)
 	mesh_instance.set_surface_override_material(surface, material)
 
 
+## Builds a mipmapped texture for play (smoother at a distance than the painting texture).
 func finalize_for_play() -> void:
 	if image == null:
 		return
@@ -237,7 +232,6 @@ func finalize_for_play() -> void:
 	shown.generate_mipmaps()
 	texture = ImageTexture.create_from_image(shown)
 	material.albedo_texture = texture
-	PaintFinish.follow_texture(material, texture)
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 
@@ -388,29 +382,8 @@ func end_stroke() -> Dictionary:
 	return record
 
 
-## The finish this surface wears ([constant PaintFinish.ORIGINAL] before any paint).
-func finish() -> StringName:
-	return PaintFinish.of(material)
-
-
-## Gives the surface the finish [param finish_id] (see [PaintFinish]). Returns an undo
-## record that puts the old finish back, or an empty Dictionary when it already wore it.
-func set_finish(finish_id: StringName) -> Dictionary:
-	ensure_image()
-	var before := finish()
-	if before == finish_id:
-		return {}
-	PaintFinish.apply(material, finish_id, _source_material())
-	painted = true
-	return {"layer": self, "finish": before}
-
-
-## Puts back the pixels (or the finish) of an undo record from [method end_stroke] or
-## [method set_finish].
+## Puts back the pixels of an undo record from [method end_stroke].
 func restore(record: Dictionary) -> void:
-	if record.has("finish"):
-		PaintFinish.apply(material, record["finish"] as StringName, _source_material())
-		return
 	var rect: Rect2i = record["rect"]
 	image.blit_rect(record["pixels"] as Image, Rect2i(Vector2i.ZERO, rect.size), rect.position)
 	_dirty = true

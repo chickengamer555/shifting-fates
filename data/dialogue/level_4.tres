@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DialogueSequence" format=3]
+
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_line.gd" id="1_line"]
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_sequence.gd" id="2_seq"]
+
+[sub_resource type="Resource" id="Line_01"]
+script = ExtResource("1_line")
+speaker = &"unknown_god"
+text = "New gift for you. Rocket boots! Just hold {rocket_boost}."
+note = "GDD Level 4"
+
+[sub_resource type="Resource" id="Line_02"]
+script = ExtResource("1_line")
+speaker = &"god"
+text = "You spoil the humans greatly, you know."
+note = "GDD Level 4"
+
+[resource]
+script = ExtResource("2_seq")
+id = &"level_4"
+lines = Array[ExtResource("1_line")]([SubResource("Line_01"), SubResource("Line_02")])

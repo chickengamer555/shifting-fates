@@ -7,6 +7,10 @@
 [ext_resource type="Script" path="res://scripts/abilities/grind_ability.gd" id="5_grind"]
 [ext_resource type="Script" path="res://scripts/abilities/grapple_ability.gd" id="6_grapple"]
 [ext_resource type="PackedScene" path="res://scenes/player/abilities/rocket_boost.tscn" id="7_rocket"]
+[ext_resource type="Script" path="res://scripts/player/ride_fx.gd" id="8_ride_fx"]
+[ext_resource type="Script" path="res://scripts/player/dash_ghosts.gd" id="20_dash_ghosts"]
+[ext_resource type="Script" path="res://scripts/player/contact_shadow.gd" id="21_contact_shadow"]
+[ext_resource type="Script" path="res://scripts/player/land_squash.gd" id="22_land_squash"]
 
 [sub_resource type="CapsuleShape3D" id="body_shape"]
 radius = 0.5
@@ -42,6 +46,9 @@ fov = 70.0
 [node name="ShiftPhase" type="Node" parent="."]
 script = ExtResource("4_shift")
 
+[node name="DashGhosts" type="Node3D" parent="ShiftPhase"]
+script = ExtResource("20_dash_ghosts")
+
 [node name="GrindAbility" type="Node" parent="."]
 script = ExtResource("5_grind")
 ride_height = 0.05
@@ -50,3 +57,15 @@ ride_height = 0.05
 script = ExtResource("6_grapple")
 
 [node name="RocketBoost" parent="." instance=ExtResource("7_rocket")]
+drain_per_second = 0.3
+recharge_per_second = 0.6
+air_recharge_per_second = 0.3
+
+[node name="RideFx" type="Node" parent="."]
+script = ExtResource("8_ride_fx")
+
+[node name="ContactShadow" type="Node3D" parent="RideFx"]
+script = ExtResource("21_contact_shadow")
+
+[node name="LandSquash" type="Node" parent="RideFx"]
+script = ExtResource("22_land_squash")

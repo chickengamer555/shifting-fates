@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[sub_resource type="Environment" id="void_environment"]
+background_mode = 1
+background_color = Color(0, 0, 0, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.5, 0.42, 1)
+ambient_light_energy = 0.25
+
+[sub_resource type="WorldBoundaryShape3D" id="void_floor"]
+
+[sub_resource type="StandardMaterial3D" id="void_floor_material"]
+albedo_color = Color(0, 0, 0, 1)
+roughness = 1.0
+metallic_specular = 0.0
+
+[sub_resource type="PlaneMesh" id="void_floor_mesh"]
+material = SubResource("void_floor_material")
+size = Vector2(6000, 6000)
+
+[node name="BlackVoidArt" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("void_environment")
+
+[node name="Glow" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, -0.433013, 0.75, 0, 20, 0)
+light_energy = 1.1
+shadow_enabled = true
+shadow_opacity = 0.55
+
+[node name="Floor" type="StaticBody3D" parent="."]
+
+[node name="Collision" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("void_floor")
+
+[node name="Surface" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("void_floor_mesh")
+
+[node name="Spawn" type="Marker3D" parent="."]

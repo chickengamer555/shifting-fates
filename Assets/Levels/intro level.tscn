@@ -1,21 +1,58 @@
-[gd_scene format=4 uid="uid://dxdsr0sl61r75"]
+[gd_scene format=3]
 
-[ext_resource type="Script" uid="uid://ib5ci32wdcnj" path="res://Assets/Levels/intro level_assets/chickbry_lofi.gd" id="1_ext"]
-[ext_resource type="Shader" uid="uid://bpp1tm852qyhp" path="res://Assets/shaders/sky.gdshader" id="2_3ar8l"]
-[ext_resource type="Script" uid="uid://bty5n7koujokl" path="res://Assets/Levels/intro level_assets/chickbry_sky_capture.gd" id="6_ext"]
-[ext_resource type="Shader" uid="uid://dqfia0gqlye4g" path="res://Assets/Levels/intro level_assets/chickbry_mirror.gdshader" id="7_ext"]
-[ext_resource type="Script" uid="uid://y4u8hby10wtf" path="res://Assets/Levels/intro level_assets/chickbry_mirror_floor.gd" id="11_ext"]
-[ext_resource type="ArrayMesh" uid="uid://qeg0apnbie46" path="res://Assets/Levels/intro level_assets/mesh_1.obj" id="14_ext"]
-[ext_resource type="Script" uid="uid://bdgsvercal37x" path="res://Assets/Levels/intro level_assets/chickbry_trimesh.gd" id="15_ext"]
-[ext_resource type="ArrayMesh" uid="uid://nwrgu0ye7m4l" path="res://Assets/Levels/intro level_assets/mesh_3.obj" id="21_ext"]
-[ext_resource type="ArrayMesh" uid="uid://dycbxmc0jxbtc" path="res://Assets/Levels/intro level_assets/mesh_4.obj" id="23_ext"]
-[ext_resource type="ArrayMesh" uid="uid://h6m5iqomtywy" path="res://Assets/Levels/intro level_assets/mesh_5.obj" id="25_ext"]
-[ext_resource type="ArrayMesh" uid="uid://bxjruivbxfmsq" path="res://Assets/Levels/intro level_assets/mesh_6.obj" id="27_ext"]
-[ext_resource type="ArrayMesh" uid="uid://b8pe8sn3yjrs5" path="res://Assets/Levels/intro level_assets/mesh_7.obj" id="29_ext"]
-[ext_resource type="ArrayMesh" uid="uid://cqocvb85yuye1" path="res://Assets/Levels/intro level_assets/mesh_8.obj" id="31_ext"]
+[ext_resource type="Script" path="res://Assets/Levels/intro level_assets/chickbry_lofi.gd" id="1_ext"]
+[ext_resource type="Shader" path="res://Assets/Levels/intro level_assets/chickbry_sky.gdshader" id="2_ext"]
+[ext_resource type="Script" path="res://Assets/Levels/intro level_assets/chickbry_sky_capture.gd" id="6_ext"]
+[ext_resource type="Shader" path="res://Assets/Levels/intro level_assets/chickbry_mirror.gdshader" id="7_ext"]
+[ext_resource type="Script" path="res://Assets/Levels/intro level_assets/chickbry_mirror_floor.gd" id="11_ext"]
+[ext_resource type="ArrayMesh" path="res://Assets/Levels/intro level_assets/mesh_1.obj" id="14_ext"]
+[ext_resource type="Script" path="res://Assets/Levels/intro level_assets/chickbry_mirror_probe.gd" id="15_ext"]
+[ext_resource type="Script" path="res://Assets/Levels/intro level_assets/chickbry_trimesh.gd" id="16_ext"]
+[ext_resource type="ArrayMesh" path="res://Assets/Levels/intro level_assets/mesh_3.obj" id="26_ext"]
+[ext_resource type="ArrayMesh" path="res://Assets/Levels/intro level_assets/mesh_4.obj" id="28_ext"]
+[ext_resource type="ArrayMesh" path="res://Assets/Levels/intro level_assets/mesh_5.obj" id="30_ext"]
+[ext_resource type="ArrayMesh" path="res://Assets/Levels/intro level_assets/mesh_6.obj" id="32_ext"]
+[ext_resource type="ArrayMesh" path="res://Assets/Levels/intro level_assets/mesh_7.obj" id="34_ext"]
+[ext_resource type="ArrayMesh" path="res://Assets/Levels/intro level_assets/mesh_8.obj" id="38_ext"]
+[ext_resource type="Shader" uid="uid://bpp1tm852qyhp" path="res://Assets/shaders/sky.gdshader" id="user_sky"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_6fn4b"]
-shader = ExtResource("2_3ar8l")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3"]
+shader = ExtResource("2_ext")
+shader_parameter/sky_mode = 3
+shader_parameter/sky_color = Vector3(0.803921569, 0, 0.537254902)
+shader_parameter/horizon_color = Vector3(0.843137255, 0.345098039, 0.521568627)
+shader_parameter/haze_color = Vector3(0.843137255, 0.266666667, 0.533333333)
+shader_parameter/sun_color = Vector3(1, 0.823529412, 0.705882353)
+shader_parameter/ambient_color = Vector3(0.396078431, 0.352941176, 0.403921569)
+shader_parameter/dome_color = Vector3(0, 0, 0)
+shader_parameter/cloud_color = Vector3(0.941176471, 0.105882353, 0.4)
+shader_parameter/haze = 28.0
+shader_parameter/cloud_cover = 5.0
+shader_parameter/cloud_height = 20.0
+shader_parameter/cumulus_on = false
+shader_parameter/stratus_on = true
+shader_parameter/sun_visible = true
+shader_parameter/sun_dir = Vector3(-0.336824089, 0.173648178, -0.925416578)
+shader_parameter/zenith = Vector3(0.739607843, 0, 0.371308656)
+shader_parameter/peak = Vector3(0.9318, 0.651938, 0.650512)
+shader_parameter/warm = Vector3(0.95, 0.477647059, 0.197647059)
+shader_parameter/night_col = Vector3(0.13, 0.05, 0.22)
+shader_parameter/haze_w = 0.55
+shader_parameter/haze_rs = 0.6
+shader_parameter/hatm = 180.0
+shader_parameter/d50 = 2693.09043
+shader_parameter/sunset_w = 0.5508
+shader_parameter/night_w = 0.0
+shader_parameter/el_sun = 10.0
+shader_parameter/cl_alt = 1000.0
+shader_parameter/cl_size = 3500.0
+shader_parameter/cov_raw = 0.125
+shader_parameter/amp_raw = 1.0
+shader_parameter/cl_seed = 790741
+shader_parameter/eye = Vector3(62.1426036, 101.821489, -119.116121)
+
+[sub_resource type="ShaderMaterial" id="user_sky_material"]
+shader = ExtResource("user_sky")
 shader_parameter/sky_color = Color(0.6117647, 0.09019608, 0.15294118, 1)
 shader_parameter/star_base_color = Color(0.99986035, 0.07738375, 0.27220187, 1)
 shader_parameter/star_hue_offset = 0.0
@@ -27,37 +64,102 @@ shader_parameter/layer_scale_step = 10.0
 shader_parameter/layers_count = 3
 
 [sub_resource type="Sky" id="Sky_4"]
-sky_material = SubResource("ShaderMaterial_6fn4b")
+sky_material = SubResource("user_sky_material")
 
 [sub_resource type="Environment" id="Environment_5"]
 background_mode = 2
 sky = SubResource("Sky_4")
 ambient_light_source = 2
-ambient_light_color = Color(0.98058254, 0.8737864, 1, 1)
-ambient_light_energy = 0.006523488
+ambient_light_color = Color(0.980582524, 0.873786408, 1, 1)
+ambient_light_energy = 0.00652348828
 reflected_light_source = 2
+tonemap_mode = 0
 fog_enabled = true
-fog_light_color = Color(0.84313726, 0.26666668, 0.53333336, 1)
-fog_density = 0.00025737984
-fog_aerial_perspective = 0.5
+fog_mode = 0
+fog_light_color = Color(0.843137255, 0.266666667, 0.533333333, 1)
+fog_light_energy = 1.0
+fog_sun_scatter = 0.0
 fog_sky_affect = 0.0
+fog_density = 0.000257379839
+fog_aerial_perspective = 0.5
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_8"]
-render_priority = 0
 shader = ExtResource("7_ext")
-shader_parameter/cb_sky_live = false
-shader_parameter/base_color = Vector3(0.8980392, 0, 0.23529412)
+shader_parameter/ripples = false
+shader_parameter/seed = 1374496564
+shader_parameter/base_color = Vector3(0.898039216, 0, 0.235294118)
 shader_parameter/reflection = 1.0
+shader_parameter/transparency = 0.0
+shader_parameter/refraction = 1.0
 shader_parameter/metal = 1.0
 shader_parameter/diffusion = 0.0
 shader_parameter/ambience = 0.0
 shader_parameter/specularity = 1.0
-shader_parameter/spec_color = Vector3(0.8980392, 0, 0.23529412)
-shader_parameter/ripples = false
-shader_parameter/transparency = 0.0
-shader_parameter/refraction = 1.0
-shader_parameter/seed = 1374496564
-
+shader_parameter/spec_color = Vector3(0.898039216, 0, 0.235294118)
+shader_parameter/sky_mode = 3
+shader_parameter/sky_color = Vector3(0.803921569, 0.0, 0.537254902)
+shader_parameter/horizon_color = Vector3(0.843137255, 0.345098039, 0.521568627)
+shader_parameter/haze_color = Vector3(0.843137255, 0.266666667, 0.533333333)
+shader_parameter/sun_color = Vector3(1.0, 0.823529412, 0.705882353)
+shader_parameter/ambient_color = Vector3(0.396078431, 0.352941176, 0.403921569)
+shader_parameter/dome_color = Vector3(0.0, 0.0, 0.0)
+shader_parameter/cloud_color = Vector3(0.941176471, 0.105882353, 0.4)
+shader_parameter/cumulus_on = false
+shader_parameter/stratus_on = true
+shader_parameter/sun_visible = true
+shader_parameter/sun_dir = Vector3(-0.336824089, 0.173648178, -0.925416578)
+shader_parameter/zenith = Vector3(0.739607843, 0.0, 0.371308656)
+shader_parameter/peak = Vector3(0.9318, 0.651938, 0.650512)
+shader_parameter/warm = Vector3(0.95, 0.477647059, 0.197647059)
+shader_parameter/night_col = Vector3(0.13, 0.05, 0.22)
+shader_parameter/haze_w = 0.55
+shader_parameter/haze_rs = 0.6
+shader_parameter/hatm = 180.0
+shader_parameter/d50 = 2693.09043
+shader_parameter/sunset_w = 0.5508
+shader_parameter/night_w = 0.0
+shader_parameter/el_sun = 10.0
+shader_parameter/cl_alt = 1000.0
+shader_parameter/cl_size = 3500.0
+shader_parameter/cov_raw = 0.125
+shader_parameter/amp_raw = 1.0
+shader_parameter/cl_seed = 790741
+shader_parameter/flow_speed = 1.0
+shader_parameter/wind = Vector2(36.0, 15.0)
+shader_parameter/CB_KEY_ON = true
+shader_parameter/CB_KEY_DIR = Vector3(-0.336824089, 0.173648178, -0.925416578)
+shader_parameter/CB_KEY_COL = Vector3(1.05736126, 0.870768098, 0.746372655)
+shader_parameter/CB_AMBIENT = Vector3(0.497778254, 0.443564781, 0.507635249)
+shader_parameter/CB_SHADOW_K = 0.9
+shader_parameter/CB_SHADOW_COL = Vector3(1.0, 1.0, 1.0)
+shader_parameter/CB_HAZE_K = Vector3(0.000138, 0.0002475, 0.00057)
+shader_parameter/CB_FOG_K = 0.0
+shader_parameter/CB_FOG_HS = 0.5
+shader_parameter/CB_FOG_BASE = 0.0
+shader_parameter/CB_FOG_COL = Vector3(1.0, 1.0, 1.0)
+shader_parameter/CB_GROUND = true
+shader_parameter/CB_GROUND_Y = 0.0
+shader_parameter/CB_GROUND_BASE = Vector3(0.898039216, 0.0, 0.235294118)
+shader_parameter/CB_GROUND_DIFFUSION = 0.0
+shader_parameter/CB_GROUND_AMBIENCE = 0.0
+shader_parameter/CB_GROUND_SPECULARITY = 1.0
+shader_parameter/CB_GROUND_SPEC = Vector3(0.898039216, 0.0, 0.235294118)
+shader_parameter/CB_GROUND_REFLECTION = 1.0
+shader_parameter/CB_GROUND_METAL = 1.0
+shader_parameter/CB_GROUND_TRANSPARENCY = 0.0
+shader_parameter/CB_GROUND_IOR = 1.0
+shader_parameter/CB_GROUND_MIRROR = true
+shader_parameter/CB_GROUND_LAYER_BIT = 524288
+shader_parameter/CB_WATER = false
+shader_parameter/CB_WATER_Y = 0.0
+shader_parameter/CB_WATER_COLOR = Vector3(0.06, 0.24, 0.27)
+shader_parameter/CB_WATER_REFLECT_MIN = 0.25
+shader_parameter/CB_WATER_SEED = 1374496546
+shader_parameter/CB_DEPTH_LAYER_BIT = 131072
+shader_parameter/CB_DEPTH_RANGE = 2048.0
+shader_parameter/CB_PANE_KEEP = 0.94
+shader_parameter/CB_PROBE_MASK = 65535
+shader_parameter/CB_WATER_LAYER_BIT = 262144
 [sub_resource type="PlaneMesh" id="PlaneMesh_9"]
 size = Vector2(120000, 120000)
 
@@ -86,6 +188,8 @@ uniform mat3 glass_rot = mat3(1.0);
 uniform vec3 glass_size = vec3(1.0);
 uniform float roughness = 1.0;           // for Godot's screen-space effects only
 uniform float glow = 0.0;                // its own colour given off, shadow or not (paint G1)
+varying vec3 cb_vn;   // the mesh's own normal: which face is the far one, whatever the winding
+void vertex() { cb_vn = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz; }
 
 uniform int tex_mode = 0;                // 0 none, 1 palette (material.texture), 2 image (material.image)
 uniform vec3 tex_pos = vec3(0.0);        // the object's centre (Chickbry coordinates)
@@ -188,6 +292,23 @@ vec3 cb_textured(vec3 base, vec3 p, vec3 n) {
 	return base;
 }
 
+uniform bool cb_scene_live = false;
+uniform sampler2D cb_scene_f0 : filter_linear, repeat_disable;   // +X, -X, +Y, -Y, +Z, -Z (Godot axes)
+uniform sampler2D cb_scene_f1 : filter_linear, repeat_disable;
+uniform sampler2D cb_scene_f2 : filter_linear, repeat_disable;
+uniform sampler2D cb_scene_f3 : filter_linear, repeat_disable;
+uniform sampler2D cb_scene_f4 : filter_linear, repeat_disable;
+uniform sampler2D cb_scene_f5 : filter_linear, repeat_disable;
+vec3 cb_scene_seen(vec3 p, vec3 r, vec3 eye, vec2 drift) {   // p, r in Chickbry coordinates
+	vec3 bg = cb_seen(p, r, eye, drift);
+	if (!cb_scene_live) return bg;
+	vec2 uv;
+	int f = cb_cube_face(normalize(cb_world(r)), uv);
+	vec4 c = f == 0 ? texture(cb_scene_f0, uv) : f == 1 ? texture(cb_scene_f1, uv) : f == 2 ? texture(cb_scene_f2, uv)
+			: f == 3 ? texture(cb_scene_f3, uv) : f == 4 ? texture(cb_scene_f4, uv) : texture(cb_scene_f5, uv);
+	return c.a > 0.01 ? mix(bg, c.rgb / c.a, clamp(c.a, 0.0, 1.0)) : bg;
+}
+
 void fragment() {
 	vec3 p = cb_world((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 	vec3 eye = cb_world(CAMERA_POSITION_WORLD);
@@ -208,6 +329,10 @@ void fragment() {
 		dist = length(p - eye);
 	}
 
+	if (CAMERA_VISIBLE_LAYERS != CB_DEPTH_LAYER_BIT) {   // (kDepthSkip closes it before kLockedEnd)
+
+	// a curved mirror's probe camera standing inside a solid (a hand lying in a slab) sees out of it
+	if (CAMERA_VISIBLE_LAYERS == CB_PROBE_MASK && closed && dot(cb_world(cb_vn), d) > 0.0) discard;
 	vec3 base = cb_textured(base_color, p, n);
 	n = cb_bumped(n, p);
 
@@ -217,13 +342,15 @@ void fragment() {
 	vec3 dark = cb_light(base, n, d, dif, amb, specularity, spec_color, 40.0, true) + base * gl;
 	if (rw + tw > 1.0) { rw /= rw + tw; tw = 1.0 - rw; }
 	vec3 rest = vec3(0.0);
-	if (rw > 0.0) rest += cb_mirror_tint(cb_seen(p, reflect(d, n), eye, drift), base, metal * (1.0 - transparency)) * rw;
+	if (rw > 0.0) rest += cb_mirror_tint(cb_scene_seen(p, reflect(d, n), eye, drift), base, metal * (1.0 - transparency)) * rw;
 	lit = lit * (1.0 - rw) + rest;
 	dark = dark * (1.0 - rw) + rest;
 	cb_lit = cb_linear(cb_atmosphere(lit, eye, d, dist));
 	cb_dark = cb_linear(cb_atmosphere(dark, eye, d, dist));
 	cb_lamp = cb_linear(base) * (dif / 0.8) * (1.0 - rw - tw);
 	ROUGHNESS = roughness;
+	}
+
 	if (CAMERA_VISIBLE_LAYERS == CB_DEPTH_LAYER_BIT) {   // a mirror's depth picture: how far behind the plane
 		cb_lit = vec3(dist / CB_DEPTH_RANGE);
 		cb_dark = cb_lit;
@@ -241,45 +368,297 @@ void light() {
 "
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_13"]
-render_priority = 0
 shader = SubResource("Shader_12")
-shader_parameter/cb_sky_live = false
-shader_parameter/base_color = Vector3(0.8980392, 0, 0.23529412)
+shader_parameter/base_color = Vector3(0.898039216, 0, 0.235294118)
 shader_parameter/diffusion = 0.0
 shader_parameter/ambience = 0.0
 shader_parameter/specularity = 1.0
-shader_parameter/spec_color = Vector3(0.8980392, 0, 0.23529412)
+shader_parameter/spec_color = Vector3(0.898039216, 0, 0.235294118)
 shader_parameter/reflection = 1.0
 shader_parameter/metal = 1.0
 shader_parameter/transparency = 0.0
-shader_parameter/closed = true
 shader_parameter/refraction = 1.0
-shader_parameter/glass_shape = 0
-shader_parameter/glass_pos = Vector3(0, 0, 0)
-shader_parameter/glass_rot = Basis(1, 0, 0, 0, 1, 0, 0, 0, 1)
-shader_parameter/glass_size = Vector3(1, 1, 1)
+shader_parameter/closed = true
 shader_parameter/roughness = 0.0
 shader_parameter/glow = 0.0
-shader_parameter/tex_mode = 0
-shader_parameter/tex_pos = Vector3(0, 0, 0)
-shader_parameter/tex_rot = Basis(1, 0, 0, 0, 1, 0, 0, 0, 1)
-shader_parameter/tex_k = 1.0
-shader_parameter/tex_world = false
-shader_parameter/tex_shade = 1.0
-shader_parameter/tex_cols = PackedVector4Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-shader_parameter/tex_cum = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-shader_parameter/tex_n = 0
-shader_parameter/tex_freq = 0.12
-shader_parameter/tex_seed = 0
-shader_parameter/img_size = Vector2(1, 1)
-shader_parameter/img_scale = 4.0
-shader_parameter/alpha_mode = 0
-shader_parameter/coverage = 1.0
-shader_parameter/alpha_seed = 0
-shader_parameter/bump = 0.0
-shader_parameter/bump_seed = 0
+shader_parameter/sky_mode = 3
+shader_parameter/sky_color = Vector3(0.803921569, 0.0, 0.537254902)
+shader_parameter/horizon_color = Vector3(0.843137255, 0.345098039, 0.521568627)
+shader_parameter/haze_color = Vector3(0.843137255, 0.266666667, 0.533333333)
+shader_parameter/sun_color = Vector3(1.0, 0.823529412, 0.705882353)
+shader_parameter/ambient_color = Vector3(0.396078431, 0.352941176, 0.403921569)
+shader_parameter/dome_color = Vector3(0.0, 0.0, 0.0)
+shader_parameter/cloud_color = Vector3(0.941176471, 0.105882353, 0.4)
+shader_parameter/cumulus_on = false
+shader_parameter/stratus_on = true
+shader_parameter/sun_visible = true
+shader_parameter/sun_dir = Vector3(-0.336824089, 0.173648178, -0.925416578)
+shader_parameter/zenith = Vector3(0.739607843, 0.0, 0.371308656)
+shader_parameter/peak = Vector3(0.9318, 0.651938, 0.650512)
+shader_parameter/warm = Vector3(0.95, 0.477647059, 0.197647059)
+shader_parameter/night_col = Vector3(0.13, 0.05, 0.22)
+shader_parameter/haze_w = 0.55
+shader_parameter/haze_rs = 0.6
+shader_parameter/hatm = 180.0
+shader_parameter/d50 = 2693.09043
+shader_parameter/sunset_w = 0.5508
+shader_parameter/night_w = 0.0
+shader_parameter/el_sun = 10.0
+shader_parameter/cl_alt = 1000.0
+shader_parameter/cl_size = 3500.0
+shader_parameter/cov_raw = 0.125
+shader_parameter/amp_raw = 1.0
+shader_parameter/cl_seed = 790741
+shader_parameter/flow_speed = 1.0
+shader_parameter/wind = Vector2(36.0, 15.0)
+shader_parameter/CB_KEY_ON = true
+shader_parameter/CB_KEY_DIR = Vector3(-0.336824089, 0.173648178, -0.925416578)
+shader_parameter/CB_KEY_COL = Vector3(1.05736126, 0.870768098, 0.746372655)
+shader_parameter/CB_AMBIENT = Vector3(0.497778254, 0.443564781, 0.507635249)
+shader_parameter/CB_SHADOW_K = 0.9
+shader_parameter/CB_SHADOW_COL = Vector3(1.0, 1.0, 1.0)
+shader_parameter/CB_HAZE_K = Vector3(0.000138, 0.0002475, 0.00057)
+shader_parameter/CB_FOG_K = 0.0
+shader_parameter/CB_FOG_HS = 0.5
+shader_parameter/CB_FOG_BASE = 0.0
+shader_parameter/CB_FOG_COL = Vector3(1.0, 1.0, 1.0)
+shader_parameter/CB_GROUND = true
+shader_parameter/CB_GROUND_Y = 0.0
+shader_parameter/CB_GROUND_BASE = Vector3(0.898039216, 0.0, 0.235294118)
+shader_parameter/CB_GROUND_DIFFUSION = 0.0
+shader_parameter/CB_GROUND_AMBIENCE = 0.0
+shader_parameter/CB_GROUND_SPECULARITY = 1.0
+shader_parameter/CB_GROUND_SPEC = Vector3(0.898039216, 0.0, 0.235294118)
+shader_parameter/CB_GROUND_REFLECTION = 1.0
+shader_parameter/CB_GROUND_METAL = 1.0
+shader_parameter/CB_GROUND_TRANSPARENCY = 0.0
+shader_parameter/CB_GROUND_IOR = 1.0
+shader_parameter/CB_GROUND_MIRROR = true
+shader_parameter/CB_GROUND_LAYER_BIT = 524288
+shader_parameter/CB_WATER = false
+shader_parameter/CB_WATER_Y = 0.0
+shader_parameter/CB_WATER_COLOR = Vector3(0.06, 0.24, 0.27)
+shader_parameter/CB_WATER_REFLECT_MIN = 0.25
+shader_parameter/CB_WATER_SEED = 1374496546
+shader_parameter/CB_DEPTH_LAYER_BIT = 131072
+shader_parameter/CB_DEPTH_RANGE = 2048.0
+shader_parameter/CB_PANE_KEEP = 0.94
+shader_parameter/CB_PROBE_MASK = 65535
+shader_parameter/CB_WATER_LAYER_BIT = 262144
+[sub_resource type="Shader" id="Shader_17"]
+code = "// Chickbry 3D's glass, pane by pane (the filter pass; see layered_glass_shader in godot_export.cpp).
+shader_type spatial;
+render_mode unshaded, fog_disabled, cull_disabled, depth_draw_never, blend_mul;
+#include \"res://Assets/Levels/intro level_assets/chickbry_look.gdshaderinc\"
 
-[sub_resource type="Shader" id="Shader_16"]
+uniform vec3 base_color = vec3(0.78);   // display 0..1
+uniform float diffusion = 0.8;
+uniform float ambience = 0.2;
+uniform float specularity = 0.3;
+uniform vec3 spec_color = vec3(1.0);     // highlight colour, already toward the base for a metal
+uniform float reflection = 0.0;
+uniform float metal = 0.0;
+uniform float transparency = 0.0;
+uniform bool closed = true;              // a solid: a ray through it crosses two faces
+uniform float refraction = 1.0;          // index of refraction: glass bends what is seen through it
+uniform int glass_shape = 0;             // a solid the ray can be followed through: 1 box, 2 ramp, 3 sphere
+uniform vec3 glass_pos = vec3(0.0);      // its centre, turn and size (Chickbry coordinates)
+uniform mat3 glass_rot = mat3(1.0);
+uniform vec3 glass_size = vec3(1.0);
+uniform float roughness = 1.0;           // for Godot's screen-space effects only
+uniform float glow = 0.0;                // its own colour given off, shadow or not (paint G1)
+varying vec3 cb_vn;   // the mesh's own normal: which face is the far one, whatever the winding
+void vertex() { cb_vn = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz; }
+
+uniform int tex_mode = 0;                // 0 none, 1 palette (material.texture), 2 image (material.image)
+uniform vec3 tex_pos = vec3(0.0);        // the object's centre (Chickbry coordinates)
+uniform mat3 tex_rot = mat3(1.0);        // the object's turn: its own axes in Chickbry's world
+uniform float tex_k = 1.0;               // small objects read the texture as if 20 units big
+uniform bool tex_world = false;          // the infinite planes read it at the world point
+uniform float tex_shade = 1.0;           // Bryce's ground reads a shade darker
+uniform vec4 tex_cols[16];               // palette, dark to light (display 0..1)
+uniform float tex_cum[16];               // each colour's cumulative share
+uniform int tex_n = 0;
+uniform float tex_freq = 0.12;
+uniform uint tex_seed = 0u;              // object seed + 61, as the renderer uses
+uniform sampler2D tex_image : filter_nearest, repeat_disable;
+uniform vec2 img_size = vec2(1.0);
+uniform float img_scale = 4.0;           // image pixels per world unit
+uniform int alpha_mode = 0;              // material.alpha: 1 holes, 2 wisps, 3 the image's own alpha
+uniform float coverage = 1.0;            // the solid share
+uniform uint alpha_seed = 0u;            // object seed + 97, as the renderer uses
+
+float cb_erf(float x) {   // Abramowitz & Stegun 7.1.26
+	float s = sign(x), a = abs(x);
+	float t = 1.0 / (1.0 + 0.3275911 * a);
+	float y = 1.0 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * exp(-a * a);
+	return s * y;
+}
+vec3 cb_tex_point(vec3 p) { return tex_world ? p : (transpose(tex_rot) * (p - tex_pos)) * tex_k; }
+vec3 cb_tex_palette(vec3 q) {
+	float nv = cb_fbm(q * tex_freq + vec3(7.1, 3.3, -5.7), 5, tex_seed, 0.55);
+	float u = clamp(0.5 * (1.0 + cb_erf((nv - 0.5) / 0.122 / sqrt(2.0))), 0.0, 1.0);
+	int k = 0;
+	for (int i = 0; i < 15; i++) if (k + 1 < tex_n && u > tex_cum[k]) k++;
+	if (k + 1 < tex_n) {
+		float e = tex_cum[k];
+		return mix(tex_cols[k].rgb, tex_cols[k + 1].rgb, cb_sstep(e - 0.04, e + 0.04, u));
+	}
+	return tex_cols[k].rgb;
+}
+float cb_mirror_wrap(float x, float n) {
+	float per = 2.0 * n;
+	x = mod(x, per);
+	return x >= n ? per - x - 1e-4 : x;
+}
+vec4 cb_img_fetch(float u, float v) {
+	u = cb_mirror_wrap(u + img_size.x / 2.0, img_size.x) - 0.5;
+	v = cb_mirror_wrap(v + img_size.y / 2.0, img_size.y) - 0.5;
+	ivec2 s = ivec2(img_size);
+	int x0 = clamp(int(floor(u)), 0, s.x - 1), y0 = clamp(int(floor(v)), 0, s.y - 1);
+	int x1 = min(x0 + 1, s.x - 1), y1 = min(y0 + 1, s.y - 1);
+	float fx = clamp(u - float(x0), 0.0, 1.0), fy = clamp(v - float(y0), 0.0, 1.0);
+	vec4 a = mix(texelFetch(tex_image, ivec2(x0, y0), 0), texelFetch(tex_image, ivec2(x1, y0), 0), fx);
+	vec4 b = mix(texelFetch(tex_image, ivec2(x0, y1), 0), texelFetch(tex_image, ivec2(x1, y1), 0), fx);
+	return mix(a, b, fy);
+}
+vec4 cb_tex_image4(vec3 q, vec3 n) {
+	q *= img_scale;
+	if (tex_world) return cb_img_fetch(q.x, -q.z);
+	vec3 l = transpose(tex_rot) * n;     // the surface's facing in the object's own axes
+	vec3 wv = pow(abs(l), vec3(4.0));
+	float sum = wv.x + wv.y + wv.z + 1e-12;
+	vec4 c = vec4(0.0);
+	if (wv.x > 1e-6) c += cb_img_fetch(q.z, -q.y) * wv.x;
+	if (wv.y > 1e-6) c += cb_img_fetch(q.x, -q.z) * wv.y;
+	if (wv.z > 1e-6) c += cb_img_fetch(q.x, -q.y) * wv.z;
+	return c / sum;
+}
+vec3 cb_tex_image(vec3 q, vec3 n) { return cb_tex_image4(q, n).rgb; }
+// how solid the surface is here (render.cpp tex_solid): 1 everywhere without material.alpha
+float cb_solid(int mode, float cov, bool own_image, vec3 p, vec3 n) {
+	if (mode == 0) return 1.0;
+	vec3 q = cb_tex_point(p);
+	if (mode == 3 && own_image) return clamp(cb_tex_image4(q, n).a, 0.0, 1.0);
+	float f = tex_freq * 0.8;
+	float nv = cb_fbm(vec3(q.x * f - 4.1, q.y * f + 8.3, q.z * f + 1.9), 5, alpha_seed, 0.55);
+	float v = clamp(0.5 * (1.0 + cb_erf((nv - 0.5) / 0.122 / sqrt(2.0))), 0.0, 1.0);
+	if (mode == 1) {   // a web of strands with holes between: cages, leaves
+		float ridge = 1.0 - abs(2.0 * v - 1.0);
+		return cb_sstep(1.0 - cov - 0.02, 1.0 - cov + 0.02, ridge);
+	}
+	return cb_sstep(1.0 - cov - 0.12, 1.0 - cov + 0.12, v);   // soft wisps with dense cores
+}
+float cb_tex_solid(vec3 p, vec3 n) { return cb_solid(alpha_mode, coverage, tex_mode == 2, p, n); }
+uniform float bump = 0.0;                // the texture's noise as relief (render.cpp trace(): pm.bump)
+uniform uint bump_seed = 0u;             // object seed + 83
+// render.cpp trace(): a bumpy material tilts the normal by its noise's slope, in the object's frame
+vec3 cb_bumped(vec3 n, vec3 p) {
+	if (bump == 0.0 || tex_world) return n;
+	vec3 q = cb_tex_point(p);
+	float f = tex_freq * 1.5, e = 0.35;
+	vec3 o = vec3(2.9, -1.3, 4.4);
+	float c0 = cb_fbm(q * f + o, 4, bump_seed, 0.55);
+	vec3 g = vec3(cb_fbm((q + vec3(e, 0.0, 0.0)) * f + o, 4, bump_seed, 0.55) - c0,
+			cb_fbm((q + vec3(0.0, e, 0.0)) * f + o, 4, bump_seed, 0.55) - c0,
+			cb_fbm((q + vec3(0.0, 0.0, e)) * f + o, 4, bump_seed, 0.55) - c0) / e;
+	g = tex_rot * g;
+	return normalize(n - (g - n * dot(g, n)) * (6.0 * bump));
+}
+vec3 cb_textured(vec3 base, vec3 p, vec3 n) {
+	if (tex_mode == 1 && tex_n > 0) return cb_tex_palette(cb_tex_point(p)) * tex_shade;
+	if (tex_mode == 2) return cb_tex_image(cb_tex_point(p), n) * tex_shade;
+	return base;
+}
+
+uniform bool cb_scene_live = false;
+uniform sampler2D cb_scene_f0 : filter_linear, repeat_disable;   // +X, -X, +Y, -Y, +Z, -Z (Godot axes)
+uniform sampler2D cb_scene_f1 : filter_linear, repeat_disable;
+uniform sampler2D cb_scene_f2 : filter_linear, repeat_disable;
+uniform sampler2D cb_scene_f3 : filter_linear, repeat_disable;
+uniform sampler2D cb_scene_f4 : filter_linear, repeat_disable;
+uniform sampler2D cb_scene_f5 : filter_linear, repeat_disable;
+vec3 cb_scene_seen(vec3 p, vec3 r, vec3 eye, vec2 drift) {   // p, r in Chickbry coordinates
+	vec3 bg = cb_seen(p, r, eye, drift);
+	if (!cb_scene_live) return bg;
+	vec2 uv;
+	int f = cb_cube_face(normalize(cb_world(r)), uv);
+	vec4 c = f == 0 ? texture(cb_scene_f0, uv) : f == 1 ? texture(cb_scene_f1, uv) : f == 2 ? texture(cb_scene_f2, uv)
+			: f == 3 ? texture(cb_scene_f3, uv) : f == 4 ? texture(cb_scene_f4, uv) : texture(cb_scene_f5, uv);
+	return c.a > 0.01 ? mix(bg, c.rgb / c.a, clamp(c.a, 0.0, 1.0)) : bg;
+}
+uniform sampler2D behind : hint_screen_texture, filter_linear_mipmap;
+uniform sampler2D behind_depth : hint_depth_texture, filter_nearest;
+
+void fragment() {
+	vec3 p = cb_world((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
+	vec3 eye = cb_world(CAMERA_POSITION_WORLD);
+	vec3 n = normalize(cb_world((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz));
+	vec3 d = normalize(p - eye);
+	float dist = length(p - eye);
+	vec2 drift = wind * (TIME * flow_speed);
+	// a mirror's camera (it lacks its plane's layer) sees nothing under the plane, as
+	// Chickbry's reflected rays can't: no rock's sunken half shows in the water
+	if (CB_GROUND_MIRROR && (CAMERA_VISIBLE_LAYERS & CB_GROUND_LAYER_BIT) == 0u && p.y < CB_GROUND_Y) discard;
+	if (CB_WATER && (CAMERA_VISIBLE_LAYERS & CB_WATER_LAYER_BIT) == 0u && p.y < CB_WATER_Y) discard;
+	// that camera sits under its plane; Chickbry's reflected ray meets haze only from the plane
+	// on (the stretch to the eye is the plane's own): start the air where the ray leaves it
+	float mirror_y = CB_GROUND_MIRROR && (CAMERA_VISIBLE_LAYERS & CB_GROUND_LAYER_BIT) == 0u ? CB_GROUND_Y
+			: CB_WATER && (CAMERA_VISIBLE_LAYERS & CB_WATER_LAYER_BIT) == 0u ? CB_WATER_Y : 1e30;
+	if (mirror_y < 1e29 && eye.y < mirror_y && p.y > mirror_y) {
+		eye += (p - eye) * ((mirror_y - eye.y) / (p.y - eye.y));
+		dist = length(p - eye);
+	}
+
+	// cameras with a clear sky (mirrors, probes) can't take blended panes: the third pass draws it there
+	if (cb_clear_cam(CAMERA_VISIBLE_LAYERS)) discard;
+	vec3 base = cb_textured(base_color, p, n);
+	n = cb_bumped(n, p);
+	float dif = diffusion, amb = ambience, rw = reflection, tw = transparency, gl = glow;
+	if (rw + tw > 1.0) { rw /= rw + tw; tw = 1.0 - rw; }
+	vec3 pass_on = tw * mix(vec3(1.0), base, 0.6);   // the share of the light behind a pane it lets through
+	bool far_face = closed && dot(cb_world(cb_vn), d) > 0.0;   // seen through the solid's near face
+	vec3 air0 = cb_atmosphere(vec3(0.0), eye, d, dist);   // the air between the eye and the pane:
+	vec3 air_k = cb_atmosphere(vec3(1.0), eye, d, dist) - air0;   // what it adds, and keeps of what is behind
+	vec3 lit = cb_light(base, n, d, dif, amb, specularity, spec_color, 40.0, false) + base * gl;
+	vec3 dark = cb_light(base, n, d, dif, amb, specularity, spec_color, 40.0, true) + base * gl;
+	vec3 rest = vec3(0.0);
+	if (rw > 0.0) rest += cb_mirror_tint(cb_scene_seen(p, reflect(d, n), eye, drift), base, metal * (1.0 - transparency)) * rw;
+	lit = lit * (1.0 - rw - tw) + rest;
+	dark = dark * (1.0 - rw - tw) + rest;
+	// what is behind the glass: Godot's opaque picture (a mirror's camera has no sky in its
+	// picture, so there it is Chickbry's sky)
+	vec3 under = pow(max(textureLod(behind, SCREEN_UV, 0.0).rgb, vec3(0.0)), vec3(1.0 / 2.2));
+	vec3 seen = under;
+	// the pane as Chickbry shows it over what is behind (the near faces add the air, once)
+	// Chickbry adds a pane's light and what it passes on in display colour; Godot blends in
+	// linear, where light added pane by pane over the opaque picture over-brightens and shifts
+	// hue (lin(a + b) > lin(a) + lin(b): a reflective balloon's far face added red and blue the
+	// green behind it lacks). So a closed solid's near face draws the whole solid as Chickbry
+	// traces it - its own light, then the far face's (lit on its own side; its mirror image is
+	// the solid's inside, the world once more through the glass), then what is behind through
+	// both - and every face filters (blend_mul: exact in linear, and filters stack in any order)
+	vec3 far_lit = (cb_light(base, -n, d, dif, amb, specularity, spec_color, 40.0, false) + base * gl) * (1.0 - rw - tw) + rest * pass_on;
+	vec3 far_dark = (cb_light(base, -n, d, dif, amb, specularity, spec_color, 40.0, true) + base * gl) * (1.0 - rw - tw) + rest * pass_on;
+	vec3 inner = closed ? far_lit + pass_on * seen : seen, inner_dark = closed ? far_dark + pass_on * seen : seen;
+	vec3 want = cb_linear(air0 + air_k * (lit + pass_on * inner));
+	vec3 want_dark = cb_linear(air0 + air_k * (dark + pass_on * inner_dark));
+	vec3 u = cb_linear(under);
+	// each face keeps its share of what is behind it (the near face, through the air too)
+	vec3 k_far = cb_linear(pass_on), k_near = cb_linear(pass_on * air_k), keep = far_face ? k_far : k_near;
+	vec3 mul = keep;
+	vec3 kept = (closed ? k_near * k_far : keep) * u;   // what the solid's filters leave of what is behind
+	vec3 add = far_face ? vec3(0.0) : max(want - kept, vec3(0.0));
+	vec3 add_dark = far_face ? vec3(0.0) : max(want_dark - kept, vec3(0.0));
+	// Chickbry follows a ray through 6 surfaces (reflections 5): deep in a stack the light fades
+	// (its darker streaks where many panes overlap); each pane keeps a little less to match
+	mul *= CB_PANE_KEEP;
+	ALBEDO = CAMERA_VISIBLE_LAYERS == CB_DEPTH_LAYER_BIT ? vec3(1.0) : mul;
+	ALPHA = 1.0;
+}
+"
+
+[sub_resource type="Shader" id="Shader_18"]
 code = "// Chickbry 3D's surfaces, locked to Chickbry's look (chickbry_look.gdshaderinc).
 shader_type spatial;
 render_mode ambient_light_disabled, fog_disabled, specular_disabled, cull_disabled, depth_draw_always;
@@ -404,6 +783,23 @@ vec3 cb_textured(vec3 base, vec3 p, vec3 n) {
 	if (tex_mode == 2) return cb_tex_image(cb_tex_point(p), n) * tex_shade;
 	return base;
 }
+
+uniform bool cb_scene_live = false;
+uniform sampler2D cb_scene_f0 : filter_linear, repeat_disable;   // +X, -X, +Y, -Y, +Z, -Z (Godot axes)
+uniform sampler2D cb_scene_f1 : filter_linear, repeat_disable;
+uniform sampler2D cb_scene_f2 : filter_linear, repeat_disable;
+uniform sampler2D cb_scene_f3 : filter_linear, repeat_disable;
+uniform sampler2D cb_scene_f4 : filter_linear, repeat_disable;
+uniform sampler2D cb_scene_f5 : filter_linear, repeat_disable;
+vec3 cb_scene_seen(vec3 p, vec3 r, vec3 eye, vec2 drift) {   // p, r in Chickbry coordinates
+	vec3 bg = cb_seen(p, r, eye, drift);
+	if (!cb_scene_live) return bg;
+	vec2 uv;
+	int f = cb_cube_face(normalize(cb_world(r)), uv);
+	vec4 c = f == 0 ? texture(cb_scene_f0, uv) : f == 1 ? texture(cb_scene_f1, uv) : f == 2 ? texture(cb_scene_f2, uv)
+			: f == 3 ? texture(cb_scene_f3, uv) : f == 4 ? texture(cb_scene_f4, uv) : texture(cb_scene_f5, uv);
+	return c.a > 0.01 ? mix(bg, c.rgb / c.a, clamp(c.a, 0.0, 1.0)) : bg;
+}
 uniform sampler2D behind : hint_screen_texture, filter_linear_mipmap;
 uniform sampler2D behind_depth : hint_depth_texture, filter_nearest;
 
@@ -427,6 +823,9 @@ void fragment() {
 		dist = length(p - eye);
 	}
 
+	// a curved mirror's probe camera standing inside a solid (a hand lying in a slab) sees out of it
+	if (CAMERA_VISIBLE_LAYERS == CB_PROBE_MASK && closed && dot(cb_world(cb_vn), d) > 0.0) discard;
+	if (!cb_clear_cam(CAMERA_VISIBLE_LAYERS)) discard;   // the main view draws this glass pane by pane
 	vec3 base = cb_textured(base_color, p, n);
 	n = cb_bumped(n, p);
 	if (closed && dot(cb_world(cb_vn), d) > 0.0) discard;   // a solid's far face: the near one draws it (closed)
@@ -437,7 +836,7 @@ void fragment() {
 	vec3 dark = cb_light(base, n, d, dif, amb, specularity, spec_color, 40.0, true) + base * gl;
 	if (rw + tw > 1.0) { rw /= rw + tw; tw = 1.0 - rw; }
 	vec3 rest = vec3(0.0);
-	if (rw > 0.0) rest += cb_mirror_tint(cb_seen(p, reflect(d, n), eye, drift), base, metal * (1.0 - transparency)) * rw;
+	if (rw > 0.0) rest += cb_mirror_tint(cb_scene_seen(p, reflect(d, n), eye, drift), base, metal * (1.0 - transparency)) * rw;
 	// what the refracted ray sees (render.cpp trace(): bent at the surface by its index): the
 	// screen where the bent ray meets what is behind, or Chickbry's sky and ground that way
 	vec3 nf = dot(n, d) > 0.0 ? -n : n;
@@ -513,6 +912,7 @@ void fragment() {
 	cb_dark = cb_linear(cb_atmosphere(dark, eye, d, dist));
 	cb_lamp = cb_linear(base) * (dif / 0.8) * (1.0 - rw - tw);
 	ROUGHNESS = roughness;
+
 	if (CAMERA_VISIBLE_LAYERS == CB_DEPTH_LAYER_BIT) {   // a mirror's depth picture: how far behind the plane
 		cb_lit = vec3(dist / CB_DEPTH_RANGE);
 		cb_dark = cb_lit;
@@ -530,11 +930,9 @@ void light() {
 }
 "
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_17"]
-render_priority = 0
-shader = SubResource("Shader_16")
-shader_parameter/cb_sky_live = false
-shader_parameter/base_color = Vector3(1, 0.72156864, 0.96862745)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_19"]
+shader = SubResource("Shader_18")
+shader_parameter/base_color = Vector3(1, 0.721568627, 0.968627451)
 shader_parameter/diffusion = 0.0
 shader_parameter/ambience = 0.0
 shader_parameter/specularity = 0.4
@@ -542,239 +940,863 @@ shader_parameter/spec_color = Vector3(1, 1, 1)
 shader_parameter/reflection = 0.0
 shader_parameter/metal = 0.0
 shader_parameter/transparency = 0.75
-shader_parameter/closed = false
 shader_parameter/refraction = 1.0
-shader_parameter/glass_shape = 0
-shader_parameter/glass_pos = Vector3(0, 0, 0)
-shader_parameter/glass_rot = Basis(1, 0, 0, 0, 1, 0, 0, 0, 1)
-shader_parameter/glass_size = Vector3(1, 1, 1)
+shader_parameter/closed = false
 shader_parameter/roughness = 0.66
 shader_parameter/glow = 0.0
-shader_parameter/tex_mode = 0
-shader_parameter/tex_pos = Vector3(0, 0, 0)
-shader_parameter/tex_rot = Basis(1, 0, 0, 0, 1, 0, 0, 0, 1)
-shader_parameter/tex_k = 1.0
-shader_parameter/tex_world = false
-shader_parameter/tex_shade = 1.0
-shader_parameter/tex_cols = PackedVector4Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-shader_parameter/tex_cum = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-shader_parameter/tex_n = 0
-shader_parameter/tex_freq = 0.12
-shader_parameter/tex_seed = 0
-shader_parameter/img_size = Vector2(1, 1)
-shader_parameter/img_scale = 4.0
-shader_parameter/alpha_mode = 0
-shader_parameter/coverage = 1.0
-shader_parameter/alpha_seed = 0
-shader_parameter/bump = 0.0
-shader_parameter/bump_seed = 0
+shader_parameter/sky_mode = 3
+shader_parameter/sky_color = Vector3(0.803921569, 0.0, 0.537254902)
+shader_parameter/horizon_color = Vector3(0.843137255, 0.345098039, 0.521568627)
+shader_parameter/haze_color = Vector3(0.843137255, 0.266666667, 0.533333333)
+shader_parameter/sun_color = Vector3(1.0, 0.823529412, 0.705882353)
+shader_parameter/ambient_color = Vector3(0.396078431, 0.352941176, 0.403921569)
+shader_parameter/dome_color = Vector3(0.0, 0.0, 0.0)
+shader_parameter/cloud_color = Vector3(0.941176471, 0.105882353, 0.4)
+shader_parameter/cumulus_on = false
+shader_parameter/stratus_on = true
+shader_parameter/sun_visible = true
+shader_parameter/sun_dir = Vector3(-0.336824089, 0.173648178, -0.925416578)
+shader_parameter/zenith = Vector3(0.739607843, 0.0, 0.371308656)
+shader_parameter/peak = Vector3(0.9318, 0.651938, 0.650512)
+shader_parameter/warm = Vector3(0.95, 0.477647059, 0.197647059)
+shader_parameter/night_col = Vector3(0.13, 0.05, 0.22)
+shader_parameter/haze_w = 0.55
+shader_parameter/haze_rs = 0.6
+shader_parameter/hatm = 180.0
+shader_parameter/d50 = 2693.09043
+shader_parameter/sunset_w = 0.5508
+shader_parameter/night_w = 0.0
+shader_parameter/el_sun = 10.0
+shader_parameter/cl_alt = 1000.0
+shader_parameter/cl_size = 3500.0
+shader_parameter/cov_raw = 0.125
+shader_parameter/amp_raw = 1.0
+shader_parameter/cl_seed = 790741
+shader_parameter/flow_speed = 1.0
+shader_parameter/wind = Vector2(36.0, 15.0)
+shader_parameter/CB_KEY_ON = true
+shader_parameter/CB_KEY_DIR = Vector3(-0.336824089, 0.173648178, -0.925416578)
+shader_parameter/CB_KEY_COL = Vector3(1.05736126, 0.870768098, 0.746372655)
+shader_parameter/CB_AMBIENT = Vector3(0.497778254, 0.443564781, 0.507635249)
+shader_parameter/CB_SHADOW_K = 0.9
+shader_parameter/CB_SHADOW_COL = Vector3(1.0, 1.0, 1.0)
+shader_parameter/CB_HAZE_K = Vector3(0.000138, 0.0002475, 0.00057)
+shader_parameter/CB_FOG_K = 0.0
+shader_parameter/CB_FOG_HS = 0.5
+shader_parameter/CB_FOG_BASE = 0.0
+shader_parameter/CB_FOG_COL = Vector3(1.0, 1.0, 1.0)
+shader_parameter/CB_GROUND = true
+shader_parameter/CB_GROUND_Y = 0.0
+shader_parameter/CB_GROUND_BASE = Vector3(0.898039216, 0.0, 0.235294118)
+shader_parameter/CB_GROUND_DIFFUSION = 0.0
+shader_parameter/CB_GROUND_AMBIENCE = 0.0
+shader_parameter/CB_GROUND_SPECULARITY = 1.0
+shader_parameter/CB_GROUND_SPEC = Vector3(0.898039216, 0.0, 0.235294118)
+shader_parameter/CB_GROUND_REFLECTION = 1.0
+shader_parameter/CB_GROUND_METAL = 1.0
+shader_parameter/CB_GROUND_TRANSPARENCY = 0.0
+shader_parameter/CB_GROUND_IOR = 1.0
+shader_parameter/CB_GROUND_MIRROR = true
+shader_parameter/CB_GROUND_LAYER_BIT = 524288
+shader_parameter/CB_WATER = false
+shader_parameter/CB_WATER_Y = 0.0
+shader_parameter/CB_WATER_COLOR = Vector3(0.06, 0.24, 0.27)
+shader_parameter/CB_WATER_REFLECT_MIN = 0.25
+shader_parameter/CB_WATER_SEED = 1374496546
+shader_parameter/CB_DEPTH_LAYER_BIT = 131072
+shader_parameter/CB_DEPTH_RANGE = 2048.0
+shader_parameter/CB_PANE_KEEP = 0.94
+shader_parameter/CB_PROBE_MASK = 65535
+shader_parameter/CB_WATER_LAYER_BIT = 262144
+[sub_resource type="Shader" id="Shader_20"]
+code = "// Chickbry 3D's glass, pane by pane (the light pass; see layered_glass_shader in godot_export.cpp).
+shader_type spatial;
+render_mode ambient_light_disabled, fog_disabled, specular_disabled, cull_disabled, depth_draw_never, blend_add;
+#include \"res://Assets/Levels/intro level_assets/chickbry_look.gdshaderinc\"
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_18"]
-size = Vector2(1, 1)
+uniform vec3 base_color = vec3(0.78);   // display 0..1
+uniform float diffusion = 0.8;
+uniform float ambience = 0.2;
+uniform float specularity = 0.3;
+uniform vec3 spec_color = vec3(1.0);     // highlight colour, already toward the base for a metal
+uniform float reflection = 0.0;
+uniform float metal = 0.0;
+uniform float transparency = 0.0;
+uniform bool closed = true;              // a solid: a ray through it crosses two faces
+uniform float refraction = 1.0;          // index of refraction: glass bends what is seen through it
+uniform int glass_shape = 0;             // a solid the ray can be followed through: 1 box, 2 ramp, 3 sphere
+uniform vec3 glass_pos = vec3(0.0);      // its centre, turn and size (Chickbry coordinates)
+uniform mat3 glass_rot = mat3(1.0);
+uniform vec3 glass_size = vec3(1.0);
+uniform float roughness = 1.0;           // for Godot's screen-space effects only
+uniform float glow = 0.0;                // its own colour given off, shadow or not (paint G1)
+varying vec3 cb_vn;   // the mesh's own normal: which face is the far one, whatever the winding
+void vertex() { cb_vn = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz; }
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_19"]
-size = Vector3(10.648593, 0.1, 154.75513)
+uniform int tex_mode = 0;                // 0 none, 1 palette (material.texture), 2 image (material.image)
+uniform vec3 tex_pos = vec3(0.0);        // the object's centre (Chickbry coordinates)
+uniform mat3 tex_rot = mat3(1.0);        // the object's turn: its own axes in Chickbry's world
+uniform float tex_k = 1.0;               // small objects read the texture as if 20 units big
+uniform bool tex_world = false;          // the infinite planes read it at the world point
+uniform float tex_shade = 1.0;           // Bryce's ground reads a shade darker
+uniform vec4 tex_cols[16];               // palette, dark to light (display 0..1)
+uniform float tex_cum[16];               // each colour's cumulative share
+uniform int tex_n = 0;
+uniform float tex_freq = 0.12;
+uniform uint tex_seed = 0u;              // object seed + 61, as the renderer uses
+uniform sampler2D tex_image : filter_nearest, repeat_disable;
+uniform vec2 img_size = vec2(1.0);
+uniform float img_scale = 4.0;           // image pixels per world unit
+uniform int alpha_mode = 0;              // material.alpha: 1 holes, 2 wisps, 3 the image's own alpha
+uniform float coverage = 1.0;            // the solid share
+uniform uint alpha_seed = 0u;            // object seed + 97, as the renderer uses
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_20"]
-render_priority = 0
-shader = SubResource("Shader_12")
-shader_parameter/cb_sky_live = false
-shader_parameter/base_color = Vector3(0.8980392, 0, 0.23529412)
+float cb_erf(float x) {   // Abramowitz & Stegun 7.1.26
+	float s = sign(x), a = abs(x);
+	float t = 1.0 / (1.0 + 0.3275911 * a);
+	float y = 1.0 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * exp(-a * a);
+	return s * y;
+}
+vec3 cb_tex_point(vec3 p) { return tex_world ? p : (transpose(tex_rot) * (p - tex_pos)) * tex_k; }
+vec3 cb_tex_palette(vec3 q) {
+	float nv = cb_fbm(q * tex_freq + vec3(7.1, 3.3, -5.7), 5, tex_seed, 0.55);
+	float u = clamp(0.5 * (1.0 + cb_erf((nv - 0.5) / 0.122 / sqrt(2.0))), 0.0, 1.0);
+	int k = 0;
+	for (int i = 0; i < 15; i++) if (k + 1 < tex_n && u > tex_cum[k]) k++;
+	if (k + 1 < tex_n) {
+		float e = tex_cum[k];
+		return mix(tex_cols[k].rgb, tex_cols[k + 1].rgb, cb_sstep(e - 0.04, e + 0.04, u));
+	}
+	return tex_cols[k].rgb;
+}
+float cb_mirror_wrap(float x, float n) {
+	float per = 2.0 * n;
+	x = mod(x, per);
+	return x >= n ? per - x - 1e-4 : x;
+}
+vec4 cb_img_fetch(float u, float v) {
+	u = cb_mirror_wrap(u + img_size.x / 2.0, img_size.x) - 0.5;
+	v = cb_mirror_wrap(v + img_size.y / 2.0, img_size.y) - 0.5;
+	ivec2 s = ivec2(img_size);
+	int x0 = clamp(int(floor(u)), 0, s.x - 1), y0 = clamp(int(floor(v)), 0, s.y - 1);
+	int x1 = min(x0 + 1, s.x - 1), y1 = min(y0 + 1, s.y - 1);
+	float fx = clamp(u - float(x0), 0.0, 1.0), fy = clamp(v - float(y0), 0.0, 1.0);
+	vec4 a = mix(texelFetch(tex_image, ivec2(x0, y0), 0), texelFetch(tex_image, ivec2(x1, y0), 0), fx);
+	vec4 b = mix(texelFetch(tex_image, ivec2(x0, y1), 0), texelFetch(tex_image, ivec2(x1, y1), 0), fx);
+	return mix(a, b, fy);
+}
+vec4 cb_tex_image4(vec3 q, vec3 n) {
+	q *= img_scale;
+	if (tex_world) return cb_img_fetch(q.x, -q.z);
+	vec3 l = transpose(tex_rot) * n;     // the surface's facing in the object's own axes
+	vec3 wv = pow(abs(l), vec3(4.0));
+	float sum = wv.x + wv.y + wv.z + 1e-12;
+	vec4 c = vec4(0.0);
+	if (wv.x > 1e-6) c += cb_img_fetch(q.z, -q.y) * wv.x;
+	if (wv.y > 1e-6) c += cb_img_fetch(q.x, -q.z) * wv.y;
+	if (wv.z > 1e-6) c += cb_img_fetch(q.x, -q.y) * wv.z;
+	return c / sum;
+}
+vec3 cb_tex_image(vec3 q, vec3 n) { return cb_tex_image4(q, n).rgb; }
+// how solid the surface is here (render.cpp tex_solid): 1 everywhere without material.alpha
+float cb_solid(int mode, float cov, bool own_image, vec3 p, vec3 n) {
+	if (mode == 0) return 1.0;
+	vec3 q = cb_tex_point(p);
+	if (mode == 3 && own_image) return clamp(cb_tex_image4(q, n).a, 0.0, 1.0);
+	float f = tex_freq * 0.8;
+	float nv = cb_fbm(vec3(q.x * f - 4.1, q.y * f + 8.3, q.z * f + 1.9), 5, alpha_seed, 0.55);
+	float v = clamp(0.5 * (1.0 + cb_erf((nv - 0.5) / 0.122 / sqrt(2.0))), 0.0, 1.0);
+	if (mode == 1) {   // a web of strands with holes between: cages, leaves
+		float ridge = 1.0 - abs(2.0 * v - 1.0);
+		return cb_sstep(1.0 - cov - 0.02, 1.0 - cov + 0.02, ridge);
+	}
+	return cb_sstep(1.0 - cov - 0.12, 1.0 - cov + 0.12, v);   // soft wisps with dense cores
+}
+float cb_tex_solid(vec3 p, vec3 n) { return cb_solid(alpha_mode, coverage, tex_mode == 2, p, n); }
+uniform float bump = 0.0;                // the texture's noise as relief (render.cpp trace(): pm.bump)
+uniform uint bump_seed = 0u;             // object seed + 83
+// render.cpp trace(): a bumpy material tilts the normal by its noise's slope, in the object's frame
+vec3 cb_bumped(vec3 n, vec3 p) {
+	if (bump == 0.0 || tex_world) return n;
+	vec3 q = cb_tex_point(p);
+	float f = tex_freq * 1.5, e = 0.35;
+	vec3 o = vec3(2.9, -1.3, 4.4);
+	float c0 = cb_fbm(q * f + o, 4, bump_seed, 0.55);
+	vec3 g = vec3(cb_fbm((q + vec3(e, 0.0, 0.0)) * f + o, 4, bump_seed, 0.55) - c0,
+			cb_fbm((q + vec3(0.0, e, 0.0)) * f + o, 4, bump_seed, 0.55) - c0,
+			cb_fbm((q + vec3(0.0, 0.0, e)) * f + o, 4, bump_seed, 0.55) - c0) / e;
+	g = tex_rot * g;
+	return normalize(n - (g - n * dot(g, n)) * (6.0 * bump));
+}
+vec3 cb_textured(vec3 base, vec3 p, vec3 n) {
+	if (tex_mode == 1 && tex_n > 0) return cb_tex_palette(cb_tex_point(p)) * tex_shade;
+	if (tex_mode == 2) return cb_tex_image(cb_tex_point(p), n) * tex_shade;
+	return base;
+}
+
+uniform bool cb_scene_live = false;
+uniform sampler2D cb_scene_f0 : filter_linear, repeat_disable;   // +X, -X, +Y, -Y, +Z, -Z (Godot axes)
+uniform sampler2D cb_scene_f1 : filter_linear, repeat_disable;
+uniform sampler2D cb_scene_f2 : filter_linear, repeat_disable;
+uniform sampler2D cb_scene_f3 : filter_linear, repeat_disable;
+uniform sampler2D cb_scene_f4 : filter_linear, repeat_disable;
+uniform sampler2D cb_scene_f5 : filter_linear, repeat_disable;
+vec3 cb_scene_seen(vec3 p, vec3 r, vec3 eye, vec2 drift) {   // p, r in Chickbry coordinates
+	vec3 bg = cb_seen(p, r, eye, drift);
+	if (!cb_scene_live) return bg;
+	vec2 uv;
+	int f = cb_cube_face(normalize(cb_world(r)), uv);
+	vec4 c = f == 0 ? texture(cb_scene_f0, uv) : f == 1 ? texture(cb_scene_f1, uv) : f == 2 ? texture(cb_scene_f2, uv)
+			: f == 3 ? texture(cb_scene_f3, uv) : f == 4 ? texture(cb_scene_f4, uv) : texture(cb_scene_f5, uv);
+	return c.a > 0.01 ? mix(bg, c.rgb / c.a, clamp(c.a, 0.0, 1.0)) : bg;
+}
+uniform sampler2D behind : hint_screen_texture, filter_linear_mipmap;
+uniform sampler2D behind_depth : hint_depth_texture, filter_nearest;
+
+void fragment() {
+	vec3 p = cb_world((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
+	vec3 eye = cb_world(CAMERA_POSITION_WORLD);
+	vec3 n = normalize(cb_world((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz));
+	vec3 d = normalize(p - eye);
+	float dist = length(p - eye);
+	vec2 drift = wind * (TIME * flow_speed);
+	// a mirror's camera (it lacks its plane's layer) sees nothing under the plane, as
+	// Chickbry's reflected rays can't: no rock's sunken half shows in the water
+	if (CB_GROUND_MIRROR && (CAMERA_VISIBLE_LAYERS & CB_GROUND_LAYER_BIT) == 0u && p.y < CB_GROUND_Y) discard;
+	if (CB_WATER && (CAMERA_VISIBLE_LAYERS & CB_WATER_LAYER_BIT) == 0u && p.y < CB_WATER_Y) discard;
+	// that camera sits under its plane; Chickbry's reflected ray meets haze only from the plane
+	// on (the stretch to the eye is the plane's own): start the air where the ray leaves it
+	float mirror_y = CB_GROUND_MIRROR && (CAMERA_VISIBLE_LAYERS & CB_GROUND_LAYER_BIT) == 0u ? CB_GROUND_Y
+			: CB_WATER && (CAMERA_VISIBLE_LAYERS & CB_WATER_LAYER_BIT) == 0u ? CB_WATER_Y : 1e30;
+	if (mirror_y < 1e29 && eye.y < mirror_y && p.y > mirror_y) {
+		eye += (p - eye) * ((mirror_y - eye.y) / (p.y - eye.y));
+		dist = length(p - eye);
+	}
+
+	// cameras with a clear sky (mirrors, probes) can't take blended panes: the third pass draws it there
+	if (cb_clear_cam(CAMERA_VISIBLE_LAYERS)) discard;
+	vec3 base = cb_textured(base_color, p, n);
+	n = cb_bumped(n, p);
+	float dif = diffusion, amb = ambience, rw = reflection, tw = transparency, gl = glow;
+	if (rw + tw > 1.0) { rw /= rw + tw; tw = 1.0 - rw; }
+	vec3 pass_on = tw * mix(vec3(1.0), base, 0.6);   // the share of the light behind a pane it lets through
+	bool far_face = closed && dot(cb_world(cb_vn), d) > 0.0;   // seen through the solid's near face
+	vec3 air0 = cb_atmosphere(vec3(0.0), eye, d, dist);   // the air between the eye and the pane:
+	vec3 air_k = cb_atmosphere(vec3(1.0), eye, d, dist) - air0;   // what it adds, and keeps of what is behind
+	vec3 lit = cb_light(base, n, d, dif, amb, specularity, spec_color, 40.0, false) + base * gl;
+	vec3 dark = cb_light(base, n, d, dif, amb, specularity, spec_color, 40.0, true) + base * gl;
+	vec3 rest = vec3(0.0);
+	if (rw > 0.0) rest += cb_mirror_tint(cb_scene_seen(p, reflect(d, n), eye, drift), base, metal * (1.0 - transparency)) * rw;
+	lit = lit * (1.0 - rw - tw) + rest;
+	dark = dark * (1.0 - rw - tw) + rest;
+	// what is behind the glass: Godot's opaque picture (a mirror's camera has no sky in its
+	// picture, so there it is Chickbry's sky)
+	vec3 under = pow(max(textureLod(behind, SCREEN_UV, 0.0).rgb, vec3(0.0)), vec3(1.0 / 2.2));
+	vec3 seen = under;
+	// the pane as Chickbry shows it over what is behind (the near faces add the air, once)
+	// Chickbry adds a pane's light and what it passes on in display colour; Godot blends in
+	// linear, where light added pane by pane over the opaque picture over-brightens and shifts
+	// hue (lin(a + b) > lin(a) + lin(b): a reflective balloon's far face added red and blue the
+	// green behind it lacks). So a closed solid's near face draws the whole solid as Chickbry
+	// traces it - its own light, then the far face's (lit on its own side; its mirror image is
+	// the solid's inside, the world once more through the glass), then what is behind through
+	// both - and every face filters (blend_mul: exact in linear, and filters stack in any order)
+	vec3 far_lit = (cb_light(base, -n, d, dif, amb, specularity, spec_color, 40.0, false) + base * gl) * (1.0 - rw - tw) + rest * pass_on;
+	vec3 far_dark = (cb_light(base, -n, d, dif, amb, specularity, spec_color, 40.0, true) + base * gl) * (1.0 - rw - tw) + rest * pass_on;
+	vec3 inner = closed ? far_lit + pass_on * seen : seen, inner_dark = closed ? far_dark + pass_on * seen : seen;
+	vec3 want = cb_linear(air0 + air_k * (lit + pass_on * inner));
+	vec3 want_dark = cb_linear(air0 + air_k * (dark + pass_on * inner_dark));
+	vec3 u = cb_linear(under);
+	// each face keeps its share of what is behind it (the near face, through the air too)
+	vec3 k_far = cb_linear(pass_on), k_near = cb_linear(pass_on * air_k), keep = far_face ? k_far : k_near;
+	vec3 mul = keep;
+	vec3 kept = (closed ? k_near * k_far : keep) * u;   // what the solid's filters leave of what is behind
+	vec3 add = far_face ? vec3(0.0) : max(want - kept, vec3(0.0));
+	vec3 add_dark = far_face ? vec3(0.0) : max(want_dark - kept, vec3(0.0));
+	// Chickbry follows a ray through 6 surfaces (reflections 5): deep in a stack the light fades
+	// (its darker streaks where many panes overlap); each pane keeps a little less to match
+	mul *= CB_PANE_KEEP;
+	if (CAMERA_VISIBLE_LAYERS == CB_DEPTH_LAYER_BIT) discard;   // glass moves no mirror image
+	cb_lit = add;   // a far face adds none: the near face drew the whole solid's light
+	cb_dark = add_dark;
+	cb_lamp = cb_linear(base) * (dif / 0.8) * (1.0 - rw - tw) * keep;
+	ROUGHNESS = roughness;
+	if (CAMERA_VISIBLE_LAYERS == CB_DEPTH_LAYER_BIT) {   // a mirror's depth picture: how far behind the plane
+		cb_lit = vec3(dist / CB_DEPTH_RANGE);
+		cb_dark = cb_lit;
+		cb_lamp = vec3(0.0);
+	}
+	ALBEDO = vec3(1.0);
+	METALLIC = 0.0;
+	SPECULAR = 0.0;
+	EMISSION = cb_lit;
+	ALPHA = 1.0;
+}
+
+void light() {
+	DIFFUSE_LIGHT += cb_light_pass(LIGHT_IS_DIRECTIONAL, ATTENUATION, LIGHT_COLOR, dot(NORMAL, LIGHT), cb_lit, cb_dark, cb_lamp);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_21"]
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_19")
+shader = SubResource("Shader_20")
+shader_parameter/base_color = Vector3(1, 0.721568627, 0.968627451)
 shader_parameter/diffusion = 0.0
 shader_parameter/ambience = 0.0
-shader_parameter/specularity = 1.0
-shader_parameter/spec_color = Vector3(0.8980392, 0, 0.23529412)
-shader_parameter/reflection = 1.0
-shader_parameter/metal = 1.0
-shader_parameter/transparency = 0.0
-shader_parameter/closed = true
+shader_parameter/specularity = 0.4
+shader_parameter/spec_color = Vector3(1, 1, 1)
+shader_parameter/reflection = 0.0
+shader_parameter/metal = 0.0
+shader_parameter/transparency = 0.75
 shader_parameter/refraction = 1.0
-shader_parameter/glass_shape = 0
-shader_parameter/glass_pos = Vector3(0, 0, 0)
-shader_parameter/glass_rot = Basis(1, 0, 0, 0, 1, 0, 0, 0, 1)
-shader_parameter/glass_size = Vector3(1, 1, 1)
-shader_parameter/roughness = 0.0
+shader_parameter/closed = false
+shader_parameter/roughness = 0.66
 shader_parameter/glow = 0.0
-shader_parameter/tex_mode = 0
-shader_parameter/tex_pos = Vector3(0, 0, 0)
-shader_parameter/tex_rot = Basis(1, 0, 0, 0, 1, 0, 0, 0, 1)
-shader_parameter/tex_k = 1.0
-shader_parameter/tex_world = false
-shader_parameter/tex_shade = 1.0
-shader_parameter/tex_cols = PackedVector4Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-shader_parameter/tex_cum = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-shader_parameter/tex_n = 0
-shader_parameter/tex_freq = 0.12
-shader_parameter/tex_seed = 0
-shader_parameter/img_size = Vector2(1, 1)
-shader_parameter/img_scale = 4.0
-shader_parameter/alpha_mode = 0
-shader_parameter/coverage = 1.0
-shader_parameter/alpha_seed = 0
-shader_parameter/bump = 0.0
-shader_parameter/bump_seed = 0
-
+shader_parameter/sky_mode = 3
+shader_parameter/sky_color = Vector3(0.803921569, 0.0, 0.537254902)
+shader_parameter/horizon_color = Vector3(0.843137255, 0.345098039, 0.521568627)
+shader_parameter/haze_color = Vector3(0.843137255, 0.266666667, 0.533333333)
+shader_parameter/sun_color = Vector3(1.0, 0.823529412, 0.705882353)
+shader_parameter/ambient_color = Vector3(0.396078431, 0.352941176, 0.403921569)
+shader_parameter/dome_color = Vector3(0.0, 0.0, 0.0)
+shader_parameter/cloud_color = Vector3(0.941176471, 0.105882353, 0.4)
+shader_parameter/cumulus_on = false
+shader_parameter/stratus_on = true
+shader_parameter/sun_visible = true
+shader_parameter/sun_dir = Vector3(-0.336824089, 0.173648178, -0.925416578)
+shader_parameter/zenith = Vector3(0.739607843, 0.0, 0.371308656)
+shader_parameter/peak = Vector3(0.9318, 0.651938, 0.650512)
+shader_parameter/warm = Vector3(0.95, 0.477647059, 0.197647059)
+shader_parameter/night_col = Vector3(0.13, 0.05, 0.22)
+shader_parameter/haze_w = 0.55
+shader_parameter/haze_rs = 0.6
+shader_parameter/hatm = 180.0
+shader_parameter/d50 = 2693.09043
+shader_parameter/sunset_w = 0.5508
+shader_parameter/night_w = 0.0
+shader_parameter/el_sun = 10.0
+shader_parameter/cl_alt = 1000.0
+shader_parameter/cl_size = 3500.0
+shader_parameter/cov_raw = 0.125
+shader_parameter/amp_raw = 1.0
+shader_parameter/cl_seed = 790741
+shader_parameter/flow_speed = 1.0
+shader_parameter/wind = Vector2(36.0, 15.0)
+shader_parameter/CB_KEY_ON = true
+shader_parameter/CB_KEY_DIR = Vector3(-0.336824089, 0.173648178, -0.925416578)
+shader_parameter/CB_KEY_COL = Vector3(1.05736126, 0.870768098, 0.746372655)
+shader_parameter/CB_AMBIENT = Vector3(0.497778254, 0.443564781, 0.507635249)
+shader_parameter/CB_SHADOW_K = 0.9
+shader_parameter/CB_SHADOW_COL = Vector3(1.0, 1.0, 1.0)
+shader_parameter/CB_HAZE_K = Vector3(0.000138, 0.0002475, 0.00057)
+shader_parameter/CB_FOG_K = 0.0
+shader_parameter/CB_FOG_HS = 0.5
+shader_parameter/CB_FOG_BASE = 0.0
+shader_parameter/CB_FOG_COL = Vector3(1.0, 1.0, 1.0)
+shader_parameter/CB_GROUND = true
+shader_parameter/CB_GROUND_Y = 0.0
+shader_parameter/CB_GROUND_BASE = Vector3(0.898039216, 0.0, 0.235294118)
+shader_parameter/CB_GROUND_DIFFUSION = 0.0
+shader_parameter/CB_GROUND_AMBIENCE = 0.0
+shader_parameter/CB_GROUND_SPECULARITY = 1.0
+shader_parameter/CB_GROUND_SPEC = Vector3(0.898039216, 0.0, 0.235294118)
+shader_parameter/CB_GROUND_REFLECTION = 1.0
+shader_parameter/CB_GROUND_METAL = 1.0
+shader_parameter/CB_GROUND_TRANSPARENCY = 0.0
+shader_parameter/CB_GROUND_IOR = 1.0
+shader_parameter/CB_GROUND_MIRROR = true
+shader_parameter/CB_GROUND_LAYER_BIT = 524288
+shader_parameter/CB_WATER = false
+shader_parameter/CB_WATER_Y = 0.0
+shader_parameter/CB_WATER_COLOR = Vector3(0.06, 0.24, 0.27)
+shader_parameter/CB_WATER_REFLECT_MIN = 0.25
+shader_parameter/CB_WATER_SEED = 1374496546
+shader_parameter/CB_DEPTH_LAYER_BIT = 131072
+shader_parameter/CB_DEPTH_RANGE = 2048.0
+shader_parameter/CB_PANE_KEEP = 0.94
+shader_parameter/CB_PROBE_MASK = 65535
+shader_parameter/CB_WATER_LAYER_BIT = 262144
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_22"]
-render_priority = 0
+next_pass = SubResource("ShaderMaterial_21")
+shader = SubResource("Shader_17")
+shader_parameter/base_color = Vector3(1, 0.721568627, 0.968627451)
+shader_parameter/diffusion = 0.0
+shader_parameter/ambience = 0.0
+shader_parameter/specularity = 0.4
+shader_parameter/spec_color = Vector3(1, 1, 1)
+shader_parameter/reflection = 0.0
+shader_parameter/metal = 0.0
+shader_parameter/transparency = 0.75
+shader_parameter/refraction = 1.0
+shader_parameter/closed = false
+shader_parameter/roughness = 0.66
+shader_parameter/glow = 0.0
+shader_parameter/sky_mode = 3
+shader_parameter/sky_color = Vector3(0.803921569, 0.0, 0.537254902)
+shader_parameter/horizon_color = Vector3(0.843137255, 0.345098039, 0.521568627)
+shader_parameter/haze_color = Vector3(0.843137255, 0.266666667, 0.533333333)
+shader_parameter/sun_color = Vector3(1.0, 0.823529412, 0.705882353)
+shader_parameter/ambient_color = Vector3(0.396078431, 0.352941176, 0.403921569)
+shader_parameter/dome_color = Vector3(0.0, 0.0, 0.0)
+shader_parameter/cloud_color = Vector3(0.941176471, 0.105882353, 0.4)
+shader_parameter/cumulus_on = false
+shader_parameter/stratus_on = true
+shader_parameter/sun_visible = true
+shader_parameter/sun_dir = Vector3(-0.336824089, 0.173648178, -0.925416578)
+shader_parameter/zenith = Vector3(0.739607843, 0.0, 0.371308656)
+shader_parameter/peak = Vector3(0.9318, 0.651938, 0.650512)
+shader_parameter/warm = Vector3(0.95, 0.477647059, 0.197647059)
+shader_parameter/night_col = Vector3(0.13, 0.05, 0.22)
+shader_parameter/haze_w = 0.55
+shader_parameter/haze_rs = 0.6
+shader_parameter/hatm = 180.0
+shader_parameter/d50 = 2693.09043
+shader_parameter/sunset_w = 0.5508
+shader_parameter/night_w = 0.0
+shader_parameter/el_sun = 10.0
+shader_parameter/cl_alt = 1000.0
+shader_parameter/cl_size = 3500.0
+shader_parameter/cov_raw = 0.125
+shader_parameter/amp_raw = 1.0
+shader_parameter/cl_seed = 790741
+shader_parameter/flow_speed = 1.0
+shader_parameter/wind = Vector2(36.0, 15.0)
+shader_parameter/CB_KEY_ON = true
+shader_parameter/CB_KEY_DIR = Vector3(-0.336824089, 0.173648178, -0.925416578)
+shader_parameter/CB_KEY_COL = Vector3(1.05736126, 0.870768098, 0.746372655)
+shader_parameter/CB_AMBIENT = Vector3(0.497778254, 0.443564781, 0.507635249)
+shader_parameter/CB_SHADOW_K = 0.9
+shader_parameter/CB_SHADOW_COL = Vector3(1.0, 1.0, 1.0)
+shader_parameter/CB_HAZE_K = Vector3(0.000138, 0.0002475, 0.00057)
+shader_parameter/CB_FOG_K = 0.0
+shader_parameter/CB_FOG_HS = 0.5
+shader_parameter/CB_FOG_BASE = 0.0
+shader_parameter/CB_FOG_COL = Vector3(1.0, 1.0, 1.0)
+shader_parameter/CB_GROUND = true
+shader_parameter/CB_GROUND_Y = 0.0
+shader_parameter/CB_GROUND_BASE = Vector3(0.898039216, 0.0, 0.235294118)
+shader_parameter/CB_GROUND_DIFFUSION = 0.0
+shader_parameter/CB_GROUND_AMBIENCE = 0.0
+shader_parameter/CB_GROUND_SPECULARITY = 1.0
+shader_parameter/CB_GROUND_SPEC = Vector3(0.898039216, 0.0, 0.235294118)
+shader_parameter/CB_GROUND_REFLECTION = 1.0
+shader_parameter/CB_GROUND_METAL = 1.0
+shader_parameter/CB_GROUND_TRANSPARENCY = 0.0
+shader_parameter/CB_GROUND_IOR = 1.0
+shader_parameter/CB_GROUND_MIRROR = true
+shader_parameter/CB_GROUND_LAYER_BIT = 524288
+shader_parameter/CB_WATER = false
+shader_parameter/CB_WATER_Y = 0.0
+shader_parameter/CB_WATER_COLOR = Vector3(0.06, 0.24, 0.27)
+shader_parameter/CB_WATER_REFLECT_MIN = 0.25
+shader_parameter/CB_WATER_SEED = 1374496546
+shader_parameter/CB_DEPTH_LAYER_BIT = 131072
+shader_parameter/CB_DEPTH_RANGE = 2048.0
+shader_parameter/CB_PANE_KEEP = 0.94
+shader_parameter/CB_PROBE_MASK = 65535
+shader_parameter/CB_WATER_LAYER_BIT = 262144
+[sub_resource type="PlaneMesh" id="PlaneMesh_23"]
+size = Vector2(1, 1)
+orientation = 1
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_24"]
+size = Vector3(10.6485927, 0.1, 154.755128)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_25"]
 shader = SubResource("Shader_12")
-shader_parameter/cb_sky_live = false
-shader_parameter/base_color = Vector3(0.8980392, 0, 0.23529412)
+shader_parameter/base_color = Vector3(0.898039216, 0, 0.235294118)
 shader_parameter/diffusion = 0.0
 shader_parameter/ambience = 0.0
 shader_parameter/specularity = 1.0
-shader_parameter/spec_color = Vector3(0.8980392, 0, 0.23529412)
+shader_parameter/spec_color = Vector3(0.898039216, 0, 0.235294118)
 shader_parameter/reflection = 1.0
 shader_parameter/metal = 1.0
 shader_parameter/transparency = 0.0
-shader_parameter/closed = true
 shader_parameter/refraction = 1.0
-shader_parameter/glass_shape = 0
-shader_parameter/glass_pos = Vector3(0, 0, 0)
-shader_parameter/glass_rot = Basis(1, 0, 0, 0, 1, 0, 0, 0, 1)
-shader_parameter/glass_size = Vector3(1, 1, 1)
+shader_parameter/closed = true
 shader_parameter/roughness = 0.0
 shader_parameter/glow = 0.0
-shader_parameter/tex_mode = 0
-shader_parameter/tex_pos = Vector3(0, 0, 0)
-shader_parameter/tex_rot = Basis(1, 0, 0, 0, 1, 0, 0, 0, 1)
-shader_parameter/tex_k = 1.0
-shader_parameter/tex_world = false
-shader_parameter/tex_shade = 1.0
-shader_parameter/tex_cols = PackedVector4Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-shader_parameter/tex_cum = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-shader_parameter/tex_n = 0
-shader_parameter/tex_freq = 0.12
-shader_parameter/tex_seed = 0
-shader_parameter/img_size = Vector2(1, 1)
-shader_parameter/img_scale = 4.0
-shader_parameter/alpha_mode = 0
-shader_parameter/coverage = 1.0
-shader_parameter/alpha_seed = 0
-shader_parameter/bump = 0.0
-shader_parameter/bump_seed = 0
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_24"]
-render_priority = 0
+shader_parameter/sky_mode = 3
+shader_parameter/sky_color = Vector3(0.803921569, 0.0, 0.537254902)
+shader_parameter/horizon_color = Vector3(0.843137255, 0.345098039, 0.521568627)
+shader_parameter/haze_color = Vector3(0.843137255, 0.266666667, 0.533333333)
+shader_parameter/sun_color = Vector3(1.0, 0.823529412, 0.705882353)
+shader_parameter/ambient_color = Vector3(0.396078431, 0.352941176, 0.403921569)
+shader_parameter/dome_color = Vector3(0.0, 0.0, 0.0)
+shader_parameter/cloud_color = Vector3(0.941176471, 0.105882353, 0.4)
+shader_parameter/cumulus_on = false
+shader_parameter/stratus_on = true
+shader_parameter/sun_visible = true
+shader_parameter/sun_dir = Vector3(-0.336824089, 0.173648178, -0.925416578)
+shader_parameter/zenith = Vector3(0.739607843, 0.0, 0.371308656)
+shader_parameter/peak = Vector3(0.9318, 0.651938, 0.650512)
+shader_parameter/warm = Vector3(0.95, 0.477647059, 0.197647059)
+shader_parameter/night_col = Vector3(0.13, 0.05, 0.22)
+shader_parameter/haze_w = 0.55
+shader_parameter/haze_rs = 0.6
+shader_parameter/hatm = 180.0
+shader_parameter/d50 = 2693.09043
+shader_parameter/sunset_w = 0.5508
+shader_parameter/night_w = 0.0
+shader_parameter/el_sun = 10.0
+shader_parameter/cl_alt = 1000.0
+shader_parameter/cl_size = 3500.0
+shader_parameter/cov_raw = 0.125
+shader_parameter/amp_raw = 1.0
+shader_parameter/cl_seed = 790741
+shader_parameter/flow_speed = 1.0
+shader_parameter/wind = Vector2(36.0, 15.0)
+shader_parameter/CB_KEY_ON = true
+shader_parameter/CB_KEY_DIR = Vector3(-0.336824089, 0.173648178, -0.925416578)
+shader_parameter/CB_KEY_COL = Vector3(1.05736126, 0.870768098, 0.746372655)
+shader_parameter/CB_AMBIENT = Vector3(0.497778254, 0.443564781, 0.507635249)
+shader_parameter/CB_SHADOW_K = 0.9
+shader_parameter/CB_SHADOW_COL = Vector3(1.0, 1.0, 1.0)
+shader_parameter/CB_HAZE_K = Vector3(0.000138, 0.0002475, 0.00057)
+shader_parameter/CB_FOG_K = 0.0
+shader_parameter/CB_FOG_HS = 0.5
+shader_parameter/CB_FOG_BASE = 0.0
+shader_parameter/CB_FOG_COL = Vector3(1.0, 1.0, 1.0)
+shader_parameter/CB_GROUND = true
+shader_parameter/CB_GROUND_Y = 0.0
+shader_parameter/CB_GROUND_BASE = Vector3(0.898039216, 0.0, 0.235294118)
+shader_parameter/CB_GROUND_DIFFUSION = 0.0
+shader_parameter/CB_GROUND_AMBIENCE = 0.0
+shader_parameter/CB_GROUND_SPECULARITY = 1.0
+shader_parameter/CB_GROUND_SPEC = Vector3(0.898039216, 0.0, 0.235294118)
+shader_parameter/CB_GROUND_REFLECTION = 1.0
+shader_parameter/CB_GROUND_METAL = 1.0
+shader_parameter/CB_GROUND_TRANSPARENCY = 0.0
+shader_parameter/CB_GROUND_IOR = 1.0
+shader_parameter/CB_GROUND_MIRROR = true
+shader_parameter/CB_GROUND_LAYER_BIT = 524288
+shader_parameter/CB_WATER = false
+shader_parameter/CB_WATER_Y = 0.0
+shader_parameter/CB_WATER_COLOR = Vector3(0.06, 0.24, 0.27)
+shader_parameter/CB_WATER_REFLECT_MIN = 0.25
+shader_parameter/CB_WATER_SEED = 1374496546
+shader_parameter/CB_DEPTH_LAYER_BIT = 131072
+shader_parameter/CB_DEPTH_RANGE = 2048.0
+shader_parameter/CB_PANE_KEEP = 0.94
+shader_parameter/CB_PROBE_MASK = 65535
+shader_parameter/CB_WATER_LAYER_BIT = 262144
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_27"]
 shader = SubResource("Shader_12")
-shader_parameter/cb_sky_live = false
-shader_parameter/base_color = Vector3(0.8980392, 0, 0.23529412)
+shader_parameter/base_color = Vector3(0.898039216, 0, 0.235294118)
 shader_parameter/diffusion = 0.0
 shader_parameter/ambience = 0.0
 shader_parameter/specularity = 1.0
-shader_parameter/spec_color = Vector3(0.8980392, 0, 0.23529412)
+shader_parameter/spec_color = Vector3(0.898039216, 0, 0.235294118)
 shader_parameter/reflection = 1.0
 shader_parameter/metal = 1.0
 shader_parameter/transparency = 0.0
-shader_parameter/closed = true
 shader_parameter/refraction = 1.0
-shader_parameter/glass_shape = 0
-shader_parameter/glass_pos = Vector3(0, 0, 0)
-shader_parameter/glass_rot = Basis(1, 0, 0, 0, 1, 0, 0, 0, 1)
-shader_parameter/glass_size = Vector3(1, 1, 1)
+shader_parameter/closed = true
 shader_parameter/roughness = 0.0
 shader_parameter/glow = 0.0
-shader_parameter/tex_mode = 0
-shader_parameter/tex_pos = Vector3(0, 0, 0)
-shader_parameter/tex_rot = Basis(1, 0, 0, 0, 1, 0, 0, 0, 1)
-shader_parameter/tex_k = 1.0
-shader_parameter/tex_world = false
-shader_parameter/tex_shade = 1.0
-shader_parameter/tex_cols = PackedVector4Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-shader_parameter/tex_cum = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-shader_parameter/tex_n = 0
-shader_parameter/tex_freq = 0.12
-shader_parameter/tex_seed = 0
-shader_parameter/img_size = Vector2(1, 1)
-shader_parameter/img_scale = 4.0
-shader_parameter/alpha_mode = 0
-shader_parameter/coverage = 1.0
-shader_parameter/alpha_seed = 0
-shader_parameter/bump = 0.0
-shader_parameter/bump_seed = 0
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_26"]
-render_priority = 0
+shader_parameter/sky_mode = 3
+shader_parameter/sky_color = Vector3(0.803921569, 0.0, 0.537254902)
+shader_parameter/horizon_color = Vector3(0.843137255, 0.345098039, 0.521568627)
+shader_parameter/haze_color = Vector3(0.843137255, 0.266666667, 0.533333333)
+shader_parameter/sun_color = Vector3(1.0, 0.823529412, 0.705882353)
+shader_parameter/ambient_color = Vector3(0.396078431, 0.352941176, 0.403921569)
+shader_parameter/dome_color = Vector3(0.0, 0.0, 0.0)
+shader_parameter/cloud_color = Vector3(0.941176471, 0.105882353, 0.4)
+shader_parameter/cumulus_on = false
+shader_parameter/stratus_on = true
+shader_parameter/sun_visible = true
+shader_parameter/sun_dir = Vector3(-0.336824089, 0.173648178, -0.925416578)
+shader_parameter/zenith = Vector3(0.739607843, 0.0, 0.371308656)
+shader_parameter/peak = Vector3(0.9318, 0.651938, 0.650512)
+shader_parameter/warm = Vector3(0.95, 0.477647059, 0.197647059)
+shader_parameter/night_col = Vector3(0.13, 0.05, 0.22)
+shader_parameter/haze_w = 0.55
+shader_parameter/haze_rs = 0.6
+shader_parameter/hatm = 180.0
+shader_parameter/d50 = 2693.09043
+shader_parameter/sunset_w = 0.5508
+shader_parameter/night_w = 0.0
+shader_parameter/el_sun = 10.0
+shader_parameter/cl_alt = 1000.0
+shader_parameter/cl_size = 3500.0
+shader_parameter/cov_raw = 0.125
+shader_parameter/amp_raw = 1.0
+shader_parameter/cl_seed = 790741
+shader_parameter/flow_speed = 1.0
+shader_parameter/wind = Vector2(36.0, 15.0)
+shader_parameter/CB_KEY_ON = true
+shader_parameter/CB_KEY_DIR = Vector3(-0.336824089, 0.173648178, -0.925416578)
+shader_parameter/CB_KEY_COL = Vector3(1.05736126, 0.870768098, 0.746372655)
+shader_parameter/CB_AMBIENT = Vector3(0.497778254, 0.443564781, 0.507635249)
+shader_parameter/CB_SHADOW_K = 0.9
+shader_parameter/CB_SHADOW_COL = Vector3(1.0, 1.0, 1.0)
+shader_parameter/CB_HAZE_K = Vector3(0.000138, 0.0002475, 0.00057)
+shader_parameter/CB_FOG_K = 0.0
+shader_parameter/CB_FOG_HS = 0.5
+shader_parameter/CB_FOG_BASE = 0.0
+shader_parameter/CB_FOG_COL = Vector3(1.0, 1.0, 1.0)
+shader_parameter/CB_GROUND = true
+shader_parameter/CB_GROUND_Y = 0.0
+shader_parameter/CB_GROUND_BASE = Vector3(0.898039216, 0.0, 0.235294118)
+shader_parameter/CB_GROUND_DIFFUSION = 0.0
+shader_parameter/CB_GROUND_AMBIENCE = 0.0
+shader_parameter/CB_GROUND_SPECULARITY = 1.0
+shader_parameter/CB_GROUND_SPEC = Vector3(0.898039216, 0.0, 0.235294118)
+shader_parameter/CB_GROUND_REFLECTION = 1.0
+shader_parameter/CB_GROUND_METAL = 1.0
+shader_parameter/CB_GROUND_TRANSPARENCY = 0.0
+shader_parameter/CB_GROUND_IOR = 1.0
+shader_parameter/CB_GROUND_MIRROR = true
+shader_parameter/CB_GROUND_LAYER_BIT = 524288
+shader_parameter/CB_WATER = false
+shader_parameter/CB_WATER_Y = 0.0
+shader_parameter/CB_WATER_COLOR = Vector3(0.06, 0.24, 0.27)
+shader_parameter/CB_WATER_REFLECT_MIN = 0.25
+shader_parameter/CB_WATER_SEED = 1374496546
+shader_parameter/CB_DEPTH_LAYER_BIT = 131072
+shader_parameter/CB_DEPTH_RANGE = 2048.0
+shader_parameter/CB_PANE_KEEP = 0.94
+shader_parameter/CB_PROBE_MASK = 65535
+shader_parameter/CB_WATER_LAYER_BIT = 262144
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_29"]
 shader = SubResource("Shader_12")
-shader_parameter/cb_sky_live = false
-shader_parameter/base_color = Vector3(0.8980392, 0, 0.23529412)
+shader_parameter/base_color = Vector3(0.898039216, 0, 0.235294118)
 shader_parameter/diffusion = 0.0
 shader_parameter/ambience = 0.0
 shader_parameter/specularity = 1.0
-shader_parameter/spec_color = Vector3(0.8980392, 0, 0.23529412)
+shader_parameter/spec_color = Vector3(0.898039216, 0, 0.235294118)
 shader_parameter/reflection = 1.0
 shader_parameter/metal = 1.0
 shader_parameter/transparency = 0.0
-shader_parameter/closed = true
 shader_parameter/refraction = 1.0
-shader_parameter/glass_shape = 0
-shader_parameter/glass_pos = Vector3(0, 0, 0)
-shader_parameter/glass_rot = Basis(1, 0, 0, 0, 1, 0, 0, 0, 1)
-shader_parameter/glass_size = Vector3(1, 1, 1)
+shader_parameter/closed = true
 shader_parameter/roughness = 0.0
 shader_parameter/glow = 0.0
-shader_parameter/tex_mode = 0
-shader_parameter/tex_pos = Vector3(0, 0, 0)
-shader_parameter/tex_rot = Basis(1, 0, 0, 0, 1, 0, 0, 0, 1)
-shader_parameter/tex_k = 1.0
-shader_parameter/tex_world = false
-shader_parameter/tex_shade = 1.0
-shader_parameter/tex_cols = PackedVector4Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-shader_parameter/tex_cum = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-shader_parameter/tex_n = 0
-shader_parameter/tex_freq = 0.12
-shader_parameter/tex_seed = 0
-shader_parameter/img_size = Vector2(1, 1)
-shader_parameter/img_scale = 4.0
-shader_parameter/alpha_mode = 0
-shader_parameter/coverage = 1.0
-shader_parameter/alpha_seed = 0
-shader_parameter/bump = 0.0
-shader_parameter/bump_seed = 0
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_28"]
-render_priority = 0
+shader_parameter/sky_mode = 3
+shader_parameter/sky_color = Vector3(0.803921569, 0.0, 0.537254902)
+shader_parameter/horizon_color = Vector3(0.843137255, 0.345098039, 0.521568627)
+shader_parameter/haze_color = Vector3(0.843137255, 0.266666667, 0.533333333)
+shader_parameter/sun_color = Vector3(1.0, 0.823529412, 0.705882353)
+shader_parameter/ambient_color = Vector3(0.396078431, 0.352941176, 0.403921569)
+shader_parameter/dome_color = Vector3(0.0, 0.0, 0.0)
+shader_parameter/cloud_color = Vector3(0.941176471, 0.105882353, 0.4)
+shader_parameter/cumulus_on = false
+shader_parameter/stratus_on = true
+shader_parameter/sun_visible = true
+shader_parameter/sun_dir = Vector3(-0.336824089, 0.173648178, -0.925416578)
+shader_parameter/zenith = Vector3(0.739607843, 0.0, 0.371308656)
+shader_parameter/peak = Vector3(0.9318, 0.651938, 0.650512)
+shader_parameter/warm = Vector3(0.95, 0.477647059, 0.197647059)
+shader_parameter/night_col = Vector3(0.13, 0.05, 0.22)
+shader_parameter/haze_w = 0.55
+shader_parameter/haze_rs = 0.6
+shader_parameter/hatm = 180.0
+shader_parameter/d50 = 2693.09043
+shader_parameter/sunset_w = 0.5508
+shader_parameter/night_w = 0.0
+shader_parameter/el_sun = 10.0
+shader_parameter/cl_alt = 1000.0
+shader_parameter/cl_size = 3500.0
+shader_parameter/cov_raw = 0.125
+shader_parameter/amp_raw = 1.0
+shader_parameter/cl_seed = 790741
+shader_parameter/flow_speed = 1.0
+shader_parameter/wind = Vector2(36.0, 15.0)
+shader_parameter/CB_KEY_ON = true
+shader_parameter/CB_KEY_DIR = Vector3(-0.336824089, 0.173648178, -0.925416578)
+shader_parameter/CB_KEY_COL = Vector3(1.05736126, 0.870768098, 0.746372655)
+shader_parameter/CB_AMBIENT = Vector3(0.497778254, 0.443564781, 0.507635249)
+shader_parameter/CB_SHADOW_K = 0.9
+shader_parameter/CB_SHADOW_COL = Vector3(1.0, 1.0, 1.0)
+shader_parameter/CB_HAZE_K = Vector3(0.000138, 0.0002475, 0.00057)
+shader_parameter/CB_FOG_K = 0.0
+shader_parameter/CB_FOG_HS = 0.5
+shader_parameter/CB_FOG_BASE = 0.0
+shader_parameter/CB_FOG_COL = Vector3(1.0, 1.0, 1.0)
+shader_parameter/CB_GROUND = true
+shader_parameter/CB_GROUND_Y = 0.0
+shader_parameter/CB_GROUND_BASE = Vector3(0.898039216, 0.0, 0.235294118)
+shader_parameter/CB_GROUND_DIFFUSION = 0.0
+shader_parameter/CB_GROUND_AMBIENCE = 0.0
+shader_parameter/CB_GROUND_SPECULARITY = 1.0
+shader_parameter/CB_GROUND_SPEC = Vector3(0.898039216, 0.0, 0.235294118)
+shader_parameter/CB_GROUND_REFLECTION = 1.0
+shader_parameter/CB_GROUND_METAL = 1.0
+shader_parameter/CB_GROUND_TRANSPARENCY = 0.0
+shader_parameter/CB_GROUND_IOR = 1.0
+shader_parameter/CB_GROUND_MIRROR = true
+shader_parameter/CB_GROUND_LAYER_BIT = 524288
+shader_parameter/CB_WATER = false
+shader_parameter/CB_WATER_Y = 0.0
+shader_parameter/CB_WATER_COLOR = Vector3(0.06, 0.24, 0.27)
+shader_parameter/CB_WATER_REFLECT_MIN = 0.25
+shader_parameter/CB_WATER_SEED = 1374496546
+shader_parameter/CB_DEPTH_LAYER_BIT = 131072
+shader_parameter/CB_DEPTH_RANGE = 2048.0
+shader_parameter/CB_PANE_KEEP = 0.94
+shader_parameter/CB_PROBE_MASK = 65535
+shader_parameter/CB_WATER_LAYER_BIT = 262144
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_31"]
 shader = SubResource("Shader_12")
-shader_parameter/cb_sky_live = false
-shader_parameter/base_color = Vector3(0.8980392, 0, 0.23529412)
+shader_parameter/base_color = Vector3(0.898039216, 0, 0.235294118)
 shader_parameter/diffusion = 0.0
 shader_parameter/ambience = 0.0
 shader_parameter/specularity = 1.0
-shader_parameter/spec_color = Vector3(0.8980392, 0, 0.23529412)
+shader_parameter/spec_color = Vector3(0.898039216, 0, 0.235294118)
 shader_parameter/reflection = 1.0
 shader_parameter/metal = 1.0
 shader_parameter/transparency = 0.0
-shader_parameter/closed = true
 shader_parameter/refraction = 1.0
-shader_parameter/glass_shape = 0
-shader_parameter/glass_pos = Vector3(0, 0, 0)
-shader_parameter/glass_rot = Basis(1, 0, 0, 0, 1, 0, 0, 0, 1)
-shader_parameter/glass_size = Vector3(1, 1, 1)
+shader_parameter/closed = true
 shader_parameter/roughness = 0.0
 shader_parameter/glow = 0.0
-shader_parameter/tex_mode = 0
-shader_parameter/tex_pos = Vector3(0, 0, 0)
-shader_parameter/tex_rot = Basis(1, 0, 0, 0, 1, 0, 0, 0, 1)
-shader_parameter/tex_k = 1.0
-shader_parameter/tex_world = false
-shader_parameter/tex_shade = 1.0
-shader_parameter/tex_cols = PackedVector4Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-shader_parameter/tex_cum = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-shader_parameter/tex_n = 0
-shader_parameter/tex_freq = 0.12
-shader_parameter/tex_seed = 0
-shader_parameter/img_size = Vector2(1, 1)
-shader_parameter/img_scale = 4.0
-shader_parameter/alpha_mode = 0
-shader_parameter/coverage = 1.0
-shader_parameter/alpha_seed = 0
-shader_parameter/bump = 0.0
-shader_parameter/bump_seed = 0
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_30"]
-render_priority = 0
-shader = SubResource("Shader_16")
-shader_parameter/cb_sky_live = false
-shader_parameter/base_color = Vector3(1, 0.72156864, 0.96862745)
+shader_parameter/sky_mode = 3
+shader_parameter/sky_color = Vector3(0.803921569, 0.0, 0.537254902)
+shader_parameter/horizon_color = Vector3(0.843137255, 0.345098039, 0.521568627)
+shader_parameter/haze_color = Vector3(0.843137255, 0.266666667, 0.533333333)
+shader_parameter/sun_color = Vector3(1.0, 0.823529412, 0.705882353)
+shader_parameter/ambient_color = Vector3(0.396078431, 0.352941176, 0.403921569)
+shader_parameter/dome_color = Vector3(0.0, 0.0, 0.0)
+shader_parameter/cloud_color = Vector3(0.941176471, 0.105882353, 0.4)
+shader_parameter/cumulus_on = false
+shader_parameter/stratus_on = true
+shader_parameter/sun_visible = true
+shader_parameter/sun_dir = Vector3(-0.336824089, 0.173648178, -0.925416578)
+shader_parameter/zenith = Vector3(0.739607843, 0.0, 0.371308656)
+shader_parameter/peak = Vector3(0.9318, 0.651938, 0.650512)
+shader_parameter/warm = Vector3(0.95, 0.477647059, 0.197647059)
+shader_parameter/night_col = Vector3(0.13, 0.05, 0.22)
+shader_parameter/haze_w = 0.55
+shader_parameter/haze_rs = 0.6
+shader_parameter/hatm = 180.0
+shader_parameter/d50 = 2693.09043
+shader_parameter/sunset_w = 0.5508
+shader_parameter/night_w = 0.0
+shader_parameter/el_sun = 10.0
+shader_parameter/cl_alt = 1000.0
+shader_parameter/cl_size = 3500.0
+shader_parameter/cov_raw = 0.125
+shader_parameter/amp_raw = 1.0
+shader_parameter/cl_seed = 790741
+shader_parameter/flow_speed = 1.0
+shader_parameter/wind = Vector2(36.0, 15.0)
+shader_parameter/CB_KEY_ON = true
+shader_parameter/CB_KEY_DIR = Vector3(-0.336824089, 0.173648178, -0.925416578)
+shader_parameter/CB_KEY_COL = Vector3(1.05736126, 0.870768098, 0.746372655)
+shader_parameter/CB_AMBIENT = Vector3(0.497778254, 0.443564781, 0.507635249)
+shader_parameter/CB_SHADOW_K = 0.9
+shader_parameter/CB_SHADOW_COL = Vector3(1.0, 1.0, 1.0)
+shader_parameter/CB_HAZE_K = Vector3(0.000138, 0.0002475, 0.00057)
+shader_parameter/CB_FOG_K = 0.0
+shader_parameter/CB_FOG_HS = 0.5
+shader_parameter/CB_FOG_BASE = 0.0
+shader_parameter/CB_FOG_COL = Vector3(1.0, 1.0, 1.0)
+shader_parameter/CB_GROUND = true
+shader_parameter/CB_GROUND_Y = 0.0
+shader_parameter/CB_GROUND_BASE = Vector3(0.898039216, 0.0, 0.235294118)
+shader_parameter/CB_GROUND_DIFFUSION = 0.0
+shader_parameter/CB_GROUND_AMBIENCE = 0.0
+shader_parameter/CB_GROUND_SPECULARITY = 1.0
+shader_parameter/CB_GROUND_SPEC = Vector3(0.898039216, 0.0, 0.235294118)
+shader_parameter/CB_GROUND_REFLECTION = 1.0
+shader_parameter/CB_GROUND_METAL = 1.0
+shader_parameter/CB_GROUND_TRANSPARENCY = 0.0
+shader_parameter/CB_GROUND_IOR = 1.0
+shader_parameter/CB_GROUND_MIRROR = true
+shader_parameter/CB_GROUND_LAYER_BIT = 524288
+shader_parameter/CB_WATER = false
+shader_parameter/CB_WATER_Y = 0.0
+shader_parameter/CB_WATER_COLOR = Vector3(0.06, 0.24, 0.27)
+shader_parameter/CB_WATER_REFLECT_MIN = 0.25
+shader_parameter/CB_WATER_SEED = 1374496546
+shader_parameter/CB_DEPTH_LAYER_BIT = 131072
+shader_parameter/CB_DEPTH_RANGE = 2048.0
+shader_parameter/CB_PANE_KEEP = 0.94
+shader_parameter/CB_PROBE_MASK = 65535
+shader_parameter/CB_WATER_LAYER_BIT = 262144
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_33"]
+shader = SubResource("Shader_12")
+shader_parameter/base_color = Vector3(0.898039216, 0, 0.235294118)
+shader_parameter/diffusion = 0.0
+shader_parameter/ambience = 0.0
+shader_parameter/specularity = 1.0
+shader_parameter/spec_color = Vector3(0.898039216, 0, 0.235294118)
+shader_parameter/reflection = 1.0
+shader_parameter/metal = 1.0
+shader_parameter/transparency = 0.0
+shader_parameter/refraction = 1.0
+shader_parameter/closed = true
+shader_parameter/roughness = 0.0
+shader_parameter/glow = 0.0
+shader_parameter/sky_mode = 3
+shader_parameter/sky_color = Vector3(0.803921569, 0.0, 0.537254902)
+shader_parameter/horizon_color = Vector3(0.843137255, 0.345098039, 0.521568627)
+shader_parameter/haze_color = Vector3(0.843137255, 0.266666667, 0.533333333)
+shader_parameter/sun_color = Vector3(1.0, 0.823529412, 0.705882353)
+shader_parameter/ambient_color = Vector3(0.396078431, 0.352941176, 0.403921569)
+shader_parameter/dome_color = Vector3(0.0, 0.0, 0.0)
+shader_parameter/cloud_color = Vector3(0.941176471, 0.105882353, 0.4)
+shader_parameter/cumulus_on = false
+shader_parameter/stratus_on = true
+shader_parameter/sun_visible = true
+shader_parameter/sun_dir = Vector3(-0.336824089, 0.173648178, -0.925416578)
+shader_parameter/zenith = Vector3(0.739607843, 0.0, 0.371308656)
+shader_parameter/peak = Vector3(0.9318, 0.651938, 0.650512)
+shader_parameter/warm = Vector3(0.95, 0.477647059, 0.197647059)
+shader_parameter/night_col = Vector3(0.13, 0.05, 0.22)
+shader_parameter/haze_w = 0.55
+shader_parameter/haze_rs = 0.6
+shader_parameter/hatm = 180.0
+shader_parameter/d50 = 2693.09043
+shader_parameter/sunset_w = 0.5508
+shader_parameter/night_w = 0.0
+shader_parameter/el_sun = 10.0
+shader_parameter/cl_alt = 1000.0
+shader_parameter/cl_size = 3500.0
+shader_parameter/cov_raw = 0.125
+shader_parameter/amp_raw = 1.0
+shader_parameter/cl_seed = 790741
+shader_parameter/flow_speed = 1.0
+shader_parameter/wind = Vector2(36.0, 15.0)
+shader_parameter/CB_KEY_ON = true
+shader_parameter/CB_KEY_DIR = Vector3(-0.336824089, 0.173648178, -0.925416578)
+shader_parameter/CB_KEY_COL = Vector3(1.05736126, 0.870768098, 0.746372655)
+shader_parameter/CB_AMBIENT = Vector3(0.497778254, 0.443564781, 0.507635249)
+shader_parameter/CB_SHADOW_K = 0.9
+shader_parameter/CB_SHADOW_COL = Vector3(1.0, 1.0, 1.0)
+shader_parameter/CB_HAZE_K = Vector3(0.000138, 0.0002475, 0.00057)
+shader_parameter/CB_FOG_K = 0.0
+shader_parameter/CB_FOG_HS = 0.5
+shader_parameter/CB_FOG_BASE = 0.0
+shader_parameter/CB_FOG_COL = Vector3(1.0, 1.0, 1.0)
+shader_parameter/CB_GROUND = true
+shader_parameter/CB_GROUND_Y = 0.0
+shader_parameter/CB_GROUND_BASE = Vector3(0.898039216, 0.0, 0.235294118)
+shader_parameter/CB_GROUND_DIFFUSION = 0.0
+shader_parameter/CB_GROUND_AMBIENCE = 0.0
+shader_parameter/CB_GROUND_SPECULARITY = 1.0
+shader_parameter/CB_GROUND_SPEC = Vector3(0.898039216, 0.0, 0.235294118)
+shader_parameter/CB_GROUND_REFLECTION = 1.0
+shader_parameter/CB_GROUND_METAL = 1.0
+shader_parameter/CB_GROUND_TRANSPARENCY = 0.0
+shader_parameter/CB_GROUND_IOR = 1.0
+shader_parameter/CB_GROUND_MIRROR = true
+shader_parameter/CB_GROUND_LAYER_BIT = 524288
+shader_parameter/CB_WATER = false
+shader_parameter/CB_WATER_Y = 0.0
+shader_parameter/CB_WATER_COLOR = Vector3(0.06, 0.24, 0.27)
+shader_parameter/CB_WATER_REFLECT_MIN = 0.25
+shader_parameter/CB_WATER_SEED = 1374496546
+shader_parameter/CB_DEPTH_LAYER_BIT = 131072
+shader_parameter/CB_DEPTH_RANGE = 2048.0
+shader_parameter/CB_PANE_KEEP = 0.94
+shader_parameter/CB_PROBE_MASK = 65535
+shader_parameter/CB_WATER_LAYER_BIT = 262144
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_35"]
+shader = SubResource("Shader_18")
+shader_parameter/base_color = Vector3(1, 0.721568627, 0.968627451)
 shader_parameter/diffusion = 0.0
 shader_parameter/ambience = 0.0
 shader_parameter/specularity = 1.0
@@ -782,172 +1804,396 @@ shader_parameter/spec_color = Vector3(1, 1, 1)
 shader_parameter/reflection = 0.0
 shader_parameter/metal = 0.0
 shader_parameter/transparency = 0.85
-shader_parameter/closed = true
 shader_parameter/refraction = 1.51999998
-shader_parameter/glass_shape = 0
-shader_parameter/glass_pos = Vector3(0, 0, 0)
-shader_parameter/glass_rot = Basis(1, 0, 0, 0, 1, 0, 0, 0, 1)
-shader_parameter/glass_size = Vector3(1, 1, 1)
+shader_parameter/closed = true
 shader_parameter/roughness = 0.15
 shader_parameter/glow = 0.0
-shader_parameter/tex_mode = 0
-shader_parameter/tex_pos = Vector3(0, 0, 0)
-shader_parameter/tex_rot = Basis(1, 0, 0, 0, 1, 0, 0, 0, 1)
-shader_parameter/tex_k = 1.0
-shader_parameter/tex_world = false
-shader_parameter/tex_shade = 1.0
-shader_parameter/tex_cols = PackedVector4Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-shader_parameter/tex_cum = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-shader_parameter/tex_n = 0
-shader_parameter/tex_freq = 0.12
-shader_parameter/tex_seed = 0
-shader_parameter/img_size = Vector2(1, 1)
-shader_parameter/img_scale = 4.0
-shader_parameter/alpha_mode = 0
-shader_parameter/coverage = 1.0
-shader_parameter/alpha_seed = 0
-shader_parameter/bump = 0.0
-shader_parameter/bump_seed = 0
-
-[node name="intro level" type="Node3D" unique_id=872815824]
+shader_parameter/sky_mode = 3
+shader_parameter/sky_color = Vector3(0.803921569, 0.0, 0.537254902)
+shader_parameter/horizon_color = Vector3(0.843137255, 0.345098039, 0.521568627)
+shader_parameter/haze_color = Vector3(0.843137255, 0.266666667, 0.533333333)
+shader_parameter/sun_color = Vector3(1.0, 0.823529412, 0.705882353)
+shader_parameter/ambient_color = Vector3(0.396078431, 0.352941176, 0.403921569)
+shader_parameter/dome_color = Vector3(0.0, 0.0, 0.0)
+shader_parameter/cloud_color = Vector3(0.941176471, 0.105882353, 0.4)
+shader_parameter/cumulus_on = false
+shader_parameter/stratus_on = true
+shader_parameter/sun_visible = true
+shader_parameter/sun_dir = Vector3(-0.336824089, 0.173648178, -0.925416578)
+shader_parameter/zenith = Vector3(0.739607843, 0.0, 0.371308656)
+shader_parameter/peak = Vector3(0.9318, 0.651938, 0.650512)
+shader_parameter/warm = Vector3(0.95, 0.477647059, 0.197647059)
+shader_parameter/night_col = Vector3(0.13, 0.05, 0.22)
+shader_parameter/haze_w = 0.55
+shader_parameter/haze_rs = 0.6
+shader_parameter/hatm = 180.0
+shader_parameter/d50 = 2693.09043
+shader_parameter/sunset_w = 0.5508
+shader_parameter/night_w = 0.0
+shader_parameter/el_sun = 10.0
+shader_parameter/cl_alt = 1000.0
+shader_parameter/cl_size = 3500.0
+shader_parameter/cov_raw = 0.125
+shader_parameter/amp_raw = 1.0
+shader_parameter/cl_seed = 790741
+shader_parameter/flow_speed = 1.0
+shader_parameter/wind = Vector2(36.0, 15.0)
+shader_parameter/CB_KEY_ON = true
+shader_parameter/CB_KEY_DIR = Vector3(-0.336824089, 0.173648178, -0.925416578)
+shader_parameter/CB_KEY_COL = Vector3(1.05736126, 0.870768098, 0.746372655)
+shader_parameter/CB_AMBIENT = Vector3(0.497778254, 0.443564781, 0.507635249)
+shader_parameter/CB_SHADOW_K = 0.9
+shader_parameter/CB_SHADOW_COL = Vector3(1.0, 1.0, 1.0)
+shader_parameter/CB_HAZE_K = Vector3(0.000138, 0.0002475, 0.00057)
+shader_parameter/CB_FOG_K = 0.0
+shader_parameter/CB_FOG_HS = 0.5
+shader_parameter/CB_FOG_BASE = 0.0
+shader_parameter/CB_FOG_COL = Vector3(1.0, 1.0, 1.0)
+shader_parameter/CB_GROUND = true
+shader_parameter/CB_GROUND_Y = 0.0
+shader_parameter/CB_GROUND_BASE = Vector3(0.898039216, 0.0, 0.235294118)
+shader_parameter/CB_GROUND_DIFFUSION = 0.0
+shader_parameter/CB_GROUND_AMBIENCE = 0.0
+shader_parameter/CB_GROUND_SPECULARITY = 1.0
+shader_parameter/CB_GROUND_SPEC = Vector3(0.898039216, 0.0, 0.235294118)
+shader_parameter/CB_GROUND_REFLECTION = 1.0
+shader_parameter/CB_GROUND_METAL = 1.0
+shader_parameter/CB_GROUND_TRANSPARENCY = 0.0
+shader_parameter/CB_GROUND_IOR = 1.0
+shader_parameter/CB_GROUND_MIRROR = true
+shader_parameter/CB_GROUND_LAYER_BIT = 524288
+shader_parameter/CB_WATER = false
+shader_parameter/CB_WATER_Y = 0.0
+shader_parameter/CB_WATER_COLOR = Vector3(0.06, 0.24, 0.27)
+shader_parameter/CB_WATER_REFLECT_MIN = 0.25
+shader_parameter/CB_WATER_SEED = 1374496546
+shader_parameter/CB_DEPTH_LAYER_BIT = 131072
+shader_parameter/CB_DEPTH_RANGE = 2048.0
+shader_parameter/CB_PANE_KEEP = 0.94
+shader_parameter/CB_PROBE_MASK = 65535
+shader_parameter/CB_WATER_LAYER_BIT = 262144
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_36"]
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_35")
+shader = SubResource("Shader_20")
+shader_parameter/base_color = Vector3(1, 0.721568627, 0.968627451)
+shader_parameter/diffusion = 0.0
+shader_parameter/ambience = 0.0
+shader_parameter/specularity = 1.0
+shader_parameter/spec_color = Vector3(1, 1, 1)
+shader_parameter/reflection = 0.0
+shader_parameter/metal = 0.0
+shader_parameter/transparency = 0.85
+shader_parameter/refraction = 1.51999998
+shader_parameter/closed = true
+shader_parameter/roughness = 0.15
+shader_parameter/glow = 0.0
+shader_parameter/sky_mode = 3
+shader_parameter/sky_color = Vector3(0.803921569, 0.0, 0.537254902)
+shader_parameter/horizon_color = Vector3(0.843137255, 0.345098039, 0.521568627)
+shader_parameter/haze_color = Vector3(0.843137255, 0.266666667, 0.533333333)
+shader_parameter/sun_color = Vector3(1.0, 0.823529412, 0.705882353)
+shader_parameter/ambient_color = Vector3(0.396078431, 0.352941176, 0.403921569)
+shader_parameter/dome_color = Vector3(0.0, 0.0, 0.0)
+shader_parameter/cloud_color = Vector3(0.941176471, 0.105882353, 0.4)
+shader_parameter/cumulus_on = false
+shader_parameter/stratus_on = true
+shader_parameter/sun_visible = true
+shader_parameter/sun_dir = Vector3(-0.336824089, 0.173648178, -0.925416578)
+shader_parameter/zenith = Vector3(0.739607843, 0.0, 0.371308656)
+shader_parameter/peak = Vector3(0.9318, 0.651938, 0.650512)
+shader_parameter/warm = Vector3(0.95, 0.477647059, 0.197647059)
+shader_parameter/night_col = Vector3(0.13, 0.05, 0.22)
+shader_parameter/haze_w = 0.55
+shader_parameter/haze_rs = 0.6
+shader_parameter/hatm = 180.0
+shader_parameter/d50 = 2693.09043
+shader_parameter/sunset_w = 0.5508
+shader_parameter/night_w = 0.0
+shader_parameter/el_sun = 10.0
+shader_parameter/cl_alt = 1000.0
+shader_parameter/cl_size = 3500.0
+shader_parameter/cov_raw = 0.125
+shader_parameter/amp_raw = 1.0
+shader_parameter/cl_seed = 790741
+shader_parameter/flow_speed = 1.0
+shader_parameter/wind = Vector2(36.0, 15.0)
+shader_parameter/CB_KEY_ON = true
+shader_parameter/CB_KEY_DIR = Vector3(-0.336824089, 0.173648178, -0.925416578)
+shader_parameter/CB_KEY_COL = Vector3(1.05736126, 0.870768098, 0.746372655)
+shader_parameter/CB_AMBIENT = Vector3(0.497778254, 0.443564781, 0.507635249)
+shader_parameter/CB_SHADOW_K = 0.9
+shader_parameter/CB_SHADOW_COL = Vector3(1.0, 1.0, 1.0)
+shader_parameter/CB_HAZE_K = Vector3(0.000138, 0.0002475, 0.00057)
+shader_parameter/CB_FOG_K = 0.0
+shader_parameter/CB_FOG_HS = 0.5
+shader_parameter/CB_FOG_BASE = 0.0
+shader_parameter/CB_FOG_COL = Vector3(1.0, 1.0, 1.0)
+shader_parameter/CB_GROUND = true
+shader_parameter/CB_GROUND_Y = 0.0
+shader_parameter/CB_GROUND_BASE = Vector3(0.898039216, 0.0, 0.235294118)
+shader_parameter/CB_GROUND_DIFFUSION = 0.0
+shader_parameter/CB_GROUND_AMBIENCE = 0.0
+shader_parameter/CB_GROUND_SPECULARITY = 1.0
+shader_parameter/CB_GROUND_SPEC = Vector3(0.898039216, 0.0, 0.235294118)
+shader_parameter/CB_GROUND_REFLECTION = 1.0
+shader_parameter/CB_GROUND_METAL = 1.0
+shader_parameter/CB_GROUND_TRANSPARENCY = 0.0
+shader_parameter/CB_GROUND_IOR = 1.0
+shader_parameter/CB_GROUND_MIRROR = true
+shader_parameter/CB_GROUND_LAYER_BIT = 524288
+shader_parameter/CB_WATER = false
+shader_parameter/CB_WATER_Y = 0.0
+shader_parameter/CB_WATER_COLOR = Vector3(0.06, 0.24, 0.27)
+shader_parameter/CB_WATER_REFLECT_MIN = 0.25
+shader_parameter/CB_WATER_SEED = 1374496546
+shader_parameter/CB_DEPTH_LAYER_BIT = 131072
+shader_parameter/CB_DEPTH_RANGE = 2048.0
+shader_parameter/CB_PANE_KEEP = 0.94
+shader_parameter/CB_PROBE_MASK = 65535
+shader_parameter/CB_WATER_LAYER_BIT = 262144
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_37"]
+next_pass = SubResource("ShaderMaterial_36")
+shader = SubResource("Shader_17")
+shader_parameter/base_color = Vector3(1, 0.721568627, 0.968627451)
+shader_parameter/diffusion = 0.0
+shader_parameter/ambience = 0.0
+shader_parameter/specularity = 1.0
+shader_parameter/spec_color = Vector3(1, 1, 1)
+shader_parameter/reflection = 0.0
+shader_parameter/metal = 0.0
+shader_parameter/transparency = 0.85
+shader_parameter/refraction = 1.51999998
+shader_parameter/closed = true
+shader_parameter/roughness = 0.15
+shader_parameter/glow = 0.0
+shader_parameter/sky_mode = 3
+shader_parameter/sky_color = Vector3(0.803921569, 0.0, 0.537254902)
+shader_parameter/horizon_color = Vector3(0.843137255, 0.345098039, 0.521568627)
+shader_parameter/haze_color = Vector3(0.843137255, 0.266666667, 0.533333333)
+shader_parameter/sun_color = Vector3(1.0, 0.823529412, 0.705882353)
+shader_parameter/ambient_color = Vector3(0.396078431, 0.352941176, 0.403921569)
+shader_parameter/dome_color = Vector3(0.0, 0.0, 0.0)
+shader_parameter/cloud_color = Vector3(0.941176471, 0.105882353, 0.4)
+shader_parameter/cumulus_on = false
+shader_parameter/stratus_on = true
+shader_parameter/sun_visible = true
+shader_parameter/sun_dir = Vector3(-0.336824089, 0.173648178, -0.925416578)
+shader_parameter/zenith = Vector3(0.739607843, 0.0, 0.371308656)
+shader_parameter/peak = Vector3(0.9318, 0.651938, 0.650512)
+shader_parameter/warm = Vector3(0.95, 0.477647059, 0.197647059)
+shader_parameter/night_col = Vector3(0.13, 0.05, 0.22)
+shader_parameter/haze_w = 0.55
+shader_parameter/haze_rs = 0.6
+shader_parameter/hatm = 180.0
+shader_parameter/d50 = 2693.09043
+shader_parameter/sunset_w = 0.5508
+shader_parameter/night_w = 0.0
+shader_parameter/el_sun = 10.0
+shader_parameter/cl_alt = 1000.0
+shader_parameter/cl_size = 3500.0
+shader_parameter/cov_raw = 0.125
+shader_parameter/amp_raw = 1.0
+shader_parameter/cl_seed = 790741
+shader_parameter/flow_speed = 1.0
+shader_parameter/wind = Vector2(36.0, 15.0)
+shader_parameter/CB_KEY_ON = true
+shader_parameter/CB_KEY_DIR = Vector3(-0.336824089, 0.173648178, -0.925416578)
+shader_parameter/CB_KEY_COL = Vector3(1.05736126, 0.870768098, 0.746372655)
+shader_parameter/CB_AMBIENT = Vector3(0.497778254, 0.443564781, 0.507635249)
+shader_parameter/CB_SHADOW_K = 0.9
+shader_parameter/CB_SHADOW_COL = Vector3(1.0, 1.0, 1.0)
+shader_parameter/CB_HAZE_K = Vector3(0.000138, 0.0002475, 0.00057)
+shader_parameter/CB_FOG_K = 0.0
+shader_parameter/CB_FOG_HS = 0.5
+shader_parameter/CB_FOG_BASE = 0.0
+shader_parameter/CB_FOG_COL = Vector3(1.0, 1.0, 1.0)
+shader_parameter/CB_GROUND = true
+shader_parameter/CB_GROUND_Y = 0.0
+shader_parameter/CB_GROUND_BASE = Vector3(0.898039216, 0.0, 0.235294118)
+shader_parameter/CB_GROUND_DIFFUSION = 0.0
+shader_parameter/CB_GROUND_AMBIENCE = 0.0
+shader_parameter/CB_GROUND_SPECULARITY = 1.0
+shader_parameter/CB_GROUND_SPEC = Vector3(0.898039216, 0.0, 0.235294118)
+shader_parameter/CB_GROUND_REFLECTION = 1.0
+shader_parameter/CB_GROUND_METAL = 1.0
+shader_parameter/CB_GROUND_TRANSPARENCY = 0.0
+shader_parameter/CB_GROUND_IOR = 1.0
+shader_parameter/CB_GROUND_MIRROR = true
+shader_parameter/CB_GROUND_LAYER_BIT = 524288
+shader_parameter/CB_WATER = false
+shader_parameter/CB_WATER_Y = 0.0
+shader_parameter/CB_WATER_COLOR = Vector3(0.06, 0.24, 0.27)
+shader_parameter/CB_WATER_REFLECT_MIN = 0.25
+shader_parameter/CB_WATER_SEED = 1374496546
+shader_parameter/CB_DEPTH_LAYER_BIT = 131072
+shader_parameter/CB_DEPTH_RANGE = 2048.0
+shader_parameter/CB_PANE_KEEP = 0.94
+shader_parameter/CB_PROBE_MASK = 65535
+shader_parameter/CB_WATER_LAYER_BIT = 262144
+[node name="intro level" type="Node3D"]
 script = ExtResource("1_ext")
+render_scale = 0.5
 metadata/exported_from = "Chickbry 3D"
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1458162904]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_5")
 
-[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1534538874]
-transform = Transform3D(0.9396926, 0.059391174, -0.3368241, 0, 0.9848077, 0.17364818, 0.34202015, -0.16317591, 0.9254166, 0, 0, 0)
-light_color = Color(1, 0.8235294, 0.7058824, 1)
-light_energy = 0.69197345
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.939692621, 0.0593911746, -0.336824089, 0, 0.984807753, 0.173648178, 0.342020143, -0.163175911, 0.925416578, 0, 0, 0)
+light_color = Color(1, 0.823529412, 0.705882353, 1)
+light_energy = 0.691973465
 shadow_enabled = true
 shadow_opacity = 0.9
 directional_shadow_max_distance = 1500.0
 
-[node name="SkyCapture" type="Node3D" parent="." unique_id=1436334293]
+[node name="SkyCapture" type="Node3D" parent="."]
 script = ExtResource("6_ext")
 
-[node name="Camera" type="Camera3D" parent="." unique_id=1608880728]
-transform = Transform3D(0.955793, 0.13486147, -0.26128933, 0, 0.8886172, 0.45864958, 0.29404032, -0.43837404, 0.8493342, 88.91538, 80.295746, 60.198257)
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(0.964557418, 0.193298329, -0.179623892, 0, 0.680720869, 0.732542899, 0.26387305, -0.706579687, 0.656594364, 62.1426036, 101.821489, 119.116121)
 keep_aspect = 0
 current = true
 fov = 47.18
 near = 0.1
-far = 60000.0
+far = 60000
 
-[node name="Objects" type="Node3D" parent="." unique_id=1159226142]
+[node name="Objects" type="Node3D" parent="."]
 
-[node name="Ground Plane" type="StaticBody3D" parent="Objects" unique_id=176015365]
+[node name="Ground Plane" type="StaticBody3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 metadata/chickbry_kind = "ground_plane"
 
-[node name="Mesh" type="MeshInstance3D" parent="Objects/Ground Plane" unique_id=704861151]
-layers = 524288
-material_override = SubResource("ShaderMaterial_8")
+[node name="Mesh" type="MeshInstance3D" parent="Objects/Ground Plane"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 mesh = SubResource("PlaneMesh_9")
+material_override = SubResource("ShaderMaterial_8")
 script = ExtResource("11_ext")
+mirror_layer = 20
 
-[node name="Collision" type="CollisionShape3D" parent="Objects/Ground Plane" unique_id=838462844]
+[node name="Collision" type="CollisionShape3D" parent="Objects/Ground Plane"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -100, 0)
 shape = SubResource("BoxShape3D_10")
 
-[node name="Symmetrical Lattice" type="StaticBody3D" parent="Objects" unique_id=2088631787]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 131.10384, 39.98472, -121.38613)
+[node name="Symmetrical Lattice" type="StaticBody3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 131.10383, 39.9847171, -121.386133)
 metadata/chickbry_kind = "symmetrical_lattice"
 
-[node name="Mesh" type="MeshInstance3D" parent="Objects/Symmetrical Lattice" unique_id=1743934132]
+[node name="Mesh" type="MeshInstance3D" parent="Objects/Symmetrical Lattice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = ExtResource("14_ext")
 material_override = SubResource("ShaderMaterial_13")
-mesh = ExtResource("14_ext")
-
-[node name="Collision" type="CollisionShape3D" parent="Objects/Symmetrical Lattice" unique_id=1932680500]
 script = ExtResource("15_ext")
+
+[node name="Collision" type="CollisionShape3D" parent="Objects/Symmetrical Lattice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("16_ext")
 mesh = ExtResource("14_ext")
 
-[node name="Square" type="StaticBody3D" parent="Objects" unique_id=44976155]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 131.84338, 29.846476, -32.337784)
+[node name="Square" type="StaticBody3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 131.843386, 29.8464763, -32.3377837)
 metadata/chickbry_kind = "square"
 
-[node name="Mesh" type="MeshInstance3D" parent="Objects/Square" unique_id=400702409]
-transform = Transform3D(10.648593, 0, 0, 0, 1, 0, 0, 0, 154.75513, 0, 0, 0)
-material_override = SubResource("ShaderMaterial_17")
-mesh = SubResource("PlaneMesh_18")
-
-[node name="Collision" type="CollisionShape3D" parent="Objects/Square" unique_id=1024457548]
-shape = SubResource("BoxShape3D_19")
-
-[node name="Symmetrical Lattice 2" type="StaticBody3D" parent="Objects" unique_id=818152214]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.24077, 120.109505, -204.06078)
-metadata/chickbry_kind = "symmetrical_lattice"
-
-[node name="Mesh" type="MeshInstance3D" parent="Objects/Symmetrical Lattice 2" unique_id=2051421094]
-material_override = SubResource("ShaderMaterial_20")
-mesh = ExtResource("21_ext")
-
-[node name="Collision" type="CollisionShape3D" parent="Objects/Symmetrical Lattice 2" unique_id=115404873]
-script = ExtResource("15_ext")
-mesh = ExtResource("21_ext")
-
-[node name="Symmetrical Lattice 3" type="StaticBody3D" parent="Objects" unique_id=1405845900]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.3653, 150.66516, -341.59802)
-metadata/chickbry_kind = "symmetrical_lattice"
-
-[node name="Mesh" type="MeshInstance3D" parent="Objects/Symmetrical Lattice 3" unique_id=1214679089]
+[node name="Mesh" type="MeshInstance3D" parent="Objects/Square"]
+transform = Transform3D(10.6485927, 0, 0, 0, 1, 0, 0, 0, 154.755128, 0, 0, 0)
+mesh = SubResource("PlaneMesh_23")
 material_override = SubResource("ShaderMaterial_22")
-mesh = ExtResource("23_ext")
 
-[node name="Collision" type="CollisionShape3D" parent="Objects/Symmetrical Lattice 3" unique_id=358388307]
-script = ExtResource("15_ext")
-mesh = ExtResource("23_ext")
+[node name="Collision" type="CollisionShape3D" parent="Objects/Square"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("BoxShape3D_24")
 
-[node name="Symmetrical Lattice 4" type="StaticBody3D" parent="Objects" unique_id=471439665]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.286053, 70.72638, -56.342815)
+[node name="Symmetrical Lattice 2" type="StaticBody3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.240762, 120.109504, -204.060776)
 metadata/chickbry_kind = "symmetrical_lattice"
 
-[node name="Mesh" type="MeshInstance3D" parent="Objects/Symmetrical Lattice 4" unique_id=994958062]
-material_override = SubResource("ShaderMaterial_24")
-mesh = ExtResource("25_ext")
-
-[node name="Collision" type="CollisionShape3D" parent="Objects/Symmetrical Lattice 4" unique_id=1426255127]
+[node name="Mesh" type="MeshInstance3D" parent="Objects/Symmetrical Lattice 2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = ExtResource("26_ext")
+material_override = SubResource("ShaderMaterial_25")
 script = ExtResource("15_ext")
-mesh = ExtResource("25_ext")
 
-[node name="Symmetrical Lattice 5" type="StaticBody3D" parent="Objects" unique_id=784590464]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 152.53928, 98.82882, 57.474186)
+[node name="Collision" type="CollisionShape3D" parent="Objects/Symmetrical Lattice 2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("16_ext")
+mesh = ExtResource("26_ext")
+
+[node name="Symmetrical Lattice 3" type="StaticBody3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.365298, 150.66516, -341.598027)
 metadata/chickbry_kind = "symmetrical_lattice"
 
-[node name="Mesh" type="MeshInstance3D" parent="Objects/Symmetrical Lattice 5" unique_id=2064020974]
-material_override = SubResource("ShaderMaterial_26")
-mesh = ExtResource("27_ext")
-
-[node name="Collision" type="CollisionShape3D" parent="Objects/Symmetrical Lattice 5" unique_id=815994013]
+[node name="Mesh" type="MeshInstance3D" parent="Objects/Symmetrical Lattice 3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = ExtResource("28_ext")
+material_override = SubResource("ShaderMaterial_27")
 script = ExtResource("15_ext")
-mesh = ExtResource("27_ext")
 
-[node name="Symmetrical Lattice 6" type="StaticBody3D" parent="Objects" unique_id=1181428076]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 294.9217, 97.06806, -88.926765)
+[node name="Collision" type="CollisionShape3D" parent="Objects/Symmetrical Lattice 3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("16_ext")
+mesh = ExtResource("28_ext")
+
+[node name="Symmetrical Lattice 4" type="StaticBody3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.2860508, 70.7263814, -56.3428145)
 metadata/chickbry_kind = "symmetrical_lattice"
 
-[node name="Mesh" type="MeshInstance3D" parent="Objects/Symmetrical Lattice 6" unique_id=171332746]
-material_override = SubResource("ShaderMaterial_28")
-mesh = ExtResource("29_ext")
-
-[node name="Collision" type="CollisionShape3D" parent="Objects/Symmetrical Lattice 6" unique_id=929751851]
+[node name="Mesh" type="MeshInstance3D" parent="Objects/Symmetrical Lattice 4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = ExtResource("30_ext")
+material_override = SubResource("ShaderMaterial_29")
 script = ExtResource("15_ext")
-mesh = ExtResource("29_ext")
 
-[node name="Cross" type="StaticBody3D" parent="Objects" unique_id=716078813]
-transform = Transform3D(1, 0, 0, 0, -0.011022626, -0.99993926, 0, 0.99993926, -0.011022626, 133.90741, 69.18972, -351.03696)
+[node name="Collision" type="CollisionShape3D" parent="Objects/Symmetrical Lattice 4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("16_ext")
+mesh = ExtResource("30_ext")
+
+[node name="Symmetrical Lattice 5" type="StaticBody3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 152.53927, 98.8288157, 57.4741857)
+metadata/chickbry_kind = "symmetrical_lattice"
+
+[node name="Mesh" type="MeshInstance3D" parent="Objects/Symmetrical Lattice 5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = ExtResource("32_ext")
+material_override = SubResource("ShaderMaterial_31")
+script = ExtResource("15_ext")
+
+[node name="Collision" type="CollisionShape3D" parent="Objects/Symmetrical Lattice 5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("16_ext")
+mesh = ExtResource("32_ext")
+
+[node name="Symmetrical Lattice 6" type="StaticBody3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 294.921682, 97.0680621, -88.9267635)
+metadata/chickbry_kind = "symmetrical_lattice"
+
+[node name="Mesh" type="MeshInstance3D" parent="Objects/Symmetrical Lattice 6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = ExtResource("34_ext")
+material_override = SubResource("ShaderMaterial_33")
+script = ExtResource("15_ext")
+
+[node name="Collision" type="CollisionShape3D" parent="Objects/Symmetrical Lattice 6"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("16_ext")
+mesh = ExtResource("34_ext")
+
+[node name="Cross" type="StaticBody3D" parent="Objects"]
+transform = Transform3D(1, 0, 0, 0, -0.0110226396, -0.999939249, 0, 0.999939249, -0.0110226396, 118.91064, 69.1897164, -30.427558)
 metadata/chickbry_kind = "cross"
 
-[node name="Mesh" type="MeshInstance3D" parent="Objects/Cross" unique_id=1651011052]
-material_override = SubResource("ShaderMaterial_30")
-mesh = ExtResource("31_ext")
+[node name="Mesh" type="MeshInstance3D" parent="Objects/Cross"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = ExtResource("38_ext")
+material_override = SubResource("ShaderMaterial_37")
 
-[node name="Collision" type="CollisionShape3D" parent="Objects/Cross" unique_id=1563426518]
-script = ExtResource("15_ext")
-mesh = ExtResource("31_ext")
+[node name="Collision" type="CollisionShape3D" parent="Objects/Cross"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("16_ext")
+mesh = ExtResource("38_ext")
 
-[node name="Spawn" type="Marker3D" parent="." unique_id=1528981918]
+[node name="Spawn" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 132.02687, 32.403534, 22.382614)
 
-[node name="Portal" type="Marker3D" parent="." unique_id=1623702908]
+[node name="Portal" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 132.02687, 32.403534, -106.36256)

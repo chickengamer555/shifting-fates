@@ -16,6 +16,7 @@ var _vps: Array[RID] = []
 var _cams: Array[RID] = []
 var _wait := 0.0
 var _frames := 0
+var _added := false
 
 
 func _ready() -> void:
@@ -35,6 +36,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if get_tree().node_added.is_connected(_on_node_added):
+		get_tree().node_added.disconnect(_on_node_added)
 	for r in _vps + _cams:
 		RenderingServer.free_rid(r)
 	_vps.clear()
@@ -53,21 +56,37 @@ func _process(delta: float) -> void:
 	_wait = 0.0
 	for vp in _vps:
 		RenderingServer.viewport_set_update_mode(vp, RenderingServer.VIEWPORT_UPDATE_ONCE)
-	if _frames > 3:
+	# the pictures are redrawn in place, so the materials already read the new sky; only nodes
+	# added since (into the level) need them handed over
+	if _frames > 3 and _added:
 		_share()
+
+
+func _enter_tree() -> void:
+	if not get_tree().node_added.is_connected(_on_node_added):
+		get_tree().node_added.connect(_on_node_added)
+
+
+func _on_node_added(n: Node) -> void:
+	if get_parent() != null and get_parent().is_ancestor_of(n):
+		_added = true
 
 
 # every Chickbry material in the level (and the mirrors' private copies) reads the six faces
 func _share() -> void:
+	_added = false
 	var level := get_parent()
 	if level == null:
 		return
+	var seen := {}
 	var mats: Array[ShaderMaterial] = []
 	for n in level.find_children("*", "", true, false):
 		for prop in ["material_override", "material", "_mat"]:
 			var m = n.get(prop)
-			if m is ShaderMaterial and not mats.has(m):
+			while m is ShaderMaterial and not seen.has(m):   # and a glass's light pass (next_pass)
+				seen[m] = true
 				mats.append(m)
+				m = m.next_pass
 	for m in mats:
 		var rid := m.get_rid()
 		RenderingServer.material_set_param(rid, "cb_sky_live", true)

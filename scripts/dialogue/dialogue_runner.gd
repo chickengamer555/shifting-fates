@@ -45,7 +45,7 @@ func _process(delta: float) -> void:
 	if not is_typing:
 		return
 	_reveal_progress += delta * characters_per_second
-	var total := current_line().text.length()
+	var total := current_line().shown_text().length()
 	visible_characters = mini(int(_reveal_progress), total)
 	if visible_characters >= total:
 		_complete_line()
@@ -63,7 +63,7 @@ func advance() -> void:
 	if not is_running:
 		return
 	if is_typing:
-		visible_characters = current_line().text.length()
+		visible_characters = current_line().shown_text().length()
 		_complete_line()
 	else:
 		_show_line(line_index + 1)

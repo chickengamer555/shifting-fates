@@ -22,12 +22,12 @@ const CHRISTIAN_DINGS := "kr_lyndas_christian_dings/kr_lyndas_christian_dings.tt
 const INTER := "res://third_party/fonts/inter/Inter-Variable.ttf"
 const FONT_AWESOME := "res://third_party/fonts/fontawesome/fa-solid-900.ttf"
 const CINZEL := "res://third_party/fonts/cinzel/Cinzel-Variable.ttf"
-## Cinzel is a variable font; the gods use its semi-bold weight, which holds up over bright skies.
-const GOD_WEIGHT := 600
+## Cinzel is a variable font; the gods use its heavy weight, which carries the chrome fill.
+const GOD_WEIGHT := 800
 ## Weight of the combo rank's fallback (Cinzel) when The Jacatra is not installed.
 const COMBO_FALLBACK_WEIGHT := 800
 ## Inter is variable too: the player's lines sit at a calm regular weight.
-const PLAYER_WEIGHT := 420
+const PLAYER_WEIGHT := 600
 const WEIGHT_AXIS := "wght"
 ## OpenType feature: tabular (equal-width) figures, so counting numbers never jitter.
 const TABULAR_FIGURES := "tnum"
@@ -39,6 +39,10 @@ const GOD_FALLBACK_FAMILIES: PackedStringArray = [
 
 ## Bundled fonts read straight from their files (not imported yet), so each is read once.
 static var _bundled_files: Dictionary[String, Font] = {}
+## Local fonts read so far, by file path: one font (and one glyph cache) per file per run.
+static var _local_files: Dictionary[String, Font] = {}
+## Fonts wrapped by [method with_readable_fallback], by the font they wrap.
+static var _fallback_wrapped: Dictionary[Font, Font] = {}
 
 
 ## The combo rank font: The Jacatra, else a heavy Cinzel. Words only: The Jacatra draws its
@@ -93,7 +97,9 @@ static func god_fonts(_local_dir: String = DEFAULT_LOCAL_DIR) -> Array[Font]:
 
 
 ## Fonts a god line briefly flashes into: KR Lynda's Christian Dings (letters drawn as
-## pictures) when present, and always the bundled Font Awesome religion icons.
+## pictures) when present, and always the bundled Font Awesome religion icons. These are
+## the fonts themselves (the icon font has no letters); draw them through
+## [method with_readable_fallback].
 static func god_glyph_fonts(local_dir: String = DEFAULT_LOCAL_DIR) -> Array[Font]:
 	var fonts: Array[Font] = []
 	var dings := _local(local_dir, CHRISTIAN_DINGS)
@@ -103,6 +109,39 @@ static func god_glyph_fonts(local_dir: String = DEFAULT_LOCAL_DIR) -> Array[Font
 	if icons != null:
 		fonts.append(icons)
 	return fonts
+
+
+## [param font] falling back to the gods' readable font for what it lacks (the Dings has no
+## digits or punctuation): without one, every such character sent the text server searching
+## the system's fonts, frame after frame of a flash (~35 ms a frame), and drew in whatever
+## font that machine had. A wrapper, so the shared font itself is never changed; one per
+## font per run.
+static func with_readable_fallback(font: Font) -> Font:
+	if font == null:
+		return null
+	if _fallback_wrapped.has(font):
+		return _fallback_wrapped[font]
+	var readable := title_font(GOD_WEIGHT)
+	if readable == null or readable == font:
+		return font
+	var wrapped := FontVariation.new()
+	wrapped.base_font = font
+	var fallbacks: Array[Font] = [readable]
+	wrapped.fallbacks = fallbacks
+	if font.has_meta(META_SOURCE_PATH):
+		wrapped.set_meta(META_SOURCE_PATH, font.get_meta(META_SOURCE_PATH))
+	_fallback_wrapped[font] = wrapped
+	return wrapped
+
+
+## True when [param font]'s own glyphs (not its fallbacks) hold [param code].
+static func own_has_char(font: Font, code: int) -> bool:
+	if font == null:
+		return false
+	var rids := font.get_rids()
+	if rids.is_empty():
+		return font.has_char(code)
+	return TextServerManager.get_primary_interface().font_has_char(rids[0], code)
 
 
 ## The bundled Font Awesome Solid icon font (null only if the bundled file is missing).
@@ -121,8 +160,14 @@ static func source_path(font: Font) -> String:
 ## only the imported copy exists) falls back to the imported resource.
 static func _local(local_dir: String, file: String) -> Font:
 	var path := local_dir.path_join(file)
+	if _local_files.has(path):
+		return _local_files[path]
 	var font := _load_file(path)
-	return font if font != null else _load_imported(path)
+	if font == null:
+		font = _load_imported(path)
+	if font != null:
+		_local_files[path] = font
+	return font
 
 
 ## A bundled font: the imported resource (shared through the resource cache), else the file

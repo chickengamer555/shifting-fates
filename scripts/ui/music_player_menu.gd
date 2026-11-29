@@ -85,7 +85,8 @@ func _add_choice(track: StringName, node_name: String) -> void:
 	button.text = MusicTracks.title(track)
 	button.toggle_mode = true
 	button.button_group = _group
-	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	# Every choice as wide as the widest title: one even column.
+	button.size_flags_horizontal = Control.SIZE_FILL
 	button.pressed.connect(choose.bind(track))
 	_tracks.add_child(button)
 	_buttons[track] = button
@@ -114,3 +115,6 @@ func _on_director_music_changed(_track: StringName) -> void:
 func _on_visibility_changed() -> void:
 	if visible:
 		refresh()
+		# A controller or the keyboard needs somewhere to start.
+		var chosen: BaseButton = _buttons.get(settings.music_track)
+		(chosen if chosen != null else _back_button).grab_focus.call_deferred()

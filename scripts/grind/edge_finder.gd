@@ -86,7 +86,9 @@ func find_polylines(faces: PackedVector3Array) -> Array[Dictionary]:
 	if tri_count == 0 or tri_count > MAX_TRIANGLES or _too_wide(faces):
 		return found
 	var verts := PackedVector3Array()
-	var corners := _weld(faces, verts)
+	var corners := _dedupe(_weld(faces, verts))
+	tri_count = corners.size() / 3
+	_orient(corners, verts, tri_count)
 	var normals := _normals(corners, verts, tri_count)
 	var edges := _sharp_edges(corners, verts, normals, tri_count)
 	for chain: PackedInt32Array in _chains(edges, verts):
@@ -130,24 +132,109 @@ func _weld(faces: PackedVector3Array, verts: PackedVector3Array) -> PackedInt32A
 	return corners
 
 
-## Unit outward normal per triangle (zero for slivers). Outward is decided for the whole
-## mesh by its signed volume, so inside-out exports work too.
+## Drops every triangle whose three welded corners another triangle already has, whatever
+## its winding. Double-sided exports (each face twice, once per side: Chickbry's imported
+## models) otherwise share every edge between four triangles and give no edges at all.
+static func _dedupe(corners: PackedInt32Array) -> PackedInt32Array:
+	var seen: Dictionary[Vector3i, bool] = {}
+	var kept := PackedInt32Array()
+	for t: int in corners.size() / 3:
+		var a := corners[t * 3]
+		var b := corners[t * 3 + 1]
+		var c := corners[t * 3 + 2]
+		var low := mini(a, mini(b, c))
+		var high := maxi(a, maxi(b, c))
+		var key := Vector3i(low, a + b + c - low - high, high)
+		if seen.has(key):
+			continue
+		seen[key] = true
+		kept.append_array(PackedInt32Array([a, b, c]))
+	return kept
+
+
+## Winds every triangle the same way as its neighbours (across edges shared by exactly two
+## triangles), then turns each connected piece outward by its signed volume, so mixed-winding
+## and inside-out exports work. Rewrites [param corners] in place.
+func _orient(corners: PackedInt32Array, verts: PackedVector3Array, tri_count: int) -> void:
+	var slots := tri_count * 3
+	var vert_count := verts.size()
+	var keys := PackedInt64Array()
+	keys.resize(slots)
+	for slot: int in slots:
+		var a := corners[slot]
+		var b := corners[slot / 3 * 3 + (slot + 1) % 3]
+		keys[slot] = (int(mini(a, b)) * vert_count + maxi(a, b)) * slots + slot
+	keys.sort()
+	# Each slot's partner slot across its edge (-1 on borders and crowded edges).
+	var partner := PackedInt32Array()
+	partner.resize(slots)
+	partner.fill(-1)
+	var i := 0
+	while i < slots:
+		var j := i + 1
+		while j < slots and keys[j] / slots == keys[i] / slots:
+			j += 1
+		if j - i == 2:
+			var s1 := keys[i] % slots
+			var s2 := keys[i + 1] % slots
+			partner[s1] = s2
+			partner[s2] = s1
+		i = j
+	var flip := PackedByteArray()
+	flip.resize(tri_count)
+	var piece := PackedInt32Array()
+	piece.resize(tri_count)
+	piece.fill(-1)
+	var volumes := PackedFloat64Array()
+	for start: int in tri_count:
+		if piece[start] >= 0:
+			continue
+		var id := volumes.size()
+		volumes.append(0.0)
+		piece[start] = id
+		var stack := PackedInt32Array([start])
+		while not stack.is_empty():
+			var t := stack[stack.size() - 1]
+			stack.remove_at(stack.size() - 1)
+			for k: int in 3:
+				var slot := t * 3 + k
+				var other := partner[slot]
+				if other < 0:
+					continue
+				var u := other / 3
+				if piece[u] >= 0:
+					continue
+				# Same raw direction along the shared edge = opposite windings unless one flips.
+				var same := corners[slot] == corners[other]
+				flip[u] = flip[t] ^ (1 if same else 0)
+				piece[u] = id
+				stack.append(u)
+	for t: int in tri_count:
+		var a := verts[corners[t * 3]]
+		var b := verts[corners[t * 3 + 1]]
+		var c := verts[corners[t * 3 + 2]]
+		var v := a.dot(b.cross(c))
+		volumes[piece[t]] += -v if flip[t] != 0 else v
+	for t: int in tri_count:
+		if (flip[t] != 0) != (volumes[piece[t]] < 0.0):
+			var keep := corners[t * 3 + 1]
+			corners[t * 3 + 1] = corners[t * 3 + 2]
+			corners[t * 3 + 2] = keep
+
+
+## Unit outward normal per triangle (zero for slivers); [method _orient] has already wound
+## every piece outward.
 func _normals(corners: PackedInt32Array, verts: PackedVector3Array, tri_count: int) \
 		-> PackedVector3Array:
 	var normals := PackedVector3Array()
 	normals.resize(tri_count)
-	var volume := 0.0
 	for t: int in tri_count:
 		var a := verts[corners[t * 3]]
 		var b := verts[corners[t * 3 + 1]]
 		var c := verts[corners[t * 3 + 2]]
 		var cross := (b - a).cross(c - a)
-		volume += a.dot(b.cross(c))
 		if cross.length_squared() * 0.25 > MIN_AREA * MIN_AREA:
 			normals[t] = cross.normalized()
-	if volume < 0.0:
-		for t: int in tri_count:
-			normals[t] = -normals[t]
 	return normals
 
 

@@ -143,7 +143,8 @@ func _start(layer: int) -> void:
 	var player := _players[layer]
 	if player.stream == null and bank != null and layer < layer_cues.size():
 		player.stream = bank.get_stream(layer_cues[layer])
-	if player.stream != null:
+	# A held (paused) player reads as not playing: starting it would undo the game's pause.
+	if player.stream != null and not player.stream_paused:
 		player.play()
 
 

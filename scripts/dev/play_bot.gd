@@ -38,6 +38,9 @@ extends Node
 ## [br]Levels get a fresh GameState with everything unlocked and a save path of the bot's
 ## own, so the player's save is never read into it nor written.
 
+## The tree's physics_frame, relayed ([method _relay_physics_frame]).
+signal physics_ticked
+
 const GAME_STATE := preload("res://autoload/game_state.gd")
 const DEFAULT_LEVEL := "res://scenes/levels/level_1.tscn"
 const MAIN_SCENE := "res://scenes/main.tscn"
@@ -46,22 +49,35 @@ const BOT_SAVE_PATH := "user://play_bot_save.cfg"
 const KEY_PUSH := KEY_SHIFT
 const KEY_JUMP := KEY_SPACE
 const KEY_TRICK := KEY_Q
-const KEY_GRIND := KEY_C
+const KEY_GRIND := KEY_X
 const KEY_GRAB_LEFT := KEY_CTRL
 const KEY_GRAB_RIGHT := KEY_ALT
 ## Steering stops correcting inside this angle (radians).
 const STEER_DEADBAND := 0.06
 ## Seconds a scenario may take before it gives up.
 const SCENARIO_TIMEOUT := 40.0
+## Scenario lip_launch: metres short of the lip Shift is let go (hands off over the lip).
+const LIP_HANDS_OFF := 4.0
+## Grind scenarios on a box edge: the least seconds Space is held (a spring jump).
+const GRIND_SPRING_HOLD := 0.6
+## Grind scenarios on a box edge: seconds ground before the rider jumps off.
+const BOX_GRIND_SECONDS := 1.2
 ## Where each level's set pieces are (world space). Kicker approach runs start -> lip.
 const SPOTS := {
 	"res://scenes/levels/level_1.tscn": {
 		"flat_start": Vector3(-2.0, 0.0, 50.0),
 		"flat_run": Vector3(40.0, 0.0, 50.0),
-		"kicker_start": Vector3(41.0, 0.0, 62.0),
-		"kicker_lip": Vector3(41.0, 0.0, 86.0),
-		"rail_start": Vector3(49.0, 0.0, 60.0),
-		"rail_end": Vector3(49.0, 0.0, 90.0),
+		# 2026-11-29: the old tutorial kicker and low rail are gone (the course teaches on the
+		# user's own art). The kicker run is the art "Ramp" (18 degrees, 9.4 m tall, x -8.2 to
+		# 25.5), straight up its middle from the flat between it and "Ramp 2" (z 91.6 to
+		# 110.7) to its lip at z 63.3.
+		"kicker_start": Vector3(8.67, 0.0, 104.0),
+		"kicker_lip": Vector3(8.67, 0.0, 63.0),
+		# The grind runs ride the long beam's (art "Cube") top edge on its +x side (see
+		# grind_box): from 12 m short of its far end (z 108) along it toward z 24.
+		"rail_start": Vector3(-89.71, 0.0, 118.33),
+		"rail_end": Vector3(-31.60, 0.0, 24.20),
+		"grind_box": ^"Art/Objects/Cube",
 		# The long cube beam (art "Cube", top edges at y 3): a line 0.9 m beside its +x side
 		# face, run towards its z 24 end. The jump spot is two thirds of the way along.
 		"cube_start": Vector3(-77.75, 0.0, 100.68),
@@ -72,6 +88,21 @@ const SPOTS := {
 		# On the art "Ramp" (an 18 degree wedge climbing towards -z from z 91.6 to its lip
 		# at z 63), 6 m in from its side edge: where the slope scenarios stand.
 		"slope_spot": Vector3(-2.0, 0.0, 82.0),
+		# 2026-11-29 (the tutorial kicker is gone): straight up the middle of the art "Ramp"
+		# (18 degrees, rising towards -z from its foot at z 91.6 to its 9.4 m lip at z 63.3)
+		# and over its lip; Shift is let go LIP_HANDS_OFF m before it.
+		"lip_start": Vector3(8.67, 0.0, 104.0),
+		"lip_past": Vector3(8.67, 0.0, 40.0),
+		"lip_at": Vector3(8.67, 9.42, 63.3),
+		# Art "Sphere 3": a dome (radius 5.91, centre 2.33 m under the ground) whose foot meets
+		# the ground at about 67 degrees. steep_start is a straight run-up 24 m off it.
+		"dome_centre": Vector3(-28.93, 0.0, 80.32),
+		"steep_start": Vector3(-28.93, 0.0, 56.32),
+	},
+	"res://scenes/levels/level_7.tscn": {
+		# Ride check rough_boost: the way it faces once landed off the spawn (2026-11-29: the
+		# re-exported spawn faces a 67 degree ramp 4 m ahead; +x is open flat for 40 m).
+		"rough_facing": Vector3(1.0, 0.0, 0.0),
 	},
 	"res://scenes/main.tscn": {
 		"flat_start": Vector3(0.0, 0.0, 10.0),
@@ -82,7 +113,7 @@ const SPOTS := {
 		"rail_end": Vector3(5.0, 0.0, -18.0),
 	},
 }
-const KEY_BOARD_TRICK := KEY_E
+const KEY_BOARD_TRICK := KEY_C
 ## Single-direction flips (Q + one key), played with the key order options.
 const TRICK_KEYS := {
 	"kickflip": KEY_A,
@@ -96,15 +127,15 @@ const CHORD_TRICKS := {
 	"front_heelflip": [KEY_Q, KEY_W, KEY_D],
 	"back_kickflip": [KEY_Q, KEY_S, KEY_A],
 	"back_heelflip": [KEY_Q, KEY_S, KEY_D],
-	"pop_shove_it": [KEY_E],
-	"fs_shove_it": [KEY_E, KEY_S],
-	"shove_it_360": [KEY_E, KEY_W],
-	"varial_kickflip": [KEY_E, KEY_A],
-	"varial_heelflip": [KEY_E, KEY_D],
-	"tre_flip": [KEY_E, KEY_W, KEY_A],
-	"laser_flip": [KEY_E, KEY_W, KEY_D],
-	"hardflip": [KEY_E, KEY_S, KEY_A],
-	"inward_heelflip": [KEY_E, KEY_S, KEY_D],
+	"pop_shove_it": [KEY_C],
+	"fs_shove_it": [KEY_C, KEY_S],
+	"shove_it_360": [KEY_C, KEY_W],
+	"varial_kickflip": [KEY_C, KEY_A],
+	"varial_heelflip": [KEY_C, KEY_D],
+	"tre_flip": [KEY_C, KEY_W, KEY_A],
+	"laser_flip": [KEY_C, KEY_W, KEY_D],
+	"hardflip": [KEY_C, KEY_S, KEY_A],
+	"inward_heelflip": [KEY_C, KEY_S, KEY_D],
 }
 ## Grabs: the grab key, then an optional direction key held with it.
 const GRAB_KEYS := {
@@ -165,11 +196,60 @@ var read_dialogue: bool = true
 ## run expects the trick keys to do nothing.
 var tricks_given: bool = true
 ## Slope scenarios: the measured pull of the slope along the board over the pull real
-## gravity has there (g sin a cos a for the floor's slope a), friction taken out. 1 = real
-## gravity, 0 = the slope does nothing to the speed.
+## gravity has there (g sin a cos a for the floor's slope a, g the skater's own heavy
+## gravity, [method Skater.body_gravity]), friction taken out. 1 = real gravity, 0 = the
+## slope does nothing to the speed.
 var slope_feel: float = 0.0
 ## Slope scenarios: the floor's slope (degrees) where it was measured.
 var slope_degrees: float = 0.0
+## Scenario steep_climb: the highest the board rode up the dome above the ground while
+## still touching it (m), and the steepest floor it rode on (degrees).
+var climb_height: float = 0.0
+var climb_degrees: float = 0.0
+## Scenario steep_climb: speed (m/s) as the board reached the dome's foot, and the height
+## climbed over the height that speed buys against the skater's gravity (v^2 / 2g): 1 = all
+## the run-up's momentum went into climbing, 0 = the slope stopped it dead.
+var climb_entry_speed: float = 0.0
+var climb_momentum_used: float = 0.0
+## Scenario steep_climb: top speed of the run-up before letting go of Shift (m/s); 0 = no
+## run-up at all (the lie-catcher), the board just stands there.
+var climb_push_speed: float = 99.0
+## Scenario steep_climb: the board rode right over the dome and down its far side.
+var climb_cleared: bool = false
+## Scenario steep_descent: take-offs while rolling down off the dome with no jump pressed,
+## and the speed gained from the top to the foot (m/s).
+var descent_takeoffs: int = 0
+var descent_speed_gain: float = 0.0
+## Scenario rough_ride: rides the level from its spawn over whatever ground is there, Shift
+## pushes keeping about [member ride_speed], turning to each heading of [member ride_dirs]
+## (degrees from the spawn heading, comma separated) for [member ride_leg] seconds each.
+## No jump is pressed. It reads how smooth the ride was, on the ground only:
+var ride_dirs: String = "0,60,150,250"
+var ride_leg: float = 3.0
+var ride_speed: float = 11.0
+## Times the board lost the ground for a moment and came back without a take-off (a hop).
+var ground_hops: int = 0
+## Frames the speed dropped by more than 1 m/s in one frame on the ground (a snag).
+var speed_snags: int = 0
+## Frames the rider's tilt (rig up) jumped more than 3 degrees in one frame on the ground,
+## and the biggest such jump (degrees).
+var tilt_jumps: int = 0
+var max_tilt_step: float = 0.0
+## Frames the travel direction jumped more than 8 degrees in one frame on the ground.
+var direction_jumps: int = 0
+## Take-offs during the ride (none pressed) and physics frames ridden on the ground.
+var ride_takeoffs: int = 0
+var ride_frames: int = 0
+## Physics frames on which the skater's last move slid against an [InvisibleBarrier] wall
+## (any scenario).
+var barrier_frames: int = 0
+## Scenario lip_launch: rolls up level 1's tutorial kicker and over its lip at speed with NO
+## jump pressed; the
+## seconds in the air and the height reached above the lip. Scenario slope_ollie: an ollie
+## while rolling down the art's 18 degree ramp; the height it pops.
+var launch_air_time: float = 0.0
+var launch_peak: float = 0.0
+var ollie_peak: float = 0.0
 ## Grinds that ended with the rider thrown off (the balance bar tipped over).
 var thrown_off_count: int = 0
 ## Physics frames the rig spent in its bail animation while judging.
@@ -246,6 +326,10 @@ var level: Node = null
 var skater: Skater = null
 var score_keeper: ScoreKeeper = null
 var progress: GAME_STATE = null
+## Play on the level's real progress (only what its level number unlocks, its exit shut until
+## earned), not the bot's unlock-everything GameState. Applied before the level is added
+## (2026-11-29: set after, the level had already opened its exit for unlock_all).
+var real_progress: bool = false
 
 var _lines: PackedStringArray = []
 var _held: Dictionary[Key, bool] = {}
@@ -271,7 +355,9 @@ var _before: Dictionary = {}
 
 
 func _ready() -> void:
-	set_meta("verify_unit", "PlayBot")
+	# The matrix may mount the bot under another unit (SlopeRide) and claim it first.
+	if not has_meta("verify_unit"):
+		set_meta("verify_unit", "PlayBot")
 	# Run as the main scene (shoot.sh): options from the command line, quit when done.
 	# Mounted by the matrix instead: options come from the fixture, the run never quits.
 	quit_when_done = get_tree().current_scene == self
@@ -282,7 +368,7 @@ func _ready() -> void:
 	progress.name = "PlayBotProgress"
 	progress.save_path = BOT_SAVE_PATH
 	progress.appearance_path = ""
-	progress.unlock_all = true
+	progress.unlock_all = not real_progress
 	add_child(progress)
 	var scene := load(level_path) as PackedScene
 	if scene == null:
@@ -293,6 +379,10 @@ func _ready() -> void:
 	var controller := level as LevelController
 	if controller != null:
 		controller.game_state = progress
+		if real_progress:
+			# Before the level enters the tree: it reads the progress in _ready (an exit
+			# already earned starts open, 2026-11-29).
+			progress.current_level = controller.level_number
 	add_child(level)
 	skater = _find(level, func(n: Node) -> bool: return n is Skater) as Skater
 	score_keeper = _find(level, func(n: Node) -> bool: return n is ScoreKeeper) as ScoreKeeper
@@ -306,9 +396,23 @@ func _ready() -> void:
 	_run.call_deferred()
 
 
+func _enter_tree() -> void:
+	if not get_tree().physics_frame.is_connected(_relay_physics_frame):
+		get_tree().physics_frame.connect(_relay_physics_frame)
+
+
 func _exit_tree() -> void:
 	# Never leave a key held for whatever runs next (the matrix mounts units one by one).
 	_release_all()
+	if get_tree().physics_frame.is_connected(_relay_physics_frame):
+		get_tree().physics_frame.disconnect(_relay_physics_frame)
+
+
+## The tree's physics_frame, passed on: the bot's waits await this instead, so a bot freed
+## mid-wait (the matrix ending a fixture) leaves its waits behind silently instead of
+## resuming them on a freed instance.
+func _relay_physics_frame() -> void:
+	physics_ticked.emit()
 
 
 func _physics_process(delta: float) -> void:
@@ -320,10 +424,19 @@ func _physics_process(delta: float) -> void:
 			_rail_speed = skater.velocity.length()
 		if _judging and skater.rig.anim_state == &"bail":
 			bail_anim_frames += 1
+		if _touching_barrier():
+			barrier_frames += 1
 		if OS.get_environment("BOT_TRACE") != "":
 			print("TRACE %.3f grind=%s vy=%.2f charging=%s floor=%s air=%s space=%s" % [_time,
 				skater.grind_ability.grinding, skater.velocity.y, skater.get("_charging"),
 				skater.is_on_floor(), skater.is_airborne(), Input.is_action_pressed("jump")])
+
+
+func _touching_barrier() -> bool:
+	for i: int in skater.get_slide_collision_count():
+		if skater.get_slide_collision(i).get_collider() is InvisibleBarrier:
+			return true
+	return false
 
 
 func _read_args() -> void:
@@ -370,6 +483,10 @@ func _read_args() -> void:
 			read_dialogue = arg.trim_prefix("--read-dialogue=") != "no"
 		elif arg.begins_with("--tricks-given="):
 			tricks_given = arg.trim_prefix("--tricks-given=") != "no"
+		elif arg.begins_with("--ride-dirs="):
+			ride_dirs = arg.trim_prefix("--ride-dirs=")
+		elif arg.begins_with("--climb-push-speed="):
+			climb_push_speed = float(arg.trim_prefix("--climb-push-speed="))
 		elif arg.begins_with("--cam="):
 			cam = arg.trim_prefix("--cam=")
 		elif arg.begins_with("--slowmo="):
@@ -426,7 +543,7 @@ func _tap(code: Key, seconds: float = 0.08) -> void:
 func _wait(seconds: float) -> void:
 	var end := _time + seconds
 	while _time < end:
-		await get_tree().physics_frame
+		await physics_ticked
 
 
 func _until(condition: Callable, timeout: float) -> bool:
@@ -434,7 +551,7 @@ func _until(condition: Callable, timeout: float) -> bool:
 	while _time < end:
 		if bool(condition.call()):
 			return true
-		await get_tree().physics_frame
+		await physics_ticked
 	return false
 
 
@@ -451,7 +568,7 @@ func _drive_to(target: Vector3, want_speed: float, radius: float = 2.0) -> bool:
 			return true
 		_steer_toward(to.normalized())
 		_key(KEY_PUSH, skater.speed < want_speed)
-		await get_tree().physics_frame
+		await physics_ticked
 	_key(KEY_A, false)
 	_key(KEY_D, false)
 	_key(KEY_PUSH, false)
@@ -465,11 +582,11 @@ func _steer_toward(direction: Vector3) -> void:
 	_key(KEY_D, angle < -STEER_DEADBAND)
 
 
-## Waits for the level's opening dialogue to hand over the controls (Enter advances it).
+## Waits for the level's opening dialogue to hand over the controls (Space advances it).
 func _wait_for_controls() -> void:
 	var end := _time + SCENARIO_TIMEOUT
 	while _time < end and not skater.input_enabled:
-		await _tap(KEY_ENTER, 0.05)
+		await _tap(KEY_SPACE, 0.05)
 		await _wait(0.3)
 
 
@@ -500,6 +617,16 @@ func _run() -> void:
 		await _scenario_edge_grind(spots)
 	elif scenario in ["slope_down", "slope_up"]:
 		await _scenario_slope(spots)
+	elif scenario == "lip_launch":
+		await _scenario_lip_launch(spots)
+	elif scenario == "slope_ollie":
+		await _scenario_slope_ollie(spots)
+	elif scenario == "rough_ride":
+		await _scenario_rough_ride()
+	elif scenario == "steep_climb":
+		await _scenario_steep_climb(spots)
+	elif scenario == "steep_descent":
+		await _scenario_steep_descent(spots)
 	else:
 		await _approach_launch(spots)
 		for i in jumps:
@@ -576,7 +703,7 @@ func _approach_launch(spots: Dictionary) -> void:
 			to.y = 0.0
 			_steer_toward(to.normalized())
 			_key(KEY_PUSH, true)
-			await get_tree().physics_frame
+			await physics_ticked
 		_key(KEY_PUSH, false)
 	if scenario != "ollie_turning":
 		_key(KEY_A, false)
@@ -595,7 +722,7 @@ func _scenario_air() -> void:
 		_key(KEY_D, true)
 		for i in 10:
 			_mouse_move(Vector2(25.0, -4.0))
-			await get_tree().physics_frame
+			await physics_ticked
 	var landings_before := _count("landed")
 	_jump_time = _time
 	# Shots only: slow motion from the jump to just after the landing.
@@ -622,7 +749,7 @@ func _scenario_air() -> void:
 		elif order == "dir_first":
 			# A direction held, then Q tapped a moment later.
 			_key(direction, false)
-			await get_tree().physics_frame
+			await physics_ticked
 			_key(direction, true)
 			await _wait(0.05)
 			await _tap(KEY_TRICK, 0.1)
@@ -636,7 +763,7 @@ func _scenario_air() -> void:
 			await _wait(0.05)
 			var was_held := bool(_held.get(direction, false))
 			_key(direction, false)
-			await get_tree().physics_frame
+			await physics_ticked
 			await _tap(direction, 0.15)
 			if was_held:
 				_key(direction, true)
@@ -670,7 +797,7 @@ func _scenario_air() -> void:
 			_key(KEY_TRICK, true)
 			while _count("landed") == landings_before and _time < _jump_time + 6.0:
 				_mouse_move(Vector2(-SPIN_MOUSE_STEP, 0.0))
-				await get_tree().physics_frame
+				await physics_ticked
 			_key(KEY_TRICK, false)
 		else:
 			_key(KEY_A, true)
@@ -679,7 +806,7 @@ func _scenario_air() -> void:
 	elif turning:
 		for i in 12:
 			_mouse_move(Vector2(-20.0, 3.0))
-			await get_tree().physics_frame
+			await physics_ticked
 	await _until(func() -> bool: return _count("landed") > landings_before, 4.0)
 	if not is_equal_approx(slowmo, 1.0):
 		# Shots only: keep the landing in slow motion too.
@@ -699,7 +826,7 @@ func _scenario_air() -> void:
 func _scenario_look_up() -> void:
 	for i in 40:
 		_mouse_move(Vector2(0.0, -30.0))
-		await get_tree().physics_frame
+		await physics_ticked
 	for rolling: bool in [false, true]:
 		_key(KEY_PUSH, rolling)
 		await _wait(0.8)
@@ -738,50 +865,68 @@ func _held_now() -> String:
 	return ",".join(names)
 
 
+## The grind scenarios. On a level with a [GrindRail] near [code]rail_start[/code] they ride
+## that rail; on level 1 (2026-11-29: no rail there since the old tutorial pieces went, the
+## course teaches grinding on the user's long beam) they ride the top edge of the art box
+## [code]grind_box[/code] on the side facing [code]rail_start[/code], with the course put on
+## its grind lesson first (setup, as reaching that lesson does), so the grind takes the
+## lesson's short fall the way a player's spring jump beside the beam does. Grinding is
+## automatic (no grind key), so every approach jumps on: Space is held [member jump_hold] s
+## (at least [constant GRIND_SPRING_HOLD] on a box edge, a spring jump: a full one rises about
+## 4 m) and let go at the take-off spot.
 func _scenario_grind(spots: Dictionary) -> void:
 	if not spots.has("rail_start"):
 		_log("ERROR no rail known in %s" % level_path)
 		return
-	var rail := _nearest_rail(spots["rail_start"] as Vector3)
-	if rail == null:
-		_log("ERROR no GrindRail node in %s" % level_path)
+	var line := _grind_line(spots)
+	if line.is_empty():
+		_log("ERROR no GrindRail node or grind box in %s" % level_path)
 		return
-	_log("RAIL %s from %s to %s length=%.1f approach=%s" % [rail.name,
-		_v(rail.position_at(0.0)), _v(rail.position_at(rail.length())), rail.length(),
-		approach])
-	var start := rail.position_at(0.0)
-	var along := rail.tangent_at(0.0)
-	var side := along.cross(Vector3.UP).normalized()
-	var mid := rail.position_at(rail.length() * 0.5)
+	var on_box := not bool(line["rail"])
+	var start: Vector3 = line["start"]
+	var along: Vector3 = line["along"]
+	var side: Vector3 = line["side"]
+	var length: float = line["length"]
+	_log("RAIL %s from %s to %s length=%.1f approach=%s" % [line["name"], _v(start),
+		_v(start + along * length), length, approach])
+	if on_box:
+		_course_on_grind_lesson()
+	var hold := maxf(jump_hold, GRIND_SPRING_HOLD) if on_box else jump_hold
+	var mid := start + along * (length * 0.5)
 	mid.y = 0.0
 	if approach == "over":
-		# Setup only: stand 14 m out to the side of the rail's middle, facing it.
-		_place(mid + side * 14.0, -side)
+		# Setup only: stand 14 m out from the track's middle, facing it (square on to a rail;
+		# 45 degrees across a box edge, since crossing an edge square on never grabs it).
+		var facing := -side if not on_box else (along - side).normalized()
+		_place(mid - facing * 14.0, facing)
 		await _wait(0.4)
 	elif approach == "far":
 		_place(Vector3(start.x, 0.0, start.z) + side * 2.2 - along * 10.0, along)
 		await _wait(0.4)
 	else:
 		await _drive_to(spots["rail_start"] as Vector3, 6.0, 2.0)
-	# Where the jump (or the C press, on the ground) happens, and which way to roll there.
-	var jump_at := start - along * 1.5
+	# Where the take-off (or the C press, on the ground) happens, and which way to roll there.
+	var jump_at := start - along * (4.0 if on_box else 1.5) + side * (0.3 if on_box else 0.0)
 	var aim_along := along
 	if approach == "side":
-		# Angle in at ~30 degrees towards the rail's first third, jumping 1.2 m beside it.
-		jump_at = rail.position_at(rail.length() * 0.3) + side * 1.2
+		# Angle in at ~30 degrees towards the track's first third, taking off beside it (1.2 m
+		# from a rail; 2 m from a box edge, so the rising board clears the box's side).
+		jump_at = start + along * (length * 0.3) + side * (2.0 if on_box else 1.2)
 		aim_along = (along - side * 0.6).normalized()
 	elif approach == "ground":
 		jump_at = start + side * 0.8
 	elif approach == "far":
-		# Rolling parallel 2.2 m beside the rail (eyeballing a thin rail from behind).
-		jump_at = rail.position_at(rail.length() * 0.4) + side * 2.2
+		# Rolling parallel 2.2 m beside the track (eyeballing a thin rail from behind).
+		jump_at = start + along * (length * 0.4) + side * 2.2
 	elif approach == "over":
-		# Square on towards the rail's middle, jumping 1.6 m short of it to cross over it.
-		jump_at = rail.position_at(rail.length() * 0.5) + side * 1.6
-		aim_along = -side
+		# Towards the track's middle, taking off 1.6 m short of it to cross over it.
+		aim_along = -side if not on_box else (along - side).normalized()
+		jump_at = mid + Vector3(0.0, start.y, 0.0) - aim_along * (1.6 if not on_box else 2.4)
 	jump_at.y = 0.0
+	var jumps_on := approach not in ["ground", "far"] or on_box
 	var end := _time + 10.0
 	var lined_up := false
+	var pressed := false
 	while _time < end:
 		var to := jump_at - skater.global_position
 		to.y = 0.0
@@ -793,22 +938,34 @@ func _scenario_grind(spots: Dictionary) -> void:
 		else:
 			lined_up = true
 		_steer_toward(aim)
-		_key(KEY_PUSH, skater.speed < 8.0)
-		await get_tree().physics_frame
+		_key(KEY_PUSH, skater.speed < 8.0 and not pressed)
+		# Charging the jump so it goes off at the take-off spot.
+		if jumps_on and on_box and not pressed \
+				and to.dot(aim_along) <= maxf(skater.speed, 1.0) * hold:
+			pressed = true
+			_key(KEY_PUSH, false)
+			_key(KEY_JUMP, true)
+		await physics_ticked
 	_key(KEY_A, false)
 	_key(KEY_D, false)
 	_key(KEY_PUSH, false)
 	_log("APPROACH pos=%s heading=%s speed=%.2f dist_to_rail=%.2f" % [
 		_v(skater.global_position), _v(skater.heading), skater.speed,
-		rail.distance_to(skater.global_position)])
-	if approach not in ["ground", "far"]:
-		await _tap(KEY_JUMP, jump_hold)
+		_line_distance(line, skater.global_position)])
+	if on_box:
+		_key(KEY_JUMP, false)
+	elif jumps_on:
+		await _tap(KEY_JUMP, hold)
 	_key(KEY_GRIND, true)
 	var started := await _until(func() -> bool: return _count("grind_started") > 0, 2.5)
 	if started:
 		var grind := skater.grind_ability
-		var until_end := _time + 8.0
+		var riding_velocity := skater.velocity
+		# On a box edge (the level's bounds just past the beam's end) the rider jumps off after
+		# BOX_GRIND_SECONDS, as players leave a long beam; a rail is ridden to its end.
+		var until_end := _time + (BOX_GRIND_SECONDS if on_box and not lose_balance else 8.0)
 		while _time < until_end and _count("grind_ended") == 0:
+			riding_velocity = skater.velocity
 			if lose_balance:
 				# Leaning the way the bar already tips: it runs away and the rider is off.
 				_key(KEY_D, grind.balance >= 0.0)
@@ -817,11 +974,89 @@ func _scenario_grind(spots: Dictionary) -> void:
 				# Lean against the bar: A when it tips right, D when it tips left.
 				_key(KEY_A, grind.balance > 0.1)
 				_key(KEY_D, grind.balance < -0.1)
-			await get_tree().physics_frame
+			await physics_ticked
 		_key(KEY_A, false)
 		_key(KEY_D, false)
+		if _count("grind_ended") == 0:
+			# Jumping off, steering out away from the box (not straight back onto its edge).
+			_key(KEY_JUMP, true)
+			var off_end := _time + 0.6
+			while _time < off_end:
+				if _time > off_end - 0.52:
+					_key(KEY_JUMP, false)
+				_steer_toward(side)
+				await physics_ticked
+			_key(KEY_A, false)
+			_key(KEY_D, false)
+		elif on_box:
+			await _credit_edge_launch(riding_velocity.y + grind.end_pop_speed)
 	_key(KEY_GRIND, false)
 	await _settle()
+
+
+## The grind scenarios' track as a straight line: [code]start[/code] (on the track),
+## [code]along[/code] (flat, the way it is ridden), [code]side[/code] (flat, out toward the
+## approach side), [code]length[/code], [code]name[/code], [code]rail[/code] (a GrindRail,
+## not a box edge). Empty when there is neither.
+func _grind_line(spots: Dictionary) -> Dictionary:
+	var near: Vector3 = spots["rail_start"]
+	var rail := _nearest_rail(near)
+	if rail != null and (not spots.has("grind_box") or rail.distance_to(near) < 20.0):
+		var a := rail.position_at(0.0)
+		var along := _flat_dir(rail.tangent_at(0.0))
+		return {"start": a, "along": along, "side": along.cross(Vector3.UP).normalized(),
+			"length": rail.length(), "name": rail.name, "rail": true}
+	if not spots.has("grind_box"):
+		return {}
+	var body := level.get_node_or_null(spots["grind_box"] as NodePath) as Node3D
+	if body == null:
+		return {}
+	var box: BoxShape3D = null
+	for child: Node in body.get_children():
+		var holder := child as CollisionShape3D
+		if holder != null and holder.shape is BoxShape3D:
+			box = holder.shape as BoxShape3D
+	if box == null:
+		return {}
+	var basis := body.global_basis.orthonormalized()
+	var half := box.size * 0.5
+	var x := _flat_dir(basis.x)
+	var out := _flat_dir(basis.z)
+	var centre := body.global_position
+	if (_flat_point(near) - _flat_point(centre)).dot(out) < 0.0:
+		out = -out
+	var along := x if (_flat_point(near) - _flat_point(centre)).dot(x) < 0.0 else -x
+	var start := centre - along * half.x + out * half.z + Vector3.UP * half.y
+	return {"start": start, "along": along, "side": out, "length": box.size.x,
+		"name": body.name, "rail": false}
+
+
+## Flat metres from [param point] to the track line [param line] (see [method _grind_line]).
+func _line_distance(line: Dictionary, point: Vector3) -> float:
+	var start: Vector3 = line["start"]
+	var along: Vector3 = line["along"]
+	var t := clampf((point - start).dot(along), 0.0, float(line["length"]))
+	return _flat_point(point).distance_to(_flat_point(start + along * t))
+
+
+## Setup: level 1's course put on its grind lesson (lines from the grind step on), as a
+## player reaching it has it.
+func _course_on_grind_lesson() -> void:
+	var controller := level as LevelController
+	if controller == null or controller.course == null:
+		return
+	var lines: Array[DialogueLine] = []
+	var on := false
+	var dialogue := controller.find_dialogue(&"level_1")
+	if dialogue == null:
+		return
+	for line: DialogueLine in dialogue.lines:
+		on = on or line.course_step == CourseProgress.GRIND
+		if on and line.course_step != &"":
+			lines.append(line)
+	if not lines.is_empty():
+		controller.course.start(lines)
+		_log("SETUP course on its grind lesson (%d lessons)" % lines.size())
 
 
 ## Stands on the art's ramp ([code]slope_spot[/code], set down on its surface like a spawn)
@@ -853,14 +1088,14 @@ func _scenario_slope(spots: Dictionary) -> void:
 		_key(KEY_PUSH, false)
 	else:
 		await _wait(0.2)
-	var g := skater.get_gravity().length()
+	var g := skater.body_gravity().length()
 	var samples := 0
 	var pull_sum := 0.0
 	var angle_sum := 0.0
 	var last := NAN
 	var end := _time + 1.0
 	while _time < end:
-		await get_tree().physics_frame
+		await physics_ticked
 		var along := skater.velocity.dot(skater.heading)
 		if skater.is_on_floor() and not skater.is_airborne() and not is_nan(last):
 			var n := skater.get_floor_normal()
@@ -888,6 +1123,196 @@ func _scenario_slope(spots: Dictionary) -> void:
 	await _settle()
 
 
+func _scenario_lip_launch(spots: Dictionary) -> void:
+	var start: Vector3 = spots["lip_start"]
+	var past: Vector3 = spots["lip_past"]
+	var lip: Vector3 = spots.get("lip_at", past)
+	_place(start, past - start)
+	await _wait(0.3)
+	# Push up to speed on the flat and up the ramp, then hands off for the last
+	# LIP_HANDS_OFF m and over the lip (2026-11-29: the 9.4 m art Ramp replaces the small
+	# tutorial kicker, which a hands-off roll from its foot cleared).
+	var line := (past - start).normalized()
+	var flat_lip := Vector3(lip.x, 0.0, lip.z)
+	var timeout := _time + 12.0
+	while (flat_lip - _flat_point(skater.global_position)).dot(line) > LIP_HANDS_OFF \
+			and _time < timeout and not skater.is_airborne():
+		_key(KEY_PUSH, skater.speed < 12.0)
+		var aim := start + line * ((skater.global_position - start).dot(line) + 6.0)
+		_steer_toward(_flat_dir(aim - skater.global_position))
+		await physics_ticked
+	_key(KEY_PUSH, false)
+	_key(KEY_A, false)
+	_key(KEY_D, false)
+	await _until(func() -> bool: return skater.is_airborne(), 3.0)
+	var lip_speed := skater.speed
+	if skater.is_airborne():
+		await _until(func() -> bool: return not skater.is_airborne(), 4.0)
+	launch_air_time = skater.last_air_time
+	launch_peak = skater.air_peak_height
+	_log("LIP air=%.2f peak=%.2f lip_speed=%.2f" % [launch_air_time, launch_peak, lip_speed])
+
+
+static func _flat_dir(v: Vector3) -> Vector3:
+	return Vector3(v.x, 0.0, v.z).normalized()
+
+
+static func _flat_point(v: Vector3) -> Vector3:
+	return Vector3(v.x, 0.0, v.z)
+
+
+func _scenario_slope_ollie(spots: Dictionary) -> void:
+	var spot: Vector3 = spots["slope_spot"]
+	var space := skater.get_world_3d().direct_space_state
+	var query := PhysicsRayQueryParameters3D.create(spot + Vector3.UP * 60.0,
+		spot + Vector3.DOWN * 60.0, skater.collision_mask, [skater.get_rid()])
+	var hit := space.intersect_ray(query)
+	var normal := (hit["normal"] as Vector3).normalized()
+	var downhill := Vector3(normal.x, 0.0, normal.z).normalized()
+	# Start up the ramp, facing down it, so it is rolling fast down the slope at the ollie.
+	_place((hit["position"] as Vector3) - downhill * 8.0 + Vector3.UP * 3.0, downhill)
+	await _until(func() -> bool: return skater.is_on_floor(), 2.0)
+	await _tap(KEY_PUSH, 0.05)
+	await _wait(0.5)
+	var landings_before := _count("landed")
+	await _tap(KEY_JUMP, 0.08)
+	await _until(func() -> bool: return _count("landed") > landings_before, 3.0)
+	ollie_peak = skater.air_peak_height
+	_log("SLOPE_OLLIE peak=%.2f air=%.2f" % [ollie_peak, skater.last_air_time])
+
+
+func _scenario_rough_ride() -> void:
+	var base := skater.heading
+	var takeoffs_before := _count("took_off")
+	var last_pos := skater.rig.global_position
+	var last_v := Vector3.ZERO
+	var last_up := skater.rig.global_basis.y.normalized()
+	var was_floor := skater.is_on_floor()
+	var hop := false
+	for part in ride_dirs.split(","):
+		var want := base.rotated(Vector3.UP, deg_to_rad(float(part)))
+		var end := _time + ride_leg
+		while _time < end:
+			_steer_toward(want)
+			_key(KEY_PUSH, skater.speed < ride_speed)
+			await physics_ticked
+			# The drawn rider's real motion this frame (what the player sees), not the
+			# velocity Godot hands back after sliding (it drops the vertical part going
+			# downhill only).
+			var drawn := skater.rig.global_position
+			var v := (drawn - last_pos) * Engine.physics_ticks_per_second
+			last_pos = drawn
+			var up := skater.rig.global_basis.y.normalized()
+			var on_floor := skater.is_on_floor()
+			if not skater.is_airborne():
+				if was_floor and not on_floor:
+					hop = true
+				elif hop and on_floor:
+					ground_hops += 1
+					hop = false
+				if on_floor and was_floor:
+					ride_frames += 1
+					if last_v.length() - v.length() > 1.0:
+						speed_snags += 1
+					var step := rad_to_deg(last_up.angle_to(up))
+					if step > 3.0:
+						tilt_jumps += 1
+					max_tilt_step = maxf(max_tilt_step, step)
+					if v.length() > 2.0 and last_v.length() > 2.0 \
+							and rad_to_deg(last_v.angle_to(v)) > 8.0:
+						direction_jumps += 1
+			else:
+				hop = false
+			last_v = v
+			last_up = up
+			was_floor = on_floor
+	_release_all()
+	ride_takeoffs = _count("took_off") - takeoffs_before
+	_log(("RIDE frames=%d hops=%d snags=%d tilt_jumps=%d max_tilt=%.1f dir_jumps=%d "
+		+ "takeoffs=%d end=%s") % [
+		ride_frames, ground_hops, speed_snags, tilt_jumps, max_tilt_step, direction_jumps,
+		ride_takeoffs, _v(skater.global_position)])
+
+
+## Run-up straight at the dome (Shift held to top speed), then hands off and lets the
+## board ride up its steep foot on its momentum. Reads how high it got while touching it.
+func _scenario_steep_climb(spots: Dictionary) -> void:
+	if not spots.has("dome_centre"):
+		_log("ERROR no dome known in %s" % level_path)
+		return
+	var centre: Vector3 = spots["dome_centre"]
+	var start: Vector3 = spots["steep_start"]
+	_place(start, centre - start)
+	await _wait(0.3)
+	var ground := skater.global_position.y
+	var end := _time + 8.0
+	var touched := false
+	var entry_speed := 0.0
+	while _time < end:
+		var to := centre - skater.global_position
+		to.y = 0.0
+		_key(KEY_PUSH, to.length() > 12.0 and skater.speed < climb_push_speed)
+		await physics_ticked
+		if not touched:
+			entry_speed = skater.velocity.length()
+		if skater.is_on_floor() and not skater.is_airborne():
+			var degrees := rad_to_deg(skater.get_floor_normal().angle_to(Vector3.UP))
+			if degrees > 30.0:
+				if not touched:
+					climb_entry_speed = entry_speed
+				touched = true
+				climb_degrees = maxf(climb_degrees, degrees)
+				climb_height = maxf(climb_height, skater.global_position.y - ground)
+		if touched and skater.velocity.y < -0.5 and skater.global_position.y - ground < 0.3:
+			break
+	_key(KEY_PUSH, false)
+	climb_cleared = (skater.global_position - start).dot((centre - start).normalized()) \
+			> start.distance_to(centre) + 4.0
+	var g := skater.body_gravity().length() * skater.slope_gravity_scale \
+			* skater.uphill_gravity_scale
+	if climb_entry_speed > 0.5:
+		climb_momentum_used = climb_height / (climb_entry_speed * climb_entry_speed / (2.0 * g))
+	_log("CLIMB height=%.2f degrees=%.1f entry=%.2f used=%.2f cleared=%s speed=%.2f at=%s" % [
+		climb_height, climb_degrees, climb_entry_speed, climb_momentum_used, climb_cleared,
+		skater.speed, _v(skater.global_position)])
+
+
+## Stands on top of the dome facing out, one push, then no keys: the board rolls down its
+## curved side to the ground. Counts take-offs on the way (none pressed) and the speed gained.
+func _scenario_steep_descent(spots: Dictionary) -> void:
+	if not spots.has("dome_centre"):
+		_log("ERROR no dome known in %s" % level_path)
+		return
+	var centre: Vector3 = spots["dome_centre"]
+	var space := skater.get_world_3d().direct_space_state
+	var top := centre + Vector3(0.0, 0.0, -0.6)
+	var query := PhysicsRayQueryParameters3D.create(top + Vector3.UP * 30.0,
+		top + Vector3.DOWN * 30.0, skater.collision_mask, [skater.get_rid()])
+	var hit := space.intersect_ray(query)
+	if hit.is_empty():
+		_log("ERROR no dome top")
+		return
+	_place(hit["position"] as Vector3, Vector3.FORWARD)
+	skater.global_position = (hit["position"] as Vector3) + Vector3.UP * 0.05
+	await _wait(0.3)
+	var takeoffs_before := _count("took_off")
+	var top_speed := skater.velocity.length()
+	await _tap(KEY_PUSH, 0.05)
+	var best := 0.0
+	var end := _time + 3.0
+	while _time < end:
+		await physics_ticked
+		var to := skater.global_position - centre
+		to.y = 0.0
+		best = maxf(best, skater.velocity.length())
+		if to.length() > 9.0:
+			break
+	descent_takeoffs = _count("took_off") - takeoffs_before
+	descent_speed_gain = best - top_speed
+	_log("DESCENT takeoffs=%d gain=%.2f speed=%.2f at=%s" % [descent_takeoffs,
+		descent_speed_gain, skater.speed, _v(skater.global_position)])
+
+
 ## Rolls along the line from the edge's start spot to its jump spot (pushing to about 8 m/s),
 ## then: "cube" ollies at the jump spot and holds C, "ramp" holds C from the jump spot on
 ## (already rolling up the ramp beside its side edge). Rides the edge, countering the
@@ -910,7 +1335,7 @@ func _scenario_edge_grind(spots: Dictionary) -> void:
 		var off_line := to - along * to.dot(along)
 		_steer_toward((along * 4.0 + off_line).normalized())
 		_key(KEY_PUSH, skater.speed < 8.0)
-		await get_tree().physics_frame
+		await physics_ticked
 	_key(KEY_A, false)
 	_key(KEY_D, false)
 	_key(KEY_PUSH, false)
@@ -938,7 +1363,7 @@ func _scenario_edge_grind(spots: Dictionary) -> void:
 				next_sample = _time + 0.5
 				_log("RIDE pos=%s balance=%.2f on_edge=%s" % [_v(skater.global_position),
 					grind.balance, grind.on_edge])
-			await get_tree().physics_frame
+			await physics_ticked
 		_key(KEY_A, false)
 		_key(KEY_D, false)
 		await _credit_edge_launch(riding_velocity.y + grind.end_pop_speed)
@@ -953,7 +1378,7 @@ func _credit_edge_launch(allowed: float) -> void:
 	var take_offs := _count("took_off")
 	var end := _time + 0.3
 	while _time < end and _count("took_off") == take_offs:
-		await get_tree().physics_frame
+		await physics_ticked
 	if _count("took_off") > take_offs and surprise_hops > 0 \
 			and skater.velocity.y <= allowed + 0.05:
 		surprise_hops -= 1
@@ -968,7 +1393,7 @@ func _finish_dialogue() -> void:
 		return
 	var end := _time + SCENARIO_TIMEOUT * 0.5
 	while _time < end and not controller.hud.visible:
-		await _tap(KEY_ENTER, 0.05)
+		await _tap(KEY_SPACE, 0.05)
 		await _wait(0.15)
 	_log("DIALOGUE done hud_visible=%s" % controller.hud.visible)
 
@@ -979,7 +1404,7 @@ func _settle() -> void:
 	var grounded_for := 0.0
 	var end := _time + 4.0
 	while _time < end and grounded_for < 0.3:
-		await get_tree().physics_frame
+		await physics_ticked
 		grounded_for = grounded_for + 1.0 / 60.0 if skater.is_on_floor() else 0.0
 
 
@@ -1009,6 +1434,33 @@ func _judge() -> PackedStringArray:
 				found.append("camera under the floor")
 			if float(sample["clearance"]) < 0.35:
 				found.append("rider covers the crosshair (%.2f m)" % float(sample["clearance"]))
+		return found
+	if scenario == "steep_climb":
+		if climb_height < 1.5:
+			found.append("rode only %.2f m up the dome's %.0f degree foot" % [climb_height,
+				climb_degrees])
+		if climb_momentum_used < 0.6 and not climb_cleared:
+			found.append("climbed with %.0f%% of the run-up's momentum" % [
+				climb_momentum_used * 100.0])
+		return found
+	if scenario == "rough_ride":
+		if ground_hops > 2:
+			found.append("the board hopped off the ground %d times" % ground_hops)
+		if max_tilt_step > 12.0:
+			found.append("the rider's tilt jumped %.1f degrees in one frame" % max_tilt_step)
+		return found
+	if scenario == "steep_descent":
+		if descent_takeoffs > 0:
+			found.append("left the ground %d time(s) rolling down the dome" % descent_takeoffs)
+		if descent_speed_gain < 3.0:
+			found.append("gained only %.2f m/s rolling down the dome" % descent_speed_gain)
+		return found
+	if scenario == "slope_up":
+		# Rolling up costs much less (Skater.uphill_gravity_scale; user 2026-11-27: "the slow
+		# down going up stuff needs to be much less harsh").
+		if slope_feel < 0.25 or slope_feel > 0.5:
+			found.append("slope pull %.2f of real gravity rolling up a %.1f degree slope" % [
+				slope_feel, slope_degrees])
 		return found
 	if scenario in ["slope_down", "slope_up"]:
 		if slope_feel < 0.7 or slope_feel > 1.6:
@@ -1175,8 +1627,10 @@ func _on_skater_grab_ended(grab_id: StringName) -> void:
 
 
 func _on_grind_started(rail: GrindRail) -> void:
-	var what := String(rail.name) if rail != null else skater.grind_ability.track.label()
-	if rail == null and _judging:
+	var track := skater.grind_ability.track
+	var what := String(rail.name) if rail != null \
+		else (track.label() if track != null else "slide")
+	if rail == null and track != null and _judging:
 		edge_grind_count += 1
 	_event("grind_started", "%s at %s" % [what, _v(skater.global_position)])
 

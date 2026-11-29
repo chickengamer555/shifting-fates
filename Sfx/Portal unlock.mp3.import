@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://usa3wj2ih633"
+path="res://.godot/imported/Portal unlock.mp3-f7e2848d8fd9e78f036bfe2f7a13824b.mp3str"
+
+[deps]
+
+source_file="res://Sfx/Portal unlock.mp3"
+dest_files=["res://.godot/imported/Portal unlock.mp3-f7e2848d8fd9e78f036bfe2f7a13824b.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

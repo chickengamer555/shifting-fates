@@ -18,6 +18,8 @@ const RIG_SCENE := preload("res://scenes/player/skater_rig.tscn")
 const ORBIT_RATE := 0.25
 const CAMERA_HEIGHT := 1.3
 
+## Steps actually played: [constant SEQUENCE], or the --seq list.
+var _sequence: Array[Array] = SEQUENCE.duplicate()
 var _step: int = 0
 var _elapsed: float = 0.0
 var _frozen: bool = false
@@ -50,10 +52,17 @@ func _ready() -> void:
 				_camera_distance = value.to_float()
 			"--debug":
 				_debug = true
+			"--seq":
+				# --seq=kickflip,impossible,... plays only these (air pause between each).
+				_sequence.clear()
+				for step in value.split(","):
+					var grab := SkaterRig.GRAB_POSES.has(StringName(step))
+					_sequence.append([StringName(step), 2.0 if grab else 1.2])
+					_sequence.append([&"air", 0.5])
 
 
 func _process(delta: float) -> void:
-	var length := float(SEQUENCE[_step][1])
+	var length := float(_sequence[_step][1])
 	if _frozen:
 		_elapsed = _freeze_t * length
 	else:
@@ -61,13 +70,13 @@ func _process(delta: float) -> void:
 		_camera_angle += ORBIT_RATE * delta
 		if _elapsed >= length:
 			_elapsed = 0.0
-			_step = (_step + 1) % SEQUENCE.size()
-			_enter(SEQUENCE[_step][0] as StringName)
-	_drive(SEQUENCE[_step][0] as StringName, _elapsed / length)
+			_step = (_step + 1) % _sequence.size()
+			_enter(_sequence[_step][0] as StringName)
+	_drive(_sequence[_step][0] as StringName, _elapsed / length)
 	var orbit := Vector3(sin(_camera_angle), 0.0, cos(_camera_angle)) * _camera_distance
 	camera.position = orbit + Vector3.UP * CAMERA_HEIGHT
 	camera.look_at(Vector3.UP * 0.75)
-	label.text = "%s  (anim_state: %s)" % [SEQUENCE[_step][0], _rig.anim_state]
+	label.text = "%s  (anim_state: %s)" % [_sequence[_step][0], _rig.anim_state]
 	_frames += 1
 	if _debug and _frames % 4 == 0:
 		_print_debug()
@@ -84,8 +93,8 @@ func _print_debug() -> void:
 
 
 func _index_of(step: StringName) -> int:
-	for i in SEQUENCE.size():
-		if SEQUENCE[i][0] == step:
+	for i in _sequence.size():
+		if _sequence[i][0] == step:
 			return i
 	return 0
 
@@ -110,5 +119,7 @@ func _drive(step: StringName, progress: float) -> void:
 	_rig.set_grab(step if is_grab else &"")
 	_rig.set_trick(step if is_trick else &"", progress)
 	_rig.set_lean(sin(progress * TAU) if step == &"turn" else 0.0)
+	var manual := step if step in [&"manual", &"nose_manual"] else &""
+	_rig.set_manual(manual, sin(progress * TAU) * 0.6)
 	if _frozen and step in [&"land", &"bail"]:
 		_rig.play_landing(step == &"land")

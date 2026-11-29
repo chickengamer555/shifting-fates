@@ -1,16 +1,17 @@
-[gd_resource type="Resource" script_class="DialogueBoxStyle" format=3]
+[gd_resource type="Resource" script_class="DialogueBoxStyle" format=3 uid="uid://c6846sx7320rn"]
 
-[ext_resource type="Script" path="res://scripts/ui/dialogue_box_style.gd" id="1_style"]
+[ext_resource type="Script" uid="uid://c5s4434f207vr" path="res://scripts/ui/dialogue_box_style.gd" id="1_style"]
 
 [resource]
 script = ExtResource("1_style")
 style_id = &"player"
-text_color = Color(0.9, 0.91, 0.94, 0.86)
+text_color = Color(1, 1, 1, 0.96)
 shade_color = Color(0, 0, 0, 0.42)
-font_size = 22
+backing_color = Color(0, 0, 0, 0.5)
+font_size = 26
+extrude_pixels = 2
+outline_pixels = 2
 characters_per_second = 60.0
-alignment = 0
-left = 0.18
-right = 0.7
-drop = 8.0
+left = 0.1
+right = 0.9
 font_set = 1

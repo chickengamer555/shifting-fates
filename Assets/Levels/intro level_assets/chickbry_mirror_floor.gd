@@ -70,7 +70,11 @@ func _tag_objects(bit: int) -> void:
 		var kind := String(gi.get_parent().get_meta("chickbry_kind", "")) if gi.get_parent() else ""
 		if gi == self or kind in ["fire", "cloud_plane", "water_plane"] or gi.get_meta("chickbry_kind", "") == "fire":
 			continue
-		RenderingServer.instance_set_layer_mask(gi.get_instance(), gi.layers | bit)
+		var cur = gi.get("cb_render_layers")   # a curved mirror's own extra layer (chickbry_mirror_probe.gd)
+		var mask: int = (cur if cur else gi.layers) | bit
+		if cur != null:
+			gi.set("cb_render_layers", mask)
+		RenderingServer.instance_set_layer_mask(gi.get_instance(), mask)
 
 
 func _exit_tree() -> void:

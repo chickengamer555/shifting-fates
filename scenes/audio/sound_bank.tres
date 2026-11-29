@@ -35,6 +35,12 @@
 [ext_resource type="AudioStream" path="res://third_party/audio/hospital_conversation/doctor_voice_intro.ogg" id="33_doctor_voice_intro"]
 [ext_resource type="AudioStream" path="res://third_party/audio/hospital_conversation/doctor_voice_loop.ogg" id="34_doctor_voice_loop"]
 [ext_resource type="AudioStream" path="res://third_party/audio/hospital_conversation/doctor_voice_outro.ogg" id="35_doctor_voice_outro"]
+[ext_resource type="AudioStream" path="res://Sfx/combo_tick.ogg" id="36_combo_tick"]
+[ext_resource type="AudioStream" path="res://Sfx/score_impact.ogg" id="37_score_impact"]
+[ext_resource type="AudioStream" path="res://Sfx/trial_checkpoint.ogg" id="38_trial_checkpoint"]
+[ext_resource type="AudioStream" path="res://Sfx/trial_finish.ogg" id="39_trial_finish"]
+
+[ext_resource type="AudioStream" path="res://Sfx/grapple_lock.ogg" id="60_grapple_lock"]
 
 [resource]
 script = ExtResource("1_bank")
@@ -55,10 +61,15 @@ land_water = ExtResource("30_land_water")
 trick = ExtResource("10_trick")
 grapple_fire = ExtResource("5_grapple_fire")
 grapple_attach = ExtResource("6_grapple_attach")
+grapple_lock = ExtResource("60_grapple_lock")
 grapple_release = ExtResource("31_grapple_release")
 grapple_reel = ExtResource("32_grapple_reel")
 combo_gain = ExtResource("11_combo_gain")
 combo_sub = ExtResource("12_combo_sub")
+combo_tick = ExtResource("36_combo_tick")
+score_impact = ExtResource("37_score_impact")
+trial_checkpoint = ExtResource("38_trial_checkpoint")
+trial_finish = ExtResource("39_trial_finish")
 wind_low = ExtResource("13_wind_low")
 wind_mid = ExtResource("14_wind_mid")
 wind_high = ExtResource("15_wind_high")

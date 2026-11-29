@@ -20,11 +20,11 @@ const PLAY_CACHE_MAX := 64
 
 ## Saved PNG bytes -> [decoded image, mipmapped texture], shared by every rig showing them.
 static var _play_cache: Dictionary = {}
+## Appearances read by [method apply_saved], by [method _file_key] (path, modified time, size).
+static var _saved_by_key: Dictionary[String, Appearance] = {}
 
 ## Painted texture per layer id, as PNG bytes.
 @export var textures: Dictionary[String, PackedByteArray] = {}
-## Material finish per layer id ([PaintFinish] ids); layers not listed keep their own look.
-@export var finishes: Dictionary[String, StringName] = {}
 ## Saved format, stamped by [method save] (0 until then, so the resource saver always
 ## writes it); files without [constant VERSION_MARKER] are ignored by [method load_from].
 @export var format_version: int = 0
@@ -33,10 +33,39 @@ static var _play_cache: Dictionary = {}
 ## Loads the appearance at [param path] and applies it to [param rig_root]. Returns the
 ## loaded appearance, or null (rig left as is) when there is no saved one.
 static func apply_saved(rig_root: Node3D, path: String = DEFAULT_PATH) -> Appearance:
-	var appearance := load_from(path)
+	var appearance := _saved(path)
 	if appearance != null:
 		appearance.apply_to(rig_root)
 	return appearance
+
+
+## The appearance saved at [param path], read once per version of the file: every skater
+## built (each level, each level kept or built ahead) showed it by reading and parsing the
+## whole file again (~10-30 ms each). A changed file (a new modified time or size) is read
+## again. The appearance returned is shared: it is for applying, not for editing.
+static func _saved(path: String) -> Appearance:
+	var key := _file_key(path)
+	if key.is_empty():
+		return load_from(path)
+	if _saved_by_key.has(key):
+		return _saved_by_key[key]
+	var appearance := load_from(path)
+	for old: String in _saved_by_key.keys():
+		if old.begins_with(path + "|"):
+			_saved_by_key.erase(old)
+	if appearance != null:
+		_saved_by_key[key] = appearance
+	return appearance
+
+
+## [param path] with its file's modified time and size; empty when it cannot be read.
+static func _file_key(path: String) -> String:
+	if path.is_empty() or not FileAccess.file_exists(path):
+		return ""
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return ""
+	return "%s|%d|%d" % [path, FileAccess.get_modified_time(path), file.get_length()]
 
 
 ## Reads an appearance from [param path]; null (quietly) when missing, of an old format or
@@ -63,19 +92,6 @@ func has_layer(layer_id: String) -> bool:
 ## Stores the PNG bytes of layer [param layer_id].
 func set_layer_png(layer_id: String, png: PackedByteArray) -> void:
 	textures[layer_id] = png
-
-
-## Stores the finish of layer [param layer_id] ([constant PaintFinish.ORIGINAL] clears it).
-func set_layer_finish(layer_id: String, finish: StringName) -> void:
-	if finish == PaintFinish.ORIGINAL:
-		finishes.erase(layer_id)
-	else:
-		finishes[layer_id] = finish
-
-
-## The saved finish of layer [param layer_id] ([constant PaintFinish.ORIGINAL] when none).
-func layer_finish(layer_id: String) -> StringName:
-	return finishes.get(layer_id, PaintFinish.ORIGINAL)
 
 
 ## The saved image of layer [param layer_id], or null when none (or unreadable).
@@ -120,7 +136,6 @@ func snapshot() -> Appearance:
 ## Makes this appearance equal to [param other] (keeps this object's identity).
 func copy_from(other: Appearance) -> void:
 	textures = other.textures.duplicate()
-	finishes = other.finishes.duplicate()
 
 
 ## Shows the saved textures on the paintable meshes under [param rig_root] (pass the
@@ -135,17 +150,12 @@ func apply_to(rig_root: Node3D) -> int:
 			if PaintLayer.is_paint_material(current):
 				mesh_instance.set_surface_override_material(surface,
 						PaintLayer.replaced_material(current))
-			var finish := layer_finish(layer_id)
+			if not textures.has(layer_id):
+				continue
 			var layer := PaintLayer.create(mesh_instance, surface, layer_id)
-			if layer == null:
+			var shown := _shown_for_play(textures[layer_id])
+			if layer == null or shown.is_empty():
 				continue
-			var shown := _shown_for_play(textures[layer_id]) if textures.has(layer_id) else []
-			if not shown.is_empty():
-				layer.show_for_play(shown[0], shown[1], finish)
-			elif finish != PaintFinish.ORIGINAL:
-				layer.set_finish(finish)
-				layer.finalize_for_play()
-			else:
-				continue
+			layer.show_for_play(shown[0], shown[1])
 			applied += 1
 	return applied

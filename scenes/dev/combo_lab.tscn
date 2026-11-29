@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://kpqh8ynhk5rx"]
+
+[ext_resource type="Script" uid="uid://cs4ol164fqa1h" path="res://scripts/dev/combo_lab.gd" id="1_lab"]
+
+[node name="ComboLab" type="Node" unique_id=1383302144]
+script = ExtResource("1_lab")

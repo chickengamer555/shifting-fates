@@ -6,19 +6,21 @@
 shader_type sky;
 
 // Chickbry's deterministic Perlin noise (render.cpp hash3 / perlin / fbm).
+// Always 0: a run-time loop bound keeps the compiler from unrolling every octave of every
+// noise call (compile time; the look is the same).
+uniform int cb_octave_shift = 0;
 uint cb_hash3(int x, int y, int z, uint seed) {
 	uint h = (seed * 0x9E3779B1u) ^ (uint(x) * 0x85EBCA77u) ^ (uint(y) * 0xC2B2AE3Du) ^ (uint(z) * 0x27D4EB2Fu);
 	h ^= h >> 15u; h *= 0x2C1B3C6Du; h ^= h >> 12u; h *= 0x297A2D39u; h ^= h >> 15u;
 	return h;
 }
 float cb_grad(uint h, float x, float y, float z) {
-	switch (int(h & 15u)) {
-		case 0: return x + y; case 1: return -x + y; case 2: return x - y; case 3: return -x - y;
-		case 4: return x + z; case 5: return -x + z; case 6: return x - z; case 7: return -x - z;
-		case 8: return y + z; case 9: return -y + z; case 10: return y - z; case 11: return -y - z;
-		case 12: return x + y; case 13: return -y + z; case 14: return -x + y;
-	}
-	return -y - z;
+	// The 16-case gradient table, branch-free (same values, case for case): a switch here,
+	// inlined 8 times per noise sample, made every look shader slow to compile.
+	uint k = h & 15u;
+	float u = k < 8u ? x : y;
+	float v = k < 4u ? y : ((k == 12u || k == 14u) ? x : z);
+	return ((k & 1u) == 0u ? u : -u) + ((k & 2u) == 0u ? v : -v);
 }
 float cb_fade(float t) { return t * t * t * (t * (t * 6.0 - 15.0) + 10.0); }
 float cb_perlin(vec3 p, uint seed) {
@@ -41,7 +43,7 @@ float cb_perlin(vec3 p, uint seed) {
 }
 float cb_fbm(vec3 p, int oct, uint seed, float gain) {
 	float s = 0.0, a = 1.0, norm = 0.0;
-	for (int i = 0; i < oct; i++) {
+	for (int i = 0; i < oct + cb_octave_shift; i++) {
 		s += a * cb_perlin(p, seed + uint(i) * 101u);
 		norm += a;
 		a *= gain;

@@ -17,9 +17,13 @@ const PHASEABLE_LAYER := 3
 const GRIND_RAIL_LAYER := 4
 ## Trigger areas (portals, barriers, pickups).
 const TRIGGER_LAYER := 5
+## Things only a grapple hook sees: the skater rides through them (its mask stays world +
+## phaseable). The hook orbs in the middle of [TrialRing]s.
+const HOOK_TARGET_LAYER := 6
 
 const WORLD_MASK := 1 << (WORLD_LAYER - 1)
 const PLAYER_MASK := 1 << (PLAYER_LAYER - 1)
 const PHASEABLE_MASK := 1 << (PHASEABLE_LAYER - 1)
 const GRIND_RAIL_MASK := 1 << (GRIND_RAIL_LAYER - 1)
 const TRIGGER_MASK := 1 << (TRIGGER_LAYER - 1)
+const HOOK_TARGET_MASK := 1 << (HOOK_TARGET_LAYER - 1)

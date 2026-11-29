@@ -2,7 +2,9 @@ class_name TrickCatalog
 extends RefCounted
 ## The trick table: which air trick an input performs, and what tricks and grabs score.
 ##
-## Four families, all in the air (see docs/CONTROLS.md):
+## Four families in the air, plus manuals on the ground (see docs/CONTROLS.md and
+## [constant RETAP_UPGRADES], [constant SPIN_UPGRADES], [constant BOTH_HAND_GRABS],
+## [constant MANUALS]):
 ## [br]- Flips, [code]trick[/code] (Q) + a direction: W front flip, S back flip, A kickflip,
 ##   D heelflip, and the diagonals combine a body flip with a board flip (W + A is a
 ##   Front Kickflip). One-off [method base_points] each.
@@ -42,7 +44,7 @@ const DIRECTION_TRICKS := {
 const BOARD_TRICKS := {
 	&"none": &"pop_shove_it",
 	&"forward": &"shove_it_360",
-	&"back": &"fs_shove_it",
+	&"back": &"impossible",
 	&"left": &"varial_kickflip",
 	&"right": &"varial_heelflip",
 	&"forward_left": &"tre_flip",
@@ -67,6 +69,36 @@ const GRABS := {
 		&"right": &"roast_beef_grab",
 	},
 }
+## Two-handed grabs (both grab keys held) by direction key.
+const BOTH_HAND_GRABS := {
+	&"none": &"christ_air",
+	&"forward": &"superman",
+	&"back": &"rocket_air",
+	&"left": &"judo_grab",
+	&"right": &"judo_grab",
+}
+## Tapping the trick again while it still turns upgrades it (Kickflip -> Double Kickflip).
+const RETAP_UPGRADES := {
+	&"kickflip": &"double_kickflip",
+	&"heelflip": &"double_heelflip",
+	&"back_flip": &"double_back_flip",
+	&"shove_it_360": &"shove_it_540",
+}
+## Landing one of these clean with a spin of at least [constant SPIN_UPGRADE_DEG] (either
+## way) in the same air upgrades it.
+const SPIN_UPGRADES := {
+	&"pop_shove_it": &"big_spin",
+	&"shove_it_360": &"big_spin",
+	&"back_flip": &"rodeo_flip",
+	&"front_flip": &"misty_flip",
+}
+## How far (degrees) the rider must spin in the air for [constant SPIN_UPGRADES].
+const SPIN_UPGRADE_DEG := 135.0
+## Ground tricks: the trick key + a direction while rolling.
+const MANUALS := {
+	&"forward": &"manual",
+	&"back": &"nose_manual",
+}
 ## Grab for each side with no direction (kept for callers that only know the hand).
 const SIDE_GRABS := {
 	GrabSide.LEFT: &"melon_grab",
@@ -74,6 +106,15 @@ const SIDE_GRABS := {
 }
 ## Spin trick ids by half turns (1 = 180) for frontside (index 0) and backside (index 1).
 const SPIN_HALF_TURNS_MAX := 6
+## Zone tricks (user 2026-11-28): the crazy tricks the [StyleZone]'s notes play, one per note
+## hit, named after real skate and snow legends (the McTwist, the 1080, the Double Cork...).
+## Only notes do them; the trick keys never do. They score far more than anything else and
+## turn much further (see [member SkaterRig.TRICK_MOTIONS]); each fits inside one note's beat.
+const ZONE_TRICK_IDS: Array[StringName] = [
+	&"mctwist", &"double_cork_1080", &"triple_kickflip", &"nightmare_flip",
+	&"kickflip_mctwist", &"triple_back_flip", &"the_1080", &"gazelle_flip", &"dolphin_flip",
+	&"ghetto_bird", &"hardflip_360",
+]
 ## Every trick and grab: display name, one-off points, points per second held, and
 ## "time": the trick's length as a share of [member Skater.trick_duration].
 const TRICKS := {
@@ -94,6 +135,31 @@ const TRICKS := {
 	&"laser_flip": {"name": "Laser Flip", "points": 850, "time": 0.95},
 	&"hardflip": {"name": "Hardflip", "points": 650, "time": 0.85},
 	&"inward_heelflip": {"name": "Inward Heelflip", "points": 650, "time": 0.85},
+	&"double_kickflip": {"name": "Double Kickflip", "points": 700, "time": 1.2},
+	&"double_heelflip": {"name": "Double Heelflip", "points": 700, "time": 1.2},
+	&"double_back_flip": {"name": "Double Back Flip", "points": 1400, "time": 1.7},
+	&"impossible": {"name": "Impossible", "points": 600, "time": 0.9},
+	&"shove_it_540": {"name": "540 Shove-it", "points": 750, "time": 1.2},
+	&"big_spin": {"name": "Big Spin", "points": 650, "time": 0.9},
+	&"rodeo_flip": {"name": "Rodeo Flip", "points": 1000, "time": 1.0},
+	&"misty_flip": {"name": "Misty Flip", "points": 1000, "time": 1.0},
+	&"mctwist": {"name": "McTwist", "points": 3000, "time": 2.3, "zone": true},
+	&"double_cork_1080": {"name": "Double Cork 1080", "points": 4200, "time": 2.3, "zone": true},
+	&"triple_kickflip": {"name": "Triple Kickflip", "points": 2200, "time": 2.3, "zone": true},
+	&"nightmare_flip": {"name": "Nightmare Flip", "points": 2400, "time": 2.3, "zone": true},
+	&"kickflip_mctwist": {"name": "Kickflip McTwist", "points": 4500, "time": 2.3, "zone": true},
+	&"triple_back_flip": {"name": "Triple Back Flip", "points": 5000, "time": 2.3, "zone": true},
+	&"the_1080": {"name": "The 1080", "points": 3600, "time": 2.3, "zone": true},
+	&"gazelle_flip": {"name": "Gazelle Flip", "points": 2800, "time": 2.3, "zone": true},
+	&"dolphin_flip": {"name": "Dolphin Flip", "points": 2500, "time": 2.3, "zone": true},
+	&"ghetto_bird": {"name": "Ghetto Bird", "points": 2700, "time": 2.3, "zone": true},
+	&"hardflip_360": {"name": "360 Hardflip", "points": 2600, "time": 2.3, "zone": true},
+	&"christ_air": {"name": "Christ Air", "points_per_second": 260.0},
+	&"superman": {"name": "Superman", "points_per_second": 250.0},
+	&"rocket_air": {"name": "Rocket Air", "points_per_second": 240.0},
+	&"judo_grab": {"name": "Judo", "points_per_second": 230.0},
+	&"manual": {"name": "Manual", "points_per_second": 90.0},
+	&"nose_manual": {"name": "Nose Manual", "points_per_second": 110.0},
 	&"melon_grab": {"name": "Melon Grab", "points_per_second": 150.0},
 	&"indy_grab": {"name": "Indy Grab", "points_per_second": 150.0},
 	&"nosegrab": {"name": "Nosegrab", "points_per_second": 170.0},
@@ -147,6 +213,36 @@ static func grab_for(side: GrabSide, input: Vector2) -> StringName:
 	return table.get(key, NO_TRICK)
 
 
+## Two-handed grab (both grab keys) for a direction.
+static func both_hands_grab_for(input: Vector2) -> StringName:
+	var key := &"none"
+	if input.length() >= INPUT_DEADZONE:
+		if absf(input.y) >= absf(input.x):
+			key = &"forward" if input.y < 0.0 else &"back"
+		else:
+			key = &"left" if input.x < 0.0 else &"right"
+	return BOTH_HAND_GRABS.get(key, NO_TRICK)
+
+
+## What tapping [param id] again mid-trick upgrades it to, or [constant NO_TRICK].
+static func retap_upgrade(id: StringName) -> StringName:
+	return RETAP_UPGRADES.get(id, NO_TRICK)
+
+
+## What spinning [param degrees] during [param id] upgrades it to, or [constant NO_TRICK].
+static func spin_upgrade(id: StringName, degrees: float) -> StringName:
+	if absf(degrees) < SPIN_UPGRADE_DEG:
+		return NO_TRICK
+	return SPIN_UPGRADES.get(id, NO_TRICK)
+
+
+## Ground trick for the trick key + a direction while rolling, or [constant NO_TRICK].
+static func manual_for_input(input: Vector2) -> StringName:
+	if input.length() < INPUT_DEADZONE or absf(input.y) < absf(input.x):
+		return NO_TRICK
+	return MANUALS[&"forward" if input.y < 0.0 else &"back"]
+
+
 ## Grab for a hand with no direction, or [constant NO_TRICK] for an unknown side.
 static func grab_for_side(side: GrabSide) -> StringName:
 	return SIDE_GRABS.get(side, NO_TRICK)
@@ -175,6 +271,11 @@ static func direction_key(input: Vector2) -> StringName:
 	if absf(input.y) >= absf(input.x):
 		return vertical
 	return sideways
+
+
+## True for a super trick (only done in the zone).
+static func is_zone_trick(id: StringName) -> bool:
+	return bool(_entry(id).get("zone", false))
 
 
 ## True if [param id] is in the catalog.

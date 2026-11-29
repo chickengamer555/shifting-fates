@@ -51,6 +51,15 @@ Godot 4.7, GDScript, Jolt physics. Statically typed GDScript throughout.
   light, glitched text) until the next line: level 2's `gods_flash` on the blue god's
   "I concur"; the white god's next line carries `gods_gift`, which grants the grapple. `scenes/dev/dialogue_preview_*` step the dialogue on
   a timer for screenshots.
+- **Tutorial courses** (`LevelController.course_path` / `course_targets` + `TutorialCourse`):
+  a level's dialogue lines with a `course_step` are not read out with the rest; once the
+  rest is read, the course teaches them one at a time on the fly, in a chrome prompt
+  (`ChromeKit`: gold chrome title, silver slab, ink words, a hint after a bail or a missed
+  hook) with a gold arrow over the step's target in the level art and an edge-of-screen
+  arrow while it is off screen. Level 1 teaches riding, jumps, flips, board tricks,
+  upgrades, spins, grabs, manuals, grinding, the dash and combos on the art's Ramp, bounce
+  pad and Cube beam; level 2 teaches the grapple after the gods' gift. Step rules live in
+  `CourseProgress` (pure logic). `scenes/dev/course_preview.tscn` shows level 1's.
 - **HUD** (`Hud`) is one thin strip across the top (score, goal bar, unlocked abilities) plus
   a `ComboPopup` drawn beside the skater (projected through the active camera) only while a
   combo is scoring; it flashes the banked points or "Bailed" and fades. Numbers are always
@@ -69,3 +78,39 @@ Godot 4.7, GDScript, Jolt physics. Statically typed GDScript throughout.
 
 Behaviour is verified with the godot-verify headless matrix, kept outside this repo in a
 sibling `harness/` folder (`harness/run.sh` stages a copy of the game and runs it).
+
+## Portals
+
+**Placing them.** Each level scene (`scenes/levels/*.tscn`) holds its exit as `Portal` and its
+way in as `ArrivalPortal`. Both are drawn fully open in the editor, so you can see them while
+you work.
+
+- **Move or turn:** use the gizmo.
+- **Resize:** set `opening_radius` in the Inspector, or use a uniform scale. The scale is folded
+  into the radius when the game runs.
+- **Saving:** when you save the scene, the portals are written to `data/portal_layout.tres`.
+  That is how a portal in another world knows where its partner stands.
+- **Using art markers instead:** turn on `follow_art_marker` and the portal is placed by the
+  art's `Spawn` and `Portal` markers again.
+- **Skater start:** the skater always starts in front of the way in.
+- **Look:** each portal's Inspector has a **Look** group (rim colour and its hot core, glow,
+  rim width and wobble, mist, sparkles, edge shading, light) and a **Motes** group (on/off,
+  colour, amount, size, drift time, reach). Changes show at once in the editor. Untick
+  `auto_rim_color` to keep your own rim colour; otherwise the game replaces it with the
+  other world's main colour. Very high `glow_energy` burns the rim's core to white.
+
+**Riding into them** (`scripts/world/portal_crossing.gd`, `portal_pull.gd`), after Portal 2:
+
+- **Crossing:** the level is left when the rider's *body* passes the opening within 1.4× its
+  drawn radius. A teleport never counts.
+- **Camera:** the trailing camera's arm is pulled in so the camera follows the rider through.
+  After arriving, the arm grows back, kept on the rider's side of the way in.
+- **Magnet:** a gentle pull in a cone in front of each face steers sideways and, in the air,
+  up/down drift into the opening. Forward speed is never changed, and steering hard away
+  lets go.
+- **Hint:** drifting motes in the rim's colour show the catch zone.
+
+**Grappling through them.** The grapple's aim ray is carried on through an open opening into
+the world seen beyond (`LevelController.trace_hook`, `Portal.trace_through`). The anchor sits
+where the surface is seen through the opening. Hooks are carried across the crossing in the
+handoff.

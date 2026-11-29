@@ -6,39 +6,33 @@
 [ext_resource type="FontFile" path="res://third_party/fonts/fontawesome/fa-solid-900.ttf" id="4_icons"]
 [ext_resource type="Theme" path="res://scenes/ui/themes/menu_theme.tres" id="5_theme"]
 [ext_resource type="Script" path="res://scripts/paint/paint_choice_button.gd" id="6_choice"]
+[ext_resource type="Shader" path="res://scenes/paint/stone_tablet.gdshader" id="7_stone"]
+[ext_resource type="Texture2D" path="res://scenes/ui/themes/chrome/slab.png" id="8_slab"]
 
-[sub_resource type="StyleBoxEmpty" id="panel"]
-content_margin_left = 18.0
-content_margin_top = 16.0
-content_margin_right = 18.0
-content_margin_bottom = 16.0
+[sub_resource type="StyleBoxTexture" id="panel"]
+texture = ExtResource("8_slab")
+texture_margin_left = 30.0
+texture_margin_top = 30.0
+texture_margin_right = 30.0
+texture_margin_bottom = 38.0
+expand_margin_bottom = 8.0
 
-[sub_resource type="Gradient" id="shade_gradient"]
-offsets = PackedFloat32Array(0, 0.55, 1)
-colors = PackedColorArray(0, 0, 0, 0.72, 0, 0, 0, 0.5, 0, 0, 0, 0)
-
-[sub_resource type="GradientTexture2D" id="shade"]
-gradient = SubResource("shade_gradient")
-width = 64
-height = 4
+[sub_resource type="ShaderMaterial" id="stone"]
+shader = ExtResource("7_stone")
 
 [sub_resource type="StyleBoxFlat" id="palette_panel"]
 content_margin_left = 12.0
 content_margin_top = 12.0
 content_margin_right = 12.0
 content_margin_bottom = 12.0
-bg_color = Color(0.01, 0.012, 0.03, 0.86)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 0.96, 0.86, 0.18)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-shadow_color = Color(1, 0.96, 0.86, 0.05)
-shadow_size = 14
+bg_color = Color(0.13, 0.095, 0.07, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.76, 0.38, 1)
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 6
 
 [sub_resource type="Gradient" id="rule_gradient"]
 offsets = PackedFloat32Array(0, 0.25, 1)
@@ -114,35 +108,36 @@ offset_bottom = -16.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.98, 0.94, 0.55)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.45)
+theme_override_colors/font_color = Color(1, 0.98, 0.94, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
 theme_override_constants/outline_size = 3
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 16
 text = "Drag on yourself to paint  ·  drag the sky or right drag to turn  ·  wheel to zoom"
 horizontal_alignment = 1
 
-[node name="Shade" type="TextureRect" parent="UI"]
-anchors_preset = 9
-anchor_bottom = 1.0
-offset_right = 380.0
-grow_vertical = 2
-mouse_filter = 2
-texture = SubResource("shade")
-expand_mode = 1
-
 [node name="Frame" type="PanelContainer" parent="UI"]
-anchors_preset = 9
-anchor_bottom = 1.0
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
 offset_left = 14.0
-offset_top = 14.0
-offset_right = 246.0
-offset_bottom = -14.0
+offset_right = 300.0
 grow_vertical = 2
 theme = ExtResource("5_theme")
 theme_override_styles/panel = SubResource("panel")
 
+[node name="Stone" type="ColorRect" parent="UI/Frame"]
+unique_name_in_owner = true
+visible = false
+material = SubResource("stone")
+layout_mode = 2
+mouse_filter = 2
+
 [node name="Margin" type="MarginContainer" parent="UI/Frame"]
 layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 22
 
 [node name="Tools" type="VBoxContainer" parent="UI/Frame/Margin"]
 layout_mode = 2
@@ -151,14 +146,16 @@ theme_override_constants/separation = 7
 [node name="Title" type="Label" parent="UI/Frame/Margin/Tools"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.98, 0.94, 1)
-theme_override_colors/font_shadow_color = Color(1, 0.93, 0.8, 0.35)
-theme_override_constants/shadow_offset_y = 0
-theme_override_constants/shadow_outline_size = 22
-theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(1, 0.9, 0.62, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.7)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/shadow_outline_size = 4
+theme_override_font_sizes/font_size = 34
 text = "Paint yourself"
 
 [node name="TitleRule" type="TextureRect" parent="UI/Frame/Margin/Tools"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
 mouse_filter = 2
@@ -167,11 +164,11 @@ expand_mode = 1
 
 [node name="ToolsHeading" type="Label" parent="UI/Frame/Margin/Tools" groups=["paint_heading"]]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.96, 0.86, 0.8)
-theme_override_colors/font_shadow_color = Color(1, 0.93, 0.8, 0.14)
+theme_override_colors/font_color = Color(0.98, 0.8, 0.42, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
 theme_override_constants/shadow_offset_y = 0
 theme_override_constants/shadow_outline_size = 10
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 18
 text = "TOOLS"
 
 [node name="ToolRow" type="HBoxContainer" parent="UI/Frame/Margin/Tools"]
@@ -185,7 +182,7 @@ layout_mode = 2
 focus_mode = 0
 tooltip_text = "Brush (B)"
 theme_override_fonts/font = ExtResource("4_icons")
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 22
 toggle_mode = true
 button_group = SubResource("tool_group")
 script = ExtResource("6_choice")
@@ -197,7 +194,7 @@ layout_mode = 2
 focus_mode = 0
 tooltip_text = "Paint bucket: fills the colour you click (F)"
 theme_override_fonts/font = ExtResource("4_icons")
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 22
 toggle_mode = true
 button_group = SubResource("tool_group")
 script = ExtResource("6_choice")
@@ -209,7 +206,7 @@ layout_mode = 2
 focus_mode = 0
 tooltip_text = "Eraser (E)"
 theme_override_fonts/font = ExtResource("4_icons")
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 22
 toggle_mode = true
 button_group = SubResource("tool_group")
 script = ExtResource("6_choice")
@@ -221,19 +218,7 @@ layout_mode = 2
 focus_mode = 0
 tooltip_text = "Eyedropper: take a colour off the model (I, or Alt+click)"
 theme_override_fonts/font = ExtResource("4_icons")
-theme_override_font_sizes/font_size = 16
-toggle_mode = true
-button_group = SubResource("tool_group")
-script = ExtResource("6_choice")
-
-[node name="FinishTool" type="Button" parent="UI/Frame/Margin/Tools/ToolRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(37, 34)
-layout_mode = 2
-focus_mode = 0
-tooltip_text = "Finish: click a part to give it the chosen material (M)"
-theme_override_fonts/font = ExtResource("4_icons")
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 22
 toggle_mode = true
 button_group = SubResource("tool_group")
 script = ExtResource("6_choice")
@@ -252,7 +237,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(1, 0.98, 0.94, 0.72)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 17
 text = "Brush  ·  B"
 vertical_alignment = 1
 
@@ -273,7 +258,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 tooltip_text = "Fill the connected area of the colour you click"
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 16
 toggle_mode = true
 button_group = SubResource("fill_group")
 text = "Same colour"
@@ -285,7 +270,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 tooltip_text = "Fill the whole part you click"
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 16
 toggle_mode = true
 button_group = SubResource("fill_group")
 text = "Whole part"
@@ -298,7 +283,7 @@ layout_mode = 2
 focus_mode = 0
 tooltip_text = "Undo (Ctrl+Z)"
 theme_override_fonts/font = ExtResource("4_icons")
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 14
 alignment = 0
 script = ExtResource("6_choice")
 
@@ -307,22 +292,22 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 26.0
+offset_left = 54.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.9, 0.9, 0.94, 0.72)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 16
 text = "Undo  ·  Ctrl+Z"
 vertical_alignment = 1
 
 [node name="BrushHeading" type="Label" parent="UI/Frame/Margin/Tools" groups=["paint_heading"]]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.96, 0.86, 0.8)
-theme_override_colors/font_shadow_color = Color(1, 0.93, 0.8, 0.14)
+theme_override_colors/font_color = Color(0.98, 0.8, 0.42, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
 theme_override_constants/shadow_offset_y = 0
 theme_override_constants/shadow_outline_size = 10
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 18
 text = "BRUSH"
 
 [node name="SizeRow" type="HBoxContainer" parent="UI/Frame/Margin/Tools"]
@@ -332,7 +317,7 @@ theme_override_constants/separation = 6
 [node name="SizeLabel" type="Label" parent="UI/Frame/Margin/Tools/SizeRow" groups=["paint_text"]]
 custom_minimum_size = Vector2(58, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 17
 text = "Size"
 
 [node name="SizeSmall" type="Label" parent="UI/Frame/Margin/Tools/SizeRow"]
@@ -359,7 +344,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_fonts/font = ExtResource("4_icons")
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 16
 
 [node name="OpacityRow" type="HBoxContainer" parent="UI/Frame/Margin/Tools"]
 layout_mode = 2
@@ -368,7 +353,7 @@ theme_override_constants/separation = 6
 [node name="OpacityLabel" type="Label" parent="UI/Frame/Margin/Tools/OpacityRow" groups=["paint_text"]]
 custom_minimum_size = Vector2(58, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 17
 text = "Opacity"
 
 [node name="Opacity" type="HSlider" parent="UI/Frame/Margin/Tools/OpacityRow"]
@@ -390,7 +375,7 @@ theme_override_constants/separation = 6
 [node name="SoftnessLabel" type="Label" parent="UI/Frame/Margin/Tools/SoftnessRow" groups=["paint_text"]]
 custom_minimum_size = Vector2(58, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 17
 text = "Softness"
 
 [node name="Softness" type="HSlider" parent="UI/Frame/Margin/Tools/SoftnessRow"]
@@ -408,16 +393,25 @@ unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 tooltip_text = "Paint the left and right sides together (X)"
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 17
 text = "Mirror left and right"
+
+[node name="Pose" type="Button" parent="UI/Frame/Margin/Tools" groups=["paint_text"]]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Strike a pose to reach the parts the standing pose hides (P next, Shift+P back; d-pad right / left)"
+theme_override_font_sizes/font_size = 17
+custom_minimum_size = Vector2(0, 34)
+text = "Pose: Standing"
 
 [node name="ColourHeading" type="Label" parent="UI/Frame/Margin/Tools" groups=["paint_heading"]]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.96, 0.86, 0.8)
-theme_override_colors/font_shadow_color = Color(1, 0.93, 0.8, 0.14)
+theme_override_colors/font_color = Color(0.98, 0.8, 0.42, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
 theme_override_constants/shadow_offset_y = 0
 theme_override_constants/shadow_outline_size = 10
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 18
 text = "COLOUR"
 
 [node name="ColourRow" type="HBoxContainer" parent="UI/Frame/Margin/Tools"]
@@ -440,47 +434,16 @@ theme_override_constants/h_separation = 5
 theme_override_constants/v_separation = 5
 columns = 5
 
-[node name="FinishHeading" type="Label" parent="UI/Frame/Margin/Tools" groups=["paint_heading"]]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.96, 0.86, 0.8)
-theme_override_colors/font_shadow_color = Color(1, 0.93, 0.8, 0.14)
-theme_override_constants/shadow_offset_y = 0
-theme_override_constants/shadow_outline_size = 10
-theme_override_font_sizes/font_size = 12
-text = "FINISH"
-
-[node name="Finishes" type="GridContainer" parent="UI/Frame/Margin/Tools"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/h_separation = 2
-theme_override_constants/v_separation = 0
-theme_override_font_sizes/font_size = 12
-columns = 2
-
-[node name="FinishAll" type="Button" parent="UI/Frame/Margin/Tools" groups=["paint_text"]]
-unique_name_in_owner = true
-layout_mode = 2
-focus_mode = 0
-custom_minimum_size = Vector2(0, 28)
-tooltip_text = "Give every part the chosen finish"
-theme_override_font_sizes/font_size = 12
-text = "Whole body"
-script = ExtResource("6_choice")
-outlined = true
-
 [node name="Spacer" type="Control" parent="UI/Frame/Margin/Tools"]
+custom_minimum_size = Vector2(0, 6)
 layout_mode = 2
-size_flags_vertical = 3
 mouse_filter = 2
 
 [node name="Done" type="Button" parent="UI/Frame/Margin/Tools"]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
-theme_override_colors/font_shadow_color = Color(1, 0.93, 0.8, 0.3)
-theme_override_constants/shadow_offset_y = 0
-theme_override_constants/shadow_outline_size = 18
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 26
 text = "Done"
 
 [node name="Palette" type="PanelContainer" parent="UI"]

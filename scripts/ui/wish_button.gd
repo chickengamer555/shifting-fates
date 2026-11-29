@@ -1,45 +1,77 @@
 class_name WishButton
 extends Button
-## A menu choice drawn as text only, in the gods' Cinzel: no box. Hovered or focused, it
-## brightens, a thin line of light draws itself under the words and a small light (like a
-## tiny god orb) appears before them. Disabled wishes fade back.
-##
-## Colours come from the theme's [code]Button[/code] font colours; the light is drawn here.
+## A menu choice on a bevelled chrome plaque, set in the gods' Cinzel (the Chrome Halo look,
+## see [ChromeKit]). The plaques come from the theme's [code]Button[/code] styles: silver at
+## rest, gold when lit, dark gunmetal when disabled. A lit wish also gets a small lens-flare
+## sparkle on its left end, the god's light catching the chrome.
+## [br]Only one wish is ever lit: the one under the mouse, or, while the mouse is over none,
+## the one with keyboard focus. (The theme draws no focus overlay; this script lights the
+## focused wish itself, so a focused wish never stays gold while the mouse lights another.)
+## [br]Moving through a menu with the d-pad, the left stick or the keys (arrows, W A S D)
+## takes the light from the mouse: the focused wish lights even with the cursor resting on
+## another, until the mouse moves again.
 
 ## Cinzel weight and letter spacing (px) of the wish text.
-const WEIGHT := 500
+const WEIGHT := 900
 const LETTER_SPACING := 1
 ## Durations are clamped to at least this, so a zero setting never divides by zero.
 const MIN_SECONDS := 0.001
+## Every wish joins this group, so a hover change can relight the others.
+const GROUP := &"wish_buttons"
+const NAV_ACTIONS: Array[StringName] = [&"ui_up", &"ui_down", &"ui_left", &"ui_right",
+	&"ui_focus_next", &"ui_focus_prev"]
 
-## Seconds the light takes to draw in or fade out.
-@export var ease_seconds: float = 0.22
-@export var light_color: Color = Color(1.0, 0.96, 0.86, 1.0)
-## Thickness of the underline (px) and its gap below the text (px).
-@export var line_width: float = 1.0
-@export var line_gap: float = 3.0
-## Radius (px) of the small light before the words, and its distance to their left.
-@export var dot_radius: float = 2.5
-@export var dot_offset: float = 16.0
+## The wish under the mouse, if any (shared by every wish).
+static var _mouse_over: WishButton = null
+
+## Seconds the sparkle takes to come and go.
+@export var ease_seconds: float = 0.18
+@export var light_color: Color = Color(1.0, 0.98, 0.9, 1.0)
+## Half-length (px) of the sparkle's long arms, and its core radius.
+@export var sparkle_reach: float = 26.0
+@export var sparkle_core: float = 3.5
 
 ## 0 at rest, 1 fully lit (hovered or focused); eased.
 var lit: float = 0.0
-var _hovered: bool = false
 
 
 func _ready() -> void:
-	flat = true
-	alignment = HORIZONTAL_ALIGNMENT_LEFT
+	flat = false
+	alignment = HORIZONTAL_ALIGNMENT_CENTER
 	focus_mode = Control.FOCUS_ALL
+	# The theme's focus ring is for plain controls; a wish lights itself instead.
+	add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	var font := FontLibrary.title_font(WEIGHT)
 	if font is FontVariation:
 		(font as FontVariation).spacing_glyph = LETTER_SPACING
 	add_theme_font_override("font", font)
+	add_to_group(GROUP)
 	mouse_entered.connect(_on_mouse_entered)
 	mouse_exited.connect(_on_mouse_exited)
 	focus_entered.connect(_animate)
 	focus_exited.connect(_animate)
+	tree_exiting.connect(_on_tree_exiting)
 	set_process(false)
+	_animate()
+
+
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree():
+		return
+	var motion := event as InputEventMouseMotion
+	if motion != null:
+		# The mouse is back: the wish under it lights again.
+		if is_hovered() and _mouse_over != self and not disabled:
+			_mouse_over = self
+			_animate_all()
+		return
+	if _mouse_over == null:
+		return
+	for action: StringName in NAV_ACTIONS:
+		if event.is_action_pressed(action, true):
+			_mouse_over = null
+			_animate_all()
+			return
 
 
 func _process(delta: float) -> void:
@@ -53,42 +85,66 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if lit <= 0.0:
 		return
-	var font := get_theme_font("font")
-	var font_size := get_theme_font_size("font_size")
-	var text_width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
-	var style := get_theme_stylebox("normal")
-	var left := style.get_margin(SIDE_LEFT)
 	var eased := ease(lit, -2.0)
-	var baseline := (size.y - font.get_height(font_size)) * 0.5 + font.get_ascent(font_size)
-	var line_y := baseline + line_gap
-	var line_end := left + text_width * eased
-	var glow := Color(light_color, 0.07 * eased)
-	draw_line(Vector2(left, line_y), Vector2(line_end, line_y), glow, line_width + 3.0, true)
-	var fade := PackedColorArray([Color(light_color, 0.85 * eased), Color(light_color, 0.0)])
-	draw_polyline_colors(PackedVector2Array([Vector2(left, line_y), Vector2(line_end, line_y)]),
-		fade, line_width, true)
-	var dot := Vector2(left - dot_offset, size.y * 0.5)
-	draw_circle(dot, dot_radius * 3.0, Color(light_color, 0.08 * eased))
-	draw_circle(dot, dot_radius * 1.8, Color(light_color, 0.18 * eased))
-	draw_circle(dot, dot_radius, Color(light_color, 0.95 * eased))
+	var centre := Vector2(0.0, size.y * 0.5)
+	var reach := sparkle_reach * eased
+	for arm: Vector2 in [Vector2.RIGHT, Vector2.DOWN]:
+		var long := arm * reach * (1.0 if arm == Vector2.RIGHT else 0.7)
+		draw_line(centre - long, centre + long, Color(light_color, 0.25 * eased), 4.0, true)
+		draw_line(centre - long, centre + long, Color(light_color, 0.95 * eased), 1.5, true)
+	draw_circle(centre, sparkle_core * 3.2, Color(light_color, 0.12 * eased))
+	draw_circle(centre, sparkle_core * 1.8, Color(light_color, 0.3 * eased))
+	draw_circle(centre, sparkle_core, Color(light_color, eased))
+
+
+## True when this wish is the one lit: under the mouse, or focused while the mouse is over
+## no wish.
+func is_lit() -> bool:
+	if disabled:
+		return false
+	if _mouse_over == self:
+		return true
+	return has_focus() and _mouse_over == null
 
 
 func _target() -> float:
-	if disabled:
-		return 0.0
-	return 1.0 if _hovered or has_focus() else 0.0
+	return 1.0 if is_lit() else 0.0
 
 
-## Eases [member lit] towards the hover / focus state over the next frames.
+## Shows the gold plaque while lit by focus (hover already draws it), then eases the sparkle.
 func _animate() -> void:
+	if is_lit() and _mouse_over != self:
+		add_theme_stylebox_override("normal", get_theme_stylebox("hover"))
+	elif has_theme_stylebox_override("normal"):
+		remove_theme_stylebox_override("normal")
+	# The cursor resting on a wish the menu keys moved off: no gold for it.
+	if _mouse_over != self and not is_lit():
+		add_theme_stylebox_override("hover", get_theme_stylebox("normal"))
+	elif has_theme_stylebox_override("hover"):
+		remove_theme_stylebox_override("hover")
 	set_process(true)
 
 
+func _animate_all() -> void:
+	if not is_inside_tree():
+		return
+	for wish: Node in get_tree().get_nodes_in_group(GROUP):
+		(wish as WishButton)._animate()
+
+
 func _on_mouse_entered() -> void:
-	_hovered = true
-	_animate()
+	if disabled:
+		return
+	_mouse_over = self
+	_animate_all()
 
 
 func _on_mouse_exited() -> void:
-	_hovered = false
-	_animate()
+	if _mouse_over == self:
+		_mouse_over = null
+	_animate_all()
+
+
+func _on_tree_exiting() -> void:
+	if _mouse_over == self:
+		_mouse_over = null

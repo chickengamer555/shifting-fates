@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="DialogueSequence" format=3]
+
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_line.gd" id="1_line"]
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_sequence.gd" id="2_seq"]
+
+[sub_resource type="Resource" id="Line_01"]
+script = ExtResource("1_line")
+speaker = &"unknown_god"
+text = "My, he's certainly cleared this trial."
+note = "GDD Portal 2"
+
+[sub_resource type="Resource" id="Line_02"]
+script = ExtResource("1_line")
+speaker = &"unknown_god"
+text = "I thought he would give up at Pride's descent."
+note = "GDD Portal 2"
+
+[sub_resource type="Resource" id="Line_03"]
+script = ExtResource("1_line")
+speaker = &"unknown_god"
+text = "You owe me everything."
+glitch_from_word = 3
+note = "GDD Portal 2: You owe me \"fucked up text\". The words after \"You owe me\" are drawn wrecked so they cannot be read."
+
+[resource]
+script = ExtResource("2_seq")
+id = &"portal_2"
+lines = Array[ExtResource("1_line")]([SubResource("Line_01"), SubResource("Line_02"), SubResource("Line_03")])

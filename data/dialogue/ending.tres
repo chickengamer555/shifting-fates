@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="DialogueSequence" format=3]
+
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_line.gd" id="1_line"]
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_sequence.gd" id="2_seq"]
+
+[sub_resource type="Resource" id="Line_01"]
+script = ExtResource("1_line")
+speaker = &"all_gods"
+text = "Welcome"
+note = "GDD Ending, in the white void"
+
+[sub_resource type="Resource" id="Line_02"]
+script = ExtResource("1_line")
+speaker = &"player"
+text = "What is this place?"
+note = "GDD Ending, in the white void"
+
+[sub_resource type="Resource" id="Line_03"]
+script = ExtResource("1_line")
+speaker = &"all_gods"
+text = "This is you."
+note = "GDD Ending, in the white void"
+
+[sub_resource type="Resource" id="Line_04"]
+script = ExtResource("1_line")
+speaker = &"all_gods"
+text = "We are you and you are I."
+note = "GDD Ending, in the white void"
+
+[sub_resource type="Resource" id="Line_05"]
+script = ExtResource("1_line")
+speaker = &"player"
+text = "I don't understand"
+note = "GDD Ending, in the white void"
+
+[sub_resource type="Resource" id="Line_06"]
+script = ExtResource("1_line")
+speaker = &"all_gods"
+text = "That's right. You don't."
+note = "GDD Ending, in the white void"
+
+[sub_resource type="Resource" id="Line_07"]
+script = ExtResource("1_line")
+speaker = &"player"
+text = "What's happening to me?"
+event = &"rider_fade"
+note = "GDD: *Player models pixel fades away*"
+
+[sub_resource type="Resource" id="Line_08"]
+script = ExtResource("1_line")
+speaker = &"all_gods"
+text = "You're waking up."
+note = "GDD Ending, in the white void"
+
+[sub_resource type="Resource" id="Line_09"]
+script = ExtResource("1_line")
+speaker = &"all_gods"
+text = "Oh god"
+event = &"oh_god"
+note = "GDD Ending, in the white void"
+
+[sub_resource type="Resource" id="Line_10"]
+script = ExtResource("1_line")
+speaker = &"all_gods"
+text = "Oh god"
+event = &"oh_god"
+note = "GDD Ending, in the white void"
+
+[sub_resource type="Resource" id="Line_11"]
+script = ExtResource("1_line")
+speaker = &"all_gods"
+text = "Oh god"
+event = &"oh_god"
+note = "GDD Ending, in the white void"
+
+[resource]
+script = ExtResource("2_seq")
+id = &"ending"
+lines = Array[ExtResource("1_line")]([SubResource("Line_01"), SubResource("Line_02"), SubResource("Line_03"), SubResource("Line_04"), SubResource("Line_05"), SubResource("Line_06"), SubResource("Line_07"), SubResource("Line_08"), SubResource("Line_09"), SubResource("Line_10"), SubResource("Line_11")])

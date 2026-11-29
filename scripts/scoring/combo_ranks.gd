@@ -18,7 +18,7 @@ const NAMED_RANKS: Array[String] = [
 	"Baby",
 	"Chump",
 	"Mediocre",
-	"Potential",
+	"Promising",
 	"Amateur",
 	"Great",
 	"Awesome",

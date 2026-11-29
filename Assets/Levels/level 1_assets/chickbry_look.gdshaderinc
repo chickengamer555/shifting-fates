@@ -1,22 +1,24 @@
-// Chickbry 3D's look for this level, written by Export to Godot: every exported surface
-// includes it and shades itself with Chickbry's own light, haze, fog and sky, so the
-// level keeps its look whatever sky, ambient light, fog or light colours Godot is
-// given. Re-export from Chickbry to change it.
+// Chickbry 3D's look, written by Export to Godot: every exported surface includes it
+// and shades itself with Chickbry's own light, haze, fog and sky, so the level keeps
+// its look whatever sky, ambient light, fog or light colours Godot is given. The
+// level's own values are on its materials: this file is the same for every level.
 
 // Chickbry's deterministic Perlin noise (render.cpp hash3 / perlin / fbm).
+// Always 0: a run-time loop bound keeps the compiler from unrolling every octave of every
+// noise call (compile time; the look is the same).
+uniform int cb_octave_shift = 0;
 uint cb_hash3(int x, int y, int z, uint seed) {
 	uint h = (seed * 0x9E3779B1u) ^ (uint(x) * 0x85EBCA77u) ^ (uint(y) * 0xC2B2AE3Du) ^ (uint(z) * 0x27D4EB2Fu);
 	h ^= h >> 15u; h *= 0x2C1B3C6Du; h ^= h >> 12u; h *= 0x297A2D39u; h ^= h >> 15u;
 	return h;
 }
 float cb_grad(uint h, float x, float y, float z) {
-	switch (int(h & 15u)) {
-		case 0: return x + y; case 1: return -x + y; case 2: return x - y; case 3: return -x - y;
-		case 4: return x + z; case 5: return -x + z; case 6: return x - z; case 7: return -x - z;
-		case 8: return y + z; case 9: return -y + z; case 10: return y - z; case 11: return -y - z;
-		case 12: return x + y; case 13: return -y + z; case 14: return -x + y;
-	}
-	return -y - z;
+	// The 16-case gradient table, branch-free (same values, case for case): a switch here,
+	// inlined 8 times per noise sample, made every look shader slow to compile.
+	uint k = h & 15u;
+	float u = k < 8u ? x : y;
+	float v = k < 4u ? y : ((k == 12u || k == 14u) ? x : z);
+	return ((k & 1u) == 0u ? u : -u) + ((k & 2u) == 0u ? v : -v);
 }
 float cb_fade(float t) { return t * t * t * (t * (t * 6.0 - 15.0) + 10.0); }
 float cb_perlin(vec3 p, uint seed) {
@@ -39,7 +41,7 @@ float cb_perlin(vec3 p, uint seed) {
 }
 float cb_fbm(vec3 p, int oct, uint seed, float gain) {
 	float s = 0.0, a = 1.0, norm = 0.0;
-	for (int i = 0; i < oct; i++) {
+	for (int i = 0; i < oct + cb_octave_shift; i++) {
 		s += a * cb_perlin(p, seed + uint(i) * 101u);
 		norm += a;
 		a *= gain;
@@ -55,76 +57,78 @@ float cb_sstep(float a, float b, float x) {
 vec3 cb_linear(vec3 c) { return pow(max(c, vec3(0.0)), vec3(2.2)); }
 
 // Sky&Fog, as Chickbry's renderer derives it
-const int sky_mode = 3;
-const vec3 sky_color = vec3(0.407843137, 0.419607843, 1.0);
-const vec3 horizon_color = vec3(0.71372549, 0.909803922, 1.0);
-const vec3 haze_color = vec3(1.0, 1.0, 1.0);
-const vec3 sun_color = vec3(0.97254902, 1.0, 0.992156863);
-const vec3 ambient_color = vec3(1.0, 0.992156863, 0.976470588);
-const vec3 dome_color = vec3(1.0, 1.0, 1.0);
-const vec3 cloud_color = vec3(1.0, 1.0, 1.0);
-const bool cumulus_on = true;
-const bool stratus_on = false;
-const bool sun_visible = true;
-const vec3 sun_dir = vec3(0.579227965, 0.573576436, -0.579227965);
-const vec3 zenith = vec3(0.208575779, 0.217998616, 0.92);
-const vec3 peak = vec3(0.975, 0.995, 1.0);
-const vec3 warm = vec3(0.923921569, 0.58, 0.277803922);
-const vec3 night_col = vec3(0.13, 0.05, 0.22);
-const float haze_w = 0.55;
-const float haze_rs = 0.6;
-const float hatm = 500.0;
-const float d50 = 8800.0;
-const float sunset_w = 0.0;
-const float night_w = 0.0;
-const float el_sun = 35.0;
-const float cl_alt = 3000.0;
-const float cl_size = 12150.0;
-const float cov_raw = 1.3;
-const float amp_raw = 0.0;
-const uint cl_seed = 790741u;
+uniform int sky_mode;
+uniform vec3 sky_color;
+uniform vec3 horizon_color;
+uniform vec3 haze_color;
+uniform vec3 sun_color;
+uniform vec3 ambient_color;
+uniform vec3 dome_color;
+uniform vec3 cloud_color;
+uniform bool cumulus_on;
+uniform bool stratus_on;
+uniform bool sun_visible;
+uniform vec3 sun_dir;
+uniform vec3 zenith;
+uniform vec3 peak;
+uniform vec3 warm;
+uniform vec3 night_col;
+uniform float haze_w;
+uniform float haze_rs;
+uniform float hatm;
+uniform float d50;
+uniform float sunset_w;
+uniform float night_w;
+uniform float el_sun;
+uniform float cl_alt;
+uniform float cl_size;
+uniform float cov_raw;
+uniform float amp_raw;
+uniform uint cl_seed;
 // clouds, water and cloud planes flow once the game runs; 0 stops them
-const float flow_speed = 1.0;
-const vec2 wind = vec2(36.0, 15.0);
+uniform float flow_speed;
+uniform vec2 wind;
 
 // the light on surfaces (render.cpp light_at): the sun or moon, ambient, shade
-const bool CB_KEY_ON = true;
-const vec3 CB_KEY_DIR = vec3(0.579227965, 0.573576436, -0.579227965);
-const vec3 CB_KEY_COL = vec3(0.933444769, 0.959792, 0.95226422);
-const vec3 CB_AMBIENT = vec3(2.78861545, 2.76674395, 2.72300097);
-const float CB_SHADOW_K = 0.9;
-const vec3 CB_SHADOW_COL = vec3(1.0, 1.0, 1.0);
+uniform bool CB_KEY_ON;
+uniform vec3 CB_KEY_DIR;
+uniform vec3 CB_KEY_COL;
+uniform vec3 CB_AMBIENT;
+uniform float CB_SHADOW_K;
+uniform vec3 CB_SHADOW_COL;
 // haze (above) and the fog layer
-const vec3 CB_HAZE_K = vec3(9.2e-05, 0.000165, 0.00038);
-const float CB_FOG_K = 0.0;
-const float CB_FOG_HS = 0.5;
-const float CB_FOG_BASE = 0.0;
-const vec3 CB_FOG_COL = vec3(1.0, 1.0, 1.0);
+uniform vec3 CB_HAZE_K;
+uniform float CB_FOG_K;
+uniform float CB_FOG_HS;
+uniform float CB_FOG_BASE;
+uniform vec3 CB_FOG_COL;
 
 // the ground plane, as reflections see it
-const bool CB_GROUND = true;
-const float CB_GROUND_Y = 0.0;
-const vec3 CB_GROUND_BASE = vec3(0.807843137, 0.807843137, 0.807843137);
-const float CB_GROUND_DIFFUSION = 1.0;
-const float CB_GROUND_AMBIENCE = 0.196078435;
-const float CB_GROUND_SPECULARITY = 0.0;
-const vec3 CB_GROUND_SPEC = vec3(1.0, 1.0, 1.0);
-const float CB_GROUND_REFLECTION = 0.0;
-const float CB_GROUND_METAL = 0.0;
-const float CB_GROUND_TRANSPARENCY = 0.0;
-const float CB_GROUND_IOR = 1.0;
-const bool CB_GROUND_MIRROR = false;
-const uint CB_GROUND_LAYER_BIT = 524288u;
+uniform bool CB_GROUND;
+uniform float CB_GROUND_Y;
+uniform vec3 CB_GROUND_BASE;
+uniform float CB_GROUND_DIFFUSION;
+uniform float CB_GROUND_AMBIENCE;
+uniform float CB_GROUND_SPECULARITY;
+uniform vec3 CB_GROUND_SPEC;
+uniform float CB_GROUND_REFLECTION;
+uniform float CB_GROUND_METAL;
+uniform float CB_GROUND_TRANSPARENCY;
+uniform float CB_GROUND_IOR;
+uniform bool CB_GROUND_MIRROR;
+uniform uint CB_GROUND_LAYER_BIT;
 
 // the water plane, as reflections see it
-const bool CB_WATER = false;
-const float CB_WATER_Y = 0.0;
-const vec3 CB_WATER_COLOR = vec3(0.06, 0.24, 0.27);
-const float CB_WATER_REFLECT_MIN = 0.25;
-const uint CB_WATER_SEED = 1374496546u;
-const uint CB_DEPTH_LAYER_BIT = 131072u;   // a mirror's depth camera sees only this
-const float CB_DEPTH_RANGE = 2048.0;
-const uint CB_WATER_LAYER_BIT = 262144u;
+uniform bool CB_WATER;
+uniform float CB_WATER_Y;
+uniform vec3 CB_WATER_COLOR;
+uniform float CB_WATER_REFLECT_MIN;
+uniform uint CB_WATER_SEED;
+uniform uint CB_DEPTH_LAYER_BIT;   // a mirror's depth camera sees only this
+uniform float CB_DEPTH_RANGE;
+uniform float CB_PANE_KEEP;   // glass drawn pane by pane: what each keeps of the light behind it beyond its own filter
+uniform uint CB_PROBE_MASK;   // what a curved mirror's probe cameras see (chickbry_mirror_probe.gd)
+uniform uint CB_WATER_LAYER_BIT;
 
 vec3 sky_base(vec3 d, float e) {
 	if (sky_mode == 0 || sky_mode == 9) return sky_color;
@@ -225,22 +229,37 @@ uniform sampler2D cb_sky_f2 : filter_linear, repeat_disable;
 uniform sampler2D cb_sky_f3 : filter_linear, repeat_disable;
 uniform sampler2D cb_sky_f4 : filter_linear, repeat_disable;
 uniform sampler2D cb_sky_f5 : filter_linear, repeat_disable;
-vec3 cb_sky_seen(vec3 r, vec3 eye, vec2 drift) {   // r in Chickbry coordinates
-	if (!cb_sky_live) return cb_sky(r, eye, drift);
-	vec3 g = normalize(cb_world(r)), a = abs(g);
+// which of six 90-degree cameras (+X, -X, +Y, -Y, +Z, -Z, Godot axes, as the capture scripts
+// place them) sees direction g (Godot coordinates), and where in its picture
+int cb_cube_face(vec3 g, out vec2 uv) {
+	vec3 a = abs(g);
 	int f = a.x >= a.y && a.x >= a.z ? (g.x > 0.0 ? 0 : 1) : a.y >= a.z ? (g.y > 0.0 ? 2 : 3) : (g.z > 0.0 ? 4 : 5);
 	vec3 fwd = f == 0 ? vec3(1.0, 0.0, 0.0) : f == 1 ? vec3(-1.0, 0.0, 0.0) : f == 2 ? vec3(0.0, 1.0, 0.0)
 			: f == 3 ? vec3(0.0, -1.0, 0.0) : f == 4 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 0.0, -1.0);
 	vec3 up = f == 2 ? vec3(0.0, 0.0, -1.0) : f == 3 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
 	vec3 z = -fwd, x = normalize(cross(up, z)), y = cross(z, x);   // Basis.looking_at(fwd, up)
 	float k = dot(g, fwd);
-	vec2 uv = clamp(vec2(0.5 + 0.5 * dot(g, x) / k, 0.5 - 0.5 * dot(g, y) / k), vec2(0.0), vec2(1.0));
+	uv = clamp(vec2(0.5 + 0.5 * dot(g, x) / k, 0.5 - 0.5 * dot(g, y) / k), vec2(0.0), vec2(1.0));
+	return f;
+}
+vec3 cb_sky_seen(vec3 r, vec3 eye, vec2 drift) {   // r in Chickbry coordinates
+	// until the first capture (3 frames): the sky's gradient, no clouds. The cloud sky here put
+	// every reflecting shader's compile at many seconds on a fresh PC (mirror 30 s, now 4 s)
+	if (!cb_sky_live) return sky_base(r, degrees(asin(clamp(r.y, -1.0, 1.0))));
+	vec2 uv;
+	int f = cb_cube_face(normalize(cb_world(r)), uv);
 	if (f == 0) return texture(cb_sky_f0, uv).rgb;
 	if (f == 1) return texture(cb_sky_f1, uv).rgb;
 	if (f == 2) return texture(cb_sky_f2, uv).rgb;
 	if (f == 3) return texture(cb_sky_f3, uv).rgb;
 	if (f == 4) return texture(cb_sky_f4, uv).rgb;
 	return texture(cb_sky_f5, uv).rgb;
+}
+
+// a camera whose picture shows no sky (a mirror's, a curved mirror's probe): the shader draws it
+bool cb_clear_cam(uint layers) {
+	return (CB_GROUND_MIRROR && (layers & CB_GROUND_LAYER_BIT) == 0u) || (CB_WATER && (layers & CB_WATER_LAYER_BIT) == 0u)
+			|| layers == CB_PROBE_MASK;
 }
 
 // Chickbry's own light on a surface: the sun (or moon) and the ambient; in_shadow is the
@@ -352,15 +371,16 @@ vec3 cb_seen(vec3 p, vec3 r, vec3 eye, vec2 drift) {
 // h from the mirror's depth picture (chickbry_mirror_floor.gd), CB_MIRROR_NEAR until it has one.
 const float CB_MIRROR_NEAR = 8.0;
 vec3 cb_mirror_read(sampler2D mirror, sampler2D depth, vec2 uv0, vec2 off, vec3 q, vec3 r, vec3 eye, vec2 drift) {
+	vec3 seen = cb_seen(q, r, eye, drift);   // once: the same either way, half the code to compile
 	float D = length(q - eye);
 	vec4 dd = texture(depth, uv0);
 	float h = dd.a > 0.01 ? dd.r / dd.a * CB_DEPTH_RANGE : CB_MIRROR_NEAR;
 	vec2 uv = uv0 + off * (h / (D + h));
 	if (all(greaterThan(uv, vec2(0.0))) && all(lessThan(uv, vec2(1.0)))) {
 		vec4 m = texture(mirror, uv);
-		if (m.a > 0.01) return mix(cb_seen(q, r, eye, drift), m.rgb / m.a, m.a);
+		if (m.a > 0.01) return mix(seen, m.rgb / m.a, m.a);
 	}
-	return cb_seen(q, r, eye, drift);
+	return seen;
 }
 
 // light(): Godot's directional light only casts the sun's shadow (Chickbry's own sun is in

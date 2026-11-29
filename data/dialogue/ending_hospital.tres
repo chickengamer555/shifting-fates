@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="DialogueSequence" format=3]
+
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_line.gd" id="1_line"]
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_sequence.gd" id="2_seq"]
+
+[sub_resource type="Resource" id="Line_01"]
+script = ExtResource("1_line")
+speaker = &"mother"
+text = "Oh god, will he ever be able to skate again?"
+note = "GDD Ending, after the eyes open onto the hospital ceiling"
+
+[sub_resource type="Resource" id="Line_02"]
+script = ExtResource("1_line")
+speaker = &"player"
+text = "Mum?"
+note = "GDD Ending, after the eyes open onto the hospital ceiling"
+
+[sub_resource type="Resource" id="Line_03"]
+script = ExtResource("1_line")
+speaker = &"doctor"
+text = "I'm afraid not, given the severity of the accident. He'll have a permanent limp for the rest of his life."
+note = "GDD Ending, after the eyes open onto the hospital ceiling"
+
+[sub_resource type="Resource" id="Line_04"]
+script = ExtResource("1_line")
+speaker = &"player"
+text = "Of course. Fate could never be shifted."
+note = "GDD Ending, after the eyes open onto the hospital ceiling"
+
+[sub_resource type="Resource" id="Line_05"]
+script = ExtResource("1_line")
+speaker = &"player"
+text = "But I think I'll keep trying."
+note = "User 2026-11-29: added to the black portal's ending, the player's last words"
+
+[resource]
+script = ExtResource("2_seq")
+id = &"ending_hospital"
+lines = Array[ExtResource("1_line")]([SubResource("Line_01"), SubResource("Line_02"), SubResource("Line_03"), SubResource("Line_04"), SubResource("Line_05")])

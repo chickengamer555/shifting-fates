@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="DialogueSequence" format=3]
+
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_line.gd" id="1_line"]
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_sequence.gd" id="2_seq"]
+
+[sub_resource type="Resource" id="Line_01"]
+script = ExtResource("1_line")
+speaker = &"god"
+text = "Welcome"
+torn_with = &"player"
+note = "User 2026-11-29: Ending 2 (gold), black void; the god flickers into the player (torn_with)"
+
+[sub_resource type="Resource" id="Line_02"]
+script = ExtResource("1_line")
+speaker = &"player"
+text = "What is this place?"
+note = "User 2026-11-29: Ending 2 (gold), black void; the god flickers into the player (torn_with)"
+
+[sub_resource type="Resource" id="Line_03"]
+script = ExtResource("1_line")
+speaker = &"god"
+text = "This is you."
+torn_with = &"player"
+note = "User 2026-11-29: Ending 2 (gold), black void; the god flickers into the player (torn_with)"
+
+[sub_resource type="Resource" id="Line_04"]
+script = ExtResource("1_line")
+speaker = &"player"
+text = "I don't understand"
+note = "User 2026-11-29: Ending 2 (gold), black void; the god flickers into the player (torn_with)"
+
+[sub_resource type="Resource" id="Line_05"]
+script = ExtResource("1_line")
+speaker = &"god"
+text = "You don't need to. You've ascended."
+torn_with = &"player"
+note = "User 2026-11-29: Ending 2 (gold), black void; the god flickers into the player (torn_with)"
+
+[sub_resource type="Resource" id="Line_06"]
+script = ExtResource("1_line")
+speaker = &"player"
+text = "I did it? I'm a god now?"
+note = "User 2026-11-29: Ending 2 (gold), black void; the god flickers into the player (torn_with)"
+
+[sub_resource type="Resource" id="Line_07"]
+script = ExtResource("1_line")
+speaker = &"god"
+text = "Indeed, and now nothing will ever harm us again."
+torn_with = &"player"
+note = "User 2026-11-29: Ending 2 (gold), black void; the god flickers into the player (torn_with)"
+
+[sub_resource type="Resource" id="Line_08"]
+script = ExtResource("1_line")
+speaker = &"player"
+text = "I like the sound of that."
+note = "User 2026-11-29: Ending 2 (gold), black void; the god flickers into the player (torn_with)"
+
+[resource]
+script = ExtResource("2_seq")
+id = &"ending_gold"
+lines = Array[ExtResource("1_line")]([SubResource("Line_01"), SubResource("Line_02"), SubResource("Line_03"), SubResource("Line_04"), SubResource("Line_05"), SubResource("Line_06"), SubResource("Line_07"), SubResource("Line_08")])

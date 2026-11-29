@@ -108,7 +108,9 @@ func readable_share() -> float:
 ## [param text] for [param font]: kept when the font has letters, otherwise each non-space
 ## character is swapped for one of [param icons], picked by the character so it is stable.
 static func glyph_text(text: String, font: Font, icons: PackedInt32Array) -> String:
-	if font == null or icons.is_empty() or font.has_char(LETTER_PROBE.unicode_at(0)):
+	# The font's own glyphs: a readable fallback behind an icon font has letters.
+	if font == null or icons.is_empty() \
+			or FontLibrary.own_has_char(font, LETTER_PROBE.unicode_at(0)):
 		return text
 	var shown := ""
 	for index: int in text.length():

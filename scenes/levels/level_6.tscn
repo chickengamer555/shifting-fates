@@ -1,0 +1,76 @@
+[gd_scene format=3 uid="uid://c3bl2fl45kbcr"]
+
+[ext_resource type="Script" uid="uid://bbd4jl53vrgox" path="res://scripts/world/level_controller.gd" id="1_level"]
+[ext_resource type="PackedScene" uid="uid://c818bnxfuff1" path="res://Assets/Levels/level 6.tscn" id="2_art"]
+[ext_resource type="PackedScene" path="res://scenes/world/portal.tscn" id="3_portal"]
+[ext_resource type="PackedScene" path="res://scenes/world/invisible_barrier.tscn" id="4_barrier"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="6_dialogue"]
+[ext_resource type="PackedScene" path="res://Assets/Levels/level 7.tscn" id="7_next_art"]
+[ext_resource type="PackedScene" uid="uid://diiwx84bruq0k" path="res://Assets/Levels/level 5.tscn" id="90_prev_art"]
+[ext_resource type="Script" uid="uid://c2wqdxyjd4aaf" path="res://scripts/world/art_notes.gd" id="91_art_notes"]
+[ext_resource type="Script" uid="uid://rgpgnddrgghr" path="res://scripts/world/level_bounds.gd" id="95_level_bounds"]
+
+[node name="Level6" type="Node3D" unique_id=450208826]
+script = ExtResource("1_level")
+previous_art = ExtResource("90_prev_art")
+level_number = 6
+solid_art = PackedStringArray("Rock Spire")
+wall_zip = true
+metadata/verify_unit = "Level6"
+
+[node name="Art" parent="." unique_id=1027541977 instance=ExtResource("2_art")]
+
+[node name="ArtNotes" type="Node" parent="." unique_id=1955587092]
+script = ExtResource("91_art_notes")
+
+[node name="SpawnPoint" type="Marker3D" parent="." unique_id=1729008431]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.3, 0)
+
+[node name="Portal" parent="." unique_id=1540179050 instance=ExtResource("3_portal")]
+transform = Transform3D(0.06701731, -0.9977421, 0.0043942896, -0.0068679135, 0.0039427695, 0.9999685, -0.99772817, -0.06704535, -0.006588125, 135.34413, 624.41915, 30.92432)
+preview_scene = ExtResource("7_next_art")
+opens_onto = 1
+rim_core_mix = 0.0
+glow_energy = 0.0
+rim_width = 0.02
+rim_wobble = 0.0
+rim_wobble_speed = 0.0
+opening_radius = 23.1
+follow_art_marker = false
+metadata/verify_unit = "Portal"
+
+[node name="ArrivalPortal" parent="." unique_id=845485652 instance=ExtResource("3_portal")]
+transform = Transform3D(0.4204792, 0, 1.7810383, 0, 1.83, 0, -1.7810383, 0, 0.4204792, -56.90215, 17.296497, 0)
+rim_color = Color(0, 0, 0, 1)
+opening_radius = 9.0
+follow_art_marker = false
+metadata/verify_unit = "Portal"
+
+[node name="Barriers" type="Node3D" parent="." unique_id=1855940954]
+transform = Transform3D(7.445, 0, 0, 0, 7.445, 0, 0, 0, 7.445, 71.48862, 0, 20.802292)
+script = ExtResource("95_level_bounds")
+
+[node name="North" parent="Barriers" unique_id=416992194 instance=ExtResource("4_barrier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 120, -150)
+size = Vector3(160, 240, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="South" parent="Barriers" unique_id=224635275 instance=ExtResource("4_barrier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 120, 150)
+size = Vector3(160, 240, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="East" parent="Barriers" unique_id=1453010073 instance=ExtResource("4_barrier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150, 120, 0)
+size = Vector3(1, 240, 300)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="West" parent="Barriers" unique_id=697261671 instance=ExtResource("4_barrier")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -150, 120, 0)
+size = Vector3(1, 240, 300)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=2052380750]
+
+[node name="DialogueBox" parent="UI" unique_id=1916530804 instance=ExtResource("6_dialogue")]
+layout_mode = 3

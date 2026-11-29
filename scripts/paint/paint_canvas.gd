@@ -54,6 +54,8 @@ var _stroke_open: bool = false
 var _last_hits: Dictionary[int, Dictionary] = {}
 ## The paint-bucket fill still pouring ([method begin_fill]) and its layer, or null.
 var _fill_job: PaintLayer.FloodJob = null
+## A bucket click that came while a fill poured: [hit, colour], started when it ends.
+var _queued_fill: Array = []
 var _fill_layer: PaintLayer = null
 
 
@@ -264,9 +266,15 @@ func fill_connected(hit: Dictionary, fill_color: Color) -> bool:
 ## Starts a paint-bucket fill under [param hit] that [method step_fill] spreads over frames
 ## (the colour pours in). False when the area already has [param fill_color].
 func begin_fill(hit: Dictionary, fill_color: Color) -> bool:
-	finish_fill()
 	if hit.is_empty():
 		return false
+	if _fill_job != null:
+		# A fill still pours: this one waits its turn ([method step_fill] starts it). Finishing
+		# the first inside this click froze the game for half a second (user 2026-11-28: "Can
+		# lag spike when fill bucket painting").
+		_queued_fill = [hit, fill_color]
+		return true
+	finish_fill()
 	if _stroke_open:
 		end_stroke()
 	var layer := hit["layer"] as PaintLayer
@@ -280,15 +288,21 @@ func begin_fill(hit: Dictionary, fill_color: Color) -> bool:
 	return true
 
 
-## True while a fill from [method begin_fill] is still pouring.
+## True while a fill from [method begin_fill] is still pouring or waits to.
 func is_filling() -> bool:
-	return _fill_job != null
+	return _fill_job != null or not _queued_fill.is_empty()
 
 
 ## Pours the open fill for about [param budget_usec] microseconds. True when it finished
 ## on this call (it is then one undo step).
 func step_fill(budget_usec: int) -> bool:
-	if _fill_job == null or not _fill_layer.flood_step(_fill_job, budget_usec):
+	if _fill_job == null:
+		if not _queued_fill.is_empty():   # the next click's fill starts pouring
+			var queued := _queued_fill
+			_queued_fill = []
+			begin_fill(queued[0], queued[1])
+		return false
+	if not _fill_layer.flood_step(_fill_job, budget_usec):
 		return false
 	_close_fill()
 	return true
@@ -297,10 +311,17 @@ func step_fill(budget_usec: int) -> bool:
 ## Finishes the open fill at once (anything else that changes the paint does this first).
 ## True when it changed any texel.
 func finish_fill() -> bool:
-	if _fill_job == null:
-		return false
-	_fill_layer.flood_step(_fill_job, -1)
-	return _close_fill()
+	var changed := false
+	if _fill_job != null:
+		_fill_layer.flood_step(_fill_job, -1)
+		changed = _close_fill()
+	if not _queued_fill.is_empty():   # then the one waiting, in order
+		var queued := _queued_fill
+		_queued_fill = []
+		if begin_fill(queued[0], queued[1]):
+			_fill_layer.flood_step(_fill_job, -1)
+			changed = _close_fill() or changed
+	return changed
 
 
 func _close_fill() -> bool:
@@ -310,29 +331,6 @@ func _close_fill() -> bool:
 	if record.is_empty():
 		return false
 	_push_undo([record])
-	return true
-
-
-## Gives every surface of [param mesh_instance] the finish [param finish_id] ([PaintFinish]).
-## One undo step; false when they all wore it already.
-func set_finish(mesh_instance: MeshInstance3D, finish_id: StringName) -> bool:
-	return set_finish_all([mesh_instance], finish_id)
-
-
-## Gives every surface of [param meshes] the finish [param finish_id]. One undo step.
-func set_finish_all(meshes: Array[MeshInstance3D], finish_id: StringName) -> bool:
-	finish_fill()
-	if _stroke_open:
-		end_stroke()
-	var records: Array[Dictionary] = []
-	for mesh_instance in meshes:
-		for layer in layers_of(mesh_instance):
-			var record := layer.set_finish(finish_id)
-			if not record.is_empty():
-				records.append(record)
-	if records.is_empty():
-		return false
-	_push_undo(records)
 	return true
 
 
@@ -368,7 +366,6 @@ func store_into(appearance: Appearance) -> void:
 	for layer in _layers:
 		if layer.painted:
 			appearance.set_layer_png(layer.id, layer.to_png())
-			appearance.set_layer_finish(layer.id, layer.finish())
 
 
 ## Gives every painted layer a mipmapped texture for play (after painting is over).

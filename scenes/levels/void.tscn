@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/ending_level.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://scenes/levels/void_art.tscn" id="2_art"]
+[ext_resource type="PackedScene" path="res://Assets/Levels/level 8.tscn" id="90_prev_art"]
+[ext_resource type="PackedScene" path="res://scenes/world/portal.tscn" id="80_portal"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="3_dialogue"]
+[ext_resource type="Shader" path="res://scenes/levels/ending/eyelids.gdshader" id="4_lids"]
+[ext_resource type="Script" path="res://scripts/ui/credits_roll.gd" id="5_credits"]
+[ext_resource type="PackedScene" path="res://scenes/levels/ending/hospital_ceiling.tscn" id="6_hospital"]
+
+[sub_resource type="ShaderMaterial" id="lids_material"]
+shader = ExtResource("4_lids")
+shader_parameter/open = 2.5
+
+[node name="Void" type="Node3D"]
+script = ExtResource("1_level")
+dialogue_id = &"ending"
+advances_level = false
+show_hud = false
+previous_art = ExtResource("90_prev_art")
+level_number = 9
+scoring = false
+metadata/verify_unit = "Void"
+
+[node name="Art" parent="." instance=ExtResource("2_art")]
+
+[node name="ArrivalPortal" parent="." instance=ExtResource("80_portal")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+follow_art_marker = false
+
+[node name="SpawnPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+
+[node name="Hospital" parent="." instance=ExtResource("6_hospital")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5000, 0, 0)
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="EyeLids" type="ColorRect" parent="UI"]
+visible = false
+material = SubResource("lids_material")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DialogueBox" parent="UI" instance=ExtResource("3_dialogue")]
+
+[node name="CreditsRoll" type="Control" parent="UI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_credits")

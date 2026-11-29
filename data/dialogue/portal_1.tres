@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DialogueSequence" format=3]
+
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_line.gd" id="1_line"]
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_sequence.gd" id="2_seq"]
+
+[sub_resource type="Resource" id="Line_01"]
+script = ExtResource("1_line")
+speaker = &"unknown_god"
+text = "It appears they've become quite acquainted with the ethereal plane."
+note = "GDD Portal 1"
+
+[sub_resource type="Resource" id="Line_02"]
+script = ExtResource("1_line")
+speaker = &"unknown_god"
+text = "Something feels boring about watching them, though..."
+note = "GDD Portal 1"
+
+[resource]
+script = ExtResource("2_seq")
+id = &"portal_1"
+lines = Array[ExtResource("1_line")]([SubResource("Line_01"), SubResource("Line_02")])

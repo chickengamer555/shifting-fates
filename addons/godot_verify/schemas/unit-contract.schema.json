@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://assembly.nz/godot-verify/unit-contract.schema.json",
+  "title": "Godot Verify — Unit Contract",
+  "description": "Tier-2 declarative contract for one verifiable unit (a scene or script). The truth half of a unit: fixtures and invariants. Mechanics (build factory, code checks, acts) live in the sibling <Unit>.verify.gd glue.",
+  "type": "object",
+  "required": ["id", "kind", "fixtures", "invariants"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+    "title": { "type": "string" },
+    "description": { "type": "string" },
+    "kind": { "enum": ["scene", "script", "feature"] },
+    "maps_to_clauses": { "type": "array", "items": { "type": "string" } },
+    "script_paths": {
+      "type": "array",
+      "description": "res:// .gd files this unit owns, fed to the static verifiers.",
+      "items": { "type": "string", "pattern": "^res://" }
+    },
+    "verifiers": {
+      "type": "array",
+      "description": "Optional allow-list of verifier ids; empty means all apply.",
+      "items": { "type": "string" }
+    },
+    "expected_fail": {
+      "type": "array",
+      "description": "Fixtures the matrix REQUIRES to fail — the lie-catcher contract. Prefer the object form: the lie counts as caught only if every must_fail invariant is among the failures. A bare fixture id still loads, with a warning.",
+      "items": {
+        "oneOf": [
+          { "type": "string" },
+          {
+            "type": "object",
+            "required": ["fixture", "must_fail"],
+            "additionalProperties": false,
+            "properties": {
+              "fixture": { "type": "string" },
+              "must_fail": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+            }
+          }
+        ]
+      }
+    },
+    "fixtures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "description": { "type": "string" },
+          "props": { "type": "object", "description": "Property overrides applied to the mounted root. Keys may use indexed paths like 'velocity:x'." },
+          "frames": { "type": "integer", "minimum": 0, "description": "Physics frames to advance after act() before observing." },
+          "probe": { "type": "boolean", "description": "Off-happy-path / stress fixture." },
+          "repro": { "type": "boolean", "description": "Reproduces a reported bug. Each FAIL is recorded under .verify/redproof/; run_matrix.sh --require-red is RED for a repro fixture with no recorded RED." },
+          "reported": { "type": "string", "description": "The user's own words for the bug this fixture reproduces." }
+        }
+      }
+    },
+    "invariants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "description": { "type": "string" },
+          "maps_to_clause": { "type": "string" },
+          "only_fixtures": { "type": "array", "items": { "type": "string" } },
+          "code": { "type": "boolean", "description": "True means the predicate is supplied by glue code_checks[id]." },
+          "assertion": { "$ref": "#/$defs/assertion" }
+        },
+        "oneOf": [
+          { "required": ["assertion"] },
+          { "required": ["code"] }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "assertion": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "enum": ["node-present", "node-absent", "property-equals", "property-matches-fixture", "property-in-range", "group-count", "node-count", "signal-emitted", "text-matches", "no-errors"]
+        },
+        "path": { "type": "string", "description": "NodePath relative to the root; '.' or '' is the root." },
+        "property": { "type": "string", "description": "Property name, indexed syntax allowed (e.g. 'velocity:x')." },
+        "op": { "enum": ["==", "!=", ">", "<", ">=", "<="] },
+        "value": {},
+        "min": { "type": "number", "description": "Lower bound (inclusive) for property-in-range. Give min, max or both; NaN/INF always fail." },
+        "max": { "type": "number", "description": "Upper bound (inclusive) for property-in-range. Give min, max or both; NaN/INF always fail." },
+        "key": { "type": "string", "description": "fixture.props key for property-matches-fixture." },
+        "group": { "type": "string" },
+        "type": { "type": "string", "description": "Engine class name (is_class) to filter descendants for node-count." },
+        "signal": { "type": "string" },
+        "matches": { "type": "string" },
+        "regex": { "type": "string" }
+      }
+    }
+  }
+}

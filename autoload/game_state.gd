@@ -37,14 +37,33 @@ const STORY_SKILLS := {
 	TRICKS: 1,
 }
 ## Points needed to open the portal, by level (index 0 is level 1). Levels past the end
-## reuse the last goal.
-const LEVEL_POINT_GOALS: Array[int] = [1000, 3000, 6000, 10000, 15000]
+## reuse the last goal. 0 means no goal: the exit opens by itself (levels 4 and 8).
+## Set by the user 2026-11-28, then halved the same day ("lessen the points requirement").
+## Level 1 sized from play-bot runs: one trick off a kicker banks ~360, a short rail ~170, a
+## chained 4-jump line with a grind ~4000-5000. Raised ~25% on 2026-11-29 ("increase the
+## score goal by a bit"), then lowered ~10% the same day ("Lower goal a little bit").
+const LEVEL_POINT_GOALS: Array[int] = [11000, 56000, 85000, 0, 112000, 126000, 170000, 0]
 ## Default save file.
 const DEFAULT_SAVE_PATH := "user://save.cfg"
 ## ConfigFile section and keys used by the save file.
 const SAVE_SECTION := "progress"
 const SAVE_KEY_LEVEL := "level"
 const SAVE_KEY_GIFTS := "gifts"
+const SAVE_KEY_BEATEN := "beaten"
+const SAVE_KEY_POINTS := "points"
+const SAVE_KEY_SCENES := "scenes"
+## One-time story scenes (user 2026-11-29: "I can repeat the hospital scene when those
+## speical scene should be 1 time events"): each plays once per save, see
+## [method has_seen_scene]. Normal level dialogue is not one of them.
+## The hospital interlude on the first ride from level 2 into level 3.
+const SCENE_HOSPITAL := &"hospital"
+## Level 5's arrival glitch cutscene.
+const SCENE_GLITCH := &"level5_glitch"
+## Level 8's choice of ending, made once per save (user 2026-11-29: "even if you go into
+## complete mode you cant choose the portal its a one time thing"): the black portal (the
+## white void and the hospital) or the gold one (the black void, ascension).
+const SCENE_ENDING_BLACK := &"ending_black"
+const SCENE_ENDING_GOLD := &"ending_gold"
 
 ## Level the player is on, starting at [constant FIRST_LEVEL].
 var current_level: int = FIRST_LEVEL
@@ -57,6 +76,14 @@ var appearance_path: String = Appearance.DEFAULT_PATH
 var unlock_all: bool = false
 ## Gifted abilities already handed over (see [method grant_ability]).
 var granted_abilities: Array[StringName] = []
+## True once the credits have rolled at the end of the game. From then on Play opens the
+## level select, and points carry from level to level ([member carried_points]).
+var game_beaten: bool = false
+## After the game is beaten: the points the player has, carried into each level they enter.
+var carried_points: int = 0
+## One-time scenes already shown in this save ([constant SCENE_HOSPITAL], ...). A new game
+## clears them; picking a level on the level select keeps them.
+var seen_scenes: Array[StringName] = []
 
 
 ## True if [param id] is unlocked on the current level (or [member unlock_all] is on).
@@ -112,6 +139,24 @@ func create_level_goal() -> LevelGoal:
 func reset_progress() -> void:
 	current_level = FIRST_LEVEL
 	granted_abilities.clear()
+	game_beaten = false
+	carried_points = 0
+	seen_scenes.clear()
+	level_changed.emit(current_level)
+
+
+## A fresh run started on [param level] (from the level select, before the game is beaten):
+## progress as if every level before it was played. A gift handed over on an earlier level
+## counts as given; [param level]'s own gift still waits for its story moment.
+## Does not touch the save file.
+func start_at_level(level: int) -> void:
+	var seen := seen_scenes.duplicate()
+	reset_progress()
+	seen_scenes = seen
+	current_level = maxi(level, FIRST_LEVEL)
+	for id: StringName in GIFTED_ABILITIES:
+		if int(ABILITY_UNLOCK_LEVELS.get(id, current_level)) < current_level:
+			granted_abilities.append(id)
 	level_changed.emit(current_level)
 
 
@@ -120,6 +165,11 @@ func save_game() -> Error:
 	var config := ConfigFile.new()
 	config.set_value(SAVE_SECTION, SAVE_KEY_LEVEL, current_level)
 	config.set_value(SAVE_SECTION, SAVE_KEY_GIFTS, PackedStringArray(granted_abilities))
+	if not seen_scenes.is_empty():
+		config.set_value(SAVE_SECTION, SAVE_KEY_SCENES, PackedStringArray(seen_scenes))
+	if game_beaten:
+		config.set_value(SAVE_SECTION, SAVE_KEY_BEATEN, true)
+		config.set_value(SAVE_SECTION, SAVE_KEY_POINTS, carried_points)
 	return config.save(save_path)
 
 
@@ -134,6 +184,13 @@ func load_game() -> Error:
 		return err
 	var level := int(config.get_value(SAVE_SECTION, SAVE_KEY_LEVEL, FIRST_LEVEL))
 	current_level = maxi(level, FIRST_LEVEL)
+	game_beaten = bool(config.get_value(SAVE_SECTION, SAVE_KEY_BEATEN, false))
+	carried_points = maxi(int(config.get_value(SAVE_SECTION, SAVE_KEY_POINTS, 0)), 0)
+	seen_scenes.clear()
+	var scenes: Variant = config.get_value(SAVE_SECTION, SAVE_KEY_SCENES, PackedStringArray())
+	if scenes is PackedStringArray:
+		for id: String in scenes as PackedStringArray:
+			seen_scenes.append(StringName(id))
 	granted_abilities.clear()
 	var gifts: Variant = config.get_value(SAVE_SECTION, SAVE_KEY_GIFTS, PackedStringArray())
 	if gifts is PackedStringArray:
@@ -142,6 +199,17 @@ func load_game() -> Error:
 				granted_abilities.append(StringName(id))
 	level_changed.emit(current_level)
 	return OK
+
+
+## True once the one-time scene [param id] has been shown in this save.
+func has_seen_scene(id: StringName) -> bool:
+	return seen_scenes.has(id)
+
+
+## Records that the one-time scene [param id] has been shown (not saved by itself).
+func mark_scene_seen(id: StringName) -> void:
+	if not seen_scenes.has(id):
+		seen_scenes.append(id)
 
 
 ## True for an id the gods can give: an ability or a story skill.

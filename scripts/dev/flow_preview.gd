@@ -15,7 +15,6 @@ const GAME_SCENE := preload("res://scenes/game.tscn")
 const INTRO_SCENE := preload("res://scenes/levels/intro.tscn")
 const GAME_STATE := preload("res://autoload/game_state.gd")
 const SAVE_PATH := "user://flow_preview_save.cfg"
-const ADVANCE_ACTION := &"ui_accept"
 const INTRO_HOLD_SECONDS := 8.0
 const BOX_PATH := ^"UI/DialogueBox"
 const TEXT_PATH := ^"Panel/Content/TextLabel"
@@ -103,8 +102,10 @@ func _press(pressed: bool) -> void:
 		click.global_position = click.position
 		Input.parse_input_event(click)
 		return
-	var event := InputEventAction.new()
-	event.action = ADVANCE_ACTION
+	# Space: the dialogue only answers Space / Cross, and menus take it as ui_accept too.
+	var event := InputEventKey.new()
+	event.physical_keycode = KEY_SPACE
+	event.keycode = KEY_SPACE
 	event.pressed = pressed
 	Input.parse_input_event(event)
 

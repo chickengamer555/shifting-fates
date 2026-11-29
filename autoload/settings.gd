@@ -10,6 +10,9 @@ extends Node
 ## Display: the game is 4:3 by default ([constant SIZE_STANDARD], black bars on wider screens)
 ## or widescreen 16:9 ([constant SIZE_WIDESCREEN]); both keep the same height so UI scale is
 ## unchanged. The CRT filter flags are read by the [code]ScreenEffects[/code] autoload.
+##
+## [member photo_folder] is where free cam photos go; empty means
+## [method default_photos_directory] ("Shifting Fates" in the system Pictures folder).
 
 ## Any preference changed (set, loaded or reset).
 signal changed
@@ -23,6 +26,8 @@ const BUSES: Array[StringName] = [BUS_MASTER, BUS_MUSIC, BUS_SFX]
 const SECTION_AUDIO := "audio"
 const SECTION_CONTROLS := "controls"
 const SECTION_DISPLAY := "display"
+const SECTION_PHOTOS := "photos"
+const KEY_PHOTO_FOLDER := "folder"
 const KEY_MUSIC_TRACK := "music_track"
 const KEY_MOUSE_SENSITIVITY := "mouse_sensitivity"
 const KEY_FULLSCREEN := "fullscreen"
@@ -30,6 +35,10 @@ const KEY_WIDESCREEN := "widescreen"
 const KEY_CRT_ENABLED := "crt_enabled"
 const KEY_CRT_INTENSITY := "crt_intensity"
 
+## Folder made inside the system Pictures folder for photos.
+const PHOTO_FOLDER_NAME := "Shifting Fates"
+## Used for photos when the system has no Pictures folder.
+const PHOTO_FALLBACK_DIR := "user://photos"
 const DEFAULT_VOLUME := 1.0
 const DEFAULT_MOUSE_SENSITIVITY := 1.0
 const MIN_MOUSE_SENSITIVITY := 0.05
@@ -51,7 +60,7 @@ const ARG_NO_CRT := "--no-crt"
 @export var settings_path: String = DEFAULT_PATH
 
 ## The music track the player picked ([MusicTracks] id); [constant MusicTracks.AUTO] (empty)
-## plays the intro theme on the intro and shuffles elsewhere.
+## plays the intro loop on the intro and shuffles elsewhere.
 var music_track: StringName = MusicTracks.AUTO
 ## Multiplier for mouse-look speed; 1 is the camera's tuned default.
 var mouse_sensitivity: float = DEFAULT_MOUSE_SENSITIVITY
@@ -61,6 +70,8 @@ var widescreen: bool = false
 var crt_enabled: bool = true
 ## Strength of the CRT filter, 0 to 1.
 var crt_intensity: float = DEFAULT_CRT_INTENSITY
+## Folder (absolute path) the player picked for photos; empty = the default.
+var photo_folder: String = ""
 ## True when something changed since the last save or load.
 var is_dirty: bool = false
 
@@ -168,6 +179,27 @@ func set_crt_intensity(value: float) -> void:
 	_mark_changed()
 
 
+## Sets the photo folder; an empty [param path] goes back to the default.
+func set_photo_folder(path: String) -> void:
+	photo_folder = path.strip_edges()
+	_mark_changed()
+
+
+## Where photos are saved: [member photo_folder] if set, else the default. Absolute.
+func photos_directory() -> String:
+	if photo_folder != "":
+		return ProjectSettings.globalize_path(photo_folder)
+	return default_photos_directory()
+
+
+## "Shifting Fates" in the system Pictures folder, else [constant PHOTO_FALLBACK_DIR].
+static func default_photos_directory() -> String:
+	var pictures := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES)
+	if pictures != "":
+		return pictures.path_join(PHOTO_FOLDER_NAME)
+	return ProjectSettings.globalize_path(PHOTO_FALLBACK_DIR)
+
+
 ## The content size for the current aspect choice.
 func content_size() -> Vector2i:
 	return SIZE_WIDESCREEN if widescreen else SIZE_STANDARD
@@ -184,6 +216,7 @@ func save_settings() -> void:
 	config.set_value(SECTION_DISPLAY, KEY_WIDESCREEN, widescreen)
 	config.set_value(SECTION_DISPLAY, KEY_CRT_ENABLED, crt_enabled)
 	config.set_value(SECTION_DISPLAY, KEY_CRT_INTENSITY, crt_intensity)
+	config.set_value(SECTION_PHOTOS, KEY_PHOTO_FOLDER, photo_folder)
 	var result := config.save(settings_path)
 	if result != OK:
 		push_warning("Couldn't save settings to %s: %s" % [settings_path, error_string(result)])
@@ -219,6 +252,9 @@ func load_settings() -> void:
 		var saved_intensity: Variant = _read(config, SECTION_DISPLAY, KEY_CRT_INTENSITY)
 		if _is_number(saved_intensity):
 			crt_intensity = clampf(float(saved_intensity), 0.0, 1.0)
+		var saved_folder: Variant = _read(config, SECTION_PHOTOS, KEY_PHOTO_FOLDER)
+		if saved_folder is String:
+			photo_folder = (saved_folder as String).strip_edges()
 	apply_all()
 	mark_clean()
 	changed.emit()
@@ -268,6 +304,7 @@ func _reset_values() -> void:
 	widescreen = false
 	crt_enabled = true
 	crt_intensity = DEFAULT_CRT_INTENSITY
+	photo_folder = ""
 
 
 func _mark_changed() -> void:

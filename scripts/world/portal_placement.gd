@@ -54,14 +54,27 @@ const PORTAL_MARKER := ^"Portal"
 ## [method plan] for the markers of the art scene [param art] (in the tree), or empty when
 ## it has no [constant SPAWN_MARKER].
 static func plan_for_art(art: Node, space: PhysicsDirectSpaceState3D) -> Dictionary:
-	var spawn := art.get_node_or_null(SPAWN_MARKER) as Node3D
+	var spawn := find_marker(art, SPAWN_MARKER)
 	if spawn == null:
 		return {}
-	var exit_marker := art.get_node_or_null(PORTAL_MARKER) as Node3D
+	var exit_marker := find_marker(art, PORTAL_MARKER)
 	if exit_marker == null:
 		return plan(space, spawn.global_position, null)
 	return plan(space, spawn.global_position, exit_marker.global_position,
 		find_ring(art, exit_marker.global_position))
+
+
+## The child of [param art] named [param marker], or else one named after it with the user's
+## note in brackets (e.g. "Portal (in donut)"); null when there is neither.
+static func find_marker(art: Node, marker: NodePath) -> Node3D:
+	var exact := art.get_node_or_null(marker) as Node3D
+	if exact != null:
+		return exact
+	var noted := String(marker) + " ("
+	for child: Node in art.get_children():
+		if child is Node3D and String(child.name).begins_with(noted):
+			return child as Node3D
+	return null
 
 
 ## The plan for markers at [param spawn] and [param exit_marker] (null: no exit marker),
@@ -158,6 +171,29 @@ static func _ring_around(mesh_node: MeshInstance3D, marker: Vector3) -> Dictiona
 		RING_AXIS: xform.basis[thin].normalized(),
 		RING_RADIUS: hole * xform.basis[(thin + 1) % 3].length(),
 	}
+
+
+## Where the skater starts in front of a way in placed at [param way_in] (a portal frame,
+## its -Z back the way the player came): [constant ARRIVAL_STEP] m out of it (at most
+## [constant ARRIVAL_STEP_SHARE] of the way to [param exit_at], the exit's opening centre,
+## when given), on the floor there, facing out.
+static func start_out_of(space: PhysicsDirectSpaceState3D, way_in: Transform3D,
+		exit_at: Variant) -> Transform3D:
+	var out := way_in.basis.z
+	out.y = 0.0
+	if out.length_squared() < 0.0001:
+		out = Vector3.FORWARD
+	var heading := out.normalized()
+	var step := ARRIVAL_STEP
+	if exit_at != null:
+		var flat := (exit_at as Vector3) - way_in.origin
+		flat.y = 0.0
+		step = minf(ARRIVAL_STEP, maxf(flat.length() * ARRIVAL_STEP_SHARE, 1.0))
+	var start := way_in.origin + heading * step
+	var start_floor: Variant = floor_below(space, start + Vector3.UP * Portal.CENTRE_HEIGHT)
+	if start_floor != null:
+		start = (start_floor as Vector3) + Vector3.UP * START_LIFT
+	return Transform3D(Basis.looking_at(heading, Vector3.UP), start)
 
 
 ## Where a portal marked at [param marker] stands: on the floor below, or hanging with its

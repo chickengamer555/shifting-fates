@@ -3,7 +3,7 @@
 importer="wavefront_obj"
 importer_version=1
 type="Mesh"
-uid="uid://cqocvb85yuye1"
+uid="uid://dc5g77crbexwf"
 path="res://.godot/imported/mesh_8.obj-f025cbc05890f54fd1718584a76352f7.mesh"
 
 [deps]
@@ -16,7 +16,7 @@ dest_files=["res://.godot/imported/mesh_8.obj-f025cbc05890f54fd1718584a76352f7.m
 [params]
 
 generate_tangents=true
-generate_lods=true
+generate_lods=false
 generate_shadow_mesh=true
 generate_lightmap_uv2=false
 generate_lightmap_uv2_texel_size=0.2

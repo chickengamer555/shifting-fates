@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="DialogueSequence" format=3]
+
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_line.gd" id="1_line"]
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_sequence.gd" id="2_seq"]
+
+[sub_resource type="Resource" id="Line_01"]
+script = ExtResource("1_line")
+speaker = &"player"
+text = "Wait, I know this place."
+
+[sub_resource type="Resource" id="Line_02"]
+script = ExtResource("1_line")
+speaker = &"god"
+text = "Stop telling lies, foolish boy. It's just a little error."
+
+[sub_resource type="Resource" id="Line_03"]
+script = ExtResource("1_line")
+speaker = &"player"
+text = "No, this is the hospital."
+
+[sub_resource type="Resource" id="Line_04"]
+script = ExtResource("1_line")
+speaker = &"god"
+text = "We're fixing it right this minute."
+
+[sub_resource type="Resource" id="Line_05"]
+script = ExtResource("1_line")
+speaker = &"player"
+text = "The accident, my le-"
+
+[sub_resource type="Resource" id="Line_06"]
+script = ExtResource("1_line")
+speaker = &"god"
+text = "SHUT THE FUCK UP. WILL WE KEEP LIVING IN THE PAST OR BECOME A SKATEBOARDER?!?!"
+torn_with = &"player"
+
+[sub_resource type="Resource" id="Line_07"]
+script = ExtResource("1_line")
+speaker = &"player"
+text = "I'm sorry."
+
+[sub_resource type="Resource" id="Line_08"]
+script = ExtResource("1_line")
+speaker = &"god"
+text = "Now back to what you were doing."
+
+[resource]
+script = ExtResource("2_seq")
+id = &"hospital"
+lines = Array[ExtResource("1_line")]([SubResource("Line_01"), SubResource("Line_02"), SubResource("Line_03"), SubResource("Line_04"), SubResource("Line_05"), SubResource("Line_06"), SubResource("Line_07"), SubResource("Line_08")])

@@ -9,6 +9,10 @@ extends Node
 ## [br]- a name holding [constant BOUNCE_NOTE] (e.g. "Disc (bounce pad needs to launch
 ##   player into air)") gets a trigger on its top surface that throws any player body
 ##   landing or rolling onto it up at [member launch_speed] m/s.
+## [br]- an open-topped tube (a model's open end facing up) gets a solid, drawn lid
+##   ([OpenTopCaps]), so the rider can't fall down inside it.
+## [br]- near-clear solid glass gets a visible edge glow ([GlassEdges]), so it never plays
+##   like an invisible wall.
 ## [br]The art itself is never edited: the behaviour is added when the level loads.
 
 ## The player was thrown up by the bounce pad [param pad].
@@ -34,6 +38,10 @@ const PAD_TRIGGER_HEIGHT := 1.2
 var spinners: Array[Node3D] = []
 ## Art objects that are bounce pads.
 var bounce_pads: Array[Node3D] = []
+## Lids closing open-topped art tubes ([OpenTopCaps]).
+var caps: Array[MeshInstance3D] = []
+## Near-clear solid glass given a visible edge ([GlassEdges]).
+var glass: Array[MeshInstance3D] = []
 
 
 func _ready() -> void:
@@ -42,6 +50,8 @@ func _ready() -> void:
 	if art == null:
 		push_warning("ArtNotes: no art at %s" % art_path)
 		return
+	caps = OpenTopCaps.apply(art)
+	glass = GlassEdges.apply(art)
 	for node: Node in art.find_children("*", "Node3D", true, false):
 		var lower := String(node.name).to_lower()
 		if lower.contains(SPIN_NOTE):
@@ -52,14 +62,21 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if StyleZone.world_frozen:
+		return
 	for index: int in spinners.size():
 		var direction := 1.0 if index % 2 == 0 else -1.0
 		spinners[index].global_rotate(Vector3.UP, spin_speed * direction * delta)
 
 
-## Throws [param body] up off a bounce pad, keeping its sideways speed.
+## Throws [param body] up off a bounce pad, keeping its sideways speed. A body with a
+## [code]bounce(up_speed)[/code] method (the [Skater]) is asked to, so its ground code does
+## not flatten the push.
 func launch(body: CharacterBody3D, pad: Node3D) -> void:
-	body.velocity.y = maxf(body.velocity.y, launch_speed)
+	if body.has_method(&"bounce"):
+		body.call(&"bounce", launch_speed)
+	else:
+		body.velocity.y = maxf(body.velocity.y, launch_speed)
 	launched.emit(pad)
 
 

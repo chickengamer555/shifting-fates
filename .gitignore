@@ -20,3 +20,21 @@ Thumbs.db
 /Assets/Levels/level 2_assets/
 /Assets/Levels/level 3.tscn
 /Assets/Levels/level 3_assets/
+/Assets/Levels/hospital.tscn
+/Assets/Levels/hospital_assets/
+# Level art never published yet: may hold Bryce 3D library models (see THIRD_PARTY.md)
+/Assets/Levels/level 4.tscn
+/Assets/Levels/level 4_assets/
+/Assets/Levels/level 5.tscn
+/Assets/Levels/level 5_assets/
+/Assets/Levels/level 5 glitched.tscn
+/Assets/Levels/level 5 glitched_assets/
+/Assets/Levels/level 6.tscn
+/Assets/Levels/level 6_assets/
+/Assets/Levels/level 7.tscn
+/Assets/Levels/level 7_assets/
+/Assets/Levels/level 8.tscn
+/Assets/Levels/level 8_assets/
+# Exporter backups and throwaway dev bots
+*.tscn.before
+/scenes/dev/_probe/

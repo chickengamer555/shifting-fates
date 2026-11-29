@@ -20,14 +20,22 @@ func _init(point_threshold: int = 0) -> void:
 	threshold = maxi(point_threshold, 0)
 
 
-## Adds banked [param amount]; non-positive amounts are ignored.
+## Adds banked [param amount]; negative amounts are ignored. Zero adds nothing, but meets a
+## goal of zero points (level 4) the first time.
 func add_points(amount: int) -> void:
-	if amount <= 0:
+	if amount < 0:
 		return
 	points += amount
 	if not _reached and is_met():
 		_reached = true
 		goal_reached.emit()
+
+
+## Takes [param amount] points back off (e.g. paying for a grapple hook), never below 0.
+## [signal goal_reached] is not undone.
+func take_points(amount: int) -> void:
+	if amount > 0:
+		points = maxi(points - amount, 0)
 
 
 ## True once [member points] has reached [member threshold].

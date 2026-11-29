@@ -54,6 +54,17 @@ const ART_NODE_NAME := &"Art"
 @export var paint_creator_scene: PackedScene = PAINT_CREATOR_SCENE
 ## Where the intro begins (see [enum StartStep]).
 @export var start_step: StartStep = StartStep.INTRO
+## Picked from the level select once the game is beaten: no dialogue, painting or cross, the
+## portal open, and no walkway guard ([code]WalkwayGuard[/code] is removed), so the whole
+## upper echelon can be ridden. Set before the level enters the tree.
+@export var free_roam: bool = false:
+	set(value):
+		free_roam = value
+		if free_roam and not is_inside_tree():
+			var guard := get_node_or_null(^"WalkwayGuard")
+			if guard != null:
+				remove_child(guard)
+				guard.free()
 ## Dialogue played while skating once the title cross has flown. Empty: none.
 @export var follow_up_dialogue_id: StringName = &""
 ## How far (m) above where it was placed the cross flies (the user: "Make cross higher up").
@@ -106,6 +117,9 @@ func _ready() -> void:
 
 
 func _begin_dialogue() -> void:
+	if free_roam:
+		_handle_returned()
+		return
 	skater.visible = false
 	var sequence := find_dialogue(dialogue_id)
 	if sequence != null:
@@ -364,4 +378,4 @@ func _handle_returned() -> void:
 
 func _on_title_cross_flown() -> void:
 	if follow_up_dialogue_id != &"":
-		play_dialogue(find_dialogue(follow_up_dialogue_id), false)
+		play_dialogue(find_dialogue(follow_up_dialogue_id))

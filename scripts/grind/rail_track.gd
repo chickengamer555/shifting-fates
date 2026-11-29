@@ -14,6 +14,10 @@ func length() -> float:
 	return rail.length()
 
 
+func is_loop() -> bool:
+	return rail.is_loop()
+
+
 func closest_offset(world_pos: Vector3) -> float:
 	return rail.closest_offset(world_pos)
 
@@ -28,6 +32,10 @@ func tangent_at(offset: float) -> Vector3:
 
 func distance_to(world_pos: Vector3) -> float:
 	return rail.distance_to(world_pos)
+
+
+func body_rid() -> RID:
+	return rail.body_rid()
 
 
 func label() -> String:

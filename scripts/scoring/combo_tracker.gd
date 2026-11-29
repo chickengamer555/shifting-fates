@@ -6,13 +6,15 @@ extends RefCounted
 ## / [method add_grab] as tricks happen, and [method land] on touch-down. While airborne the
 ## multiplier starts at 1.0x and grows 0.1x for every full 0.3 s. Landing banks
 ## [code]pending points * multiplier[/code] into [member total_score]; an unclean landing
-## halves that. Air time is counted in whole microseconds so steps never drift.
+## (a bail) keeps only a quarter of that (user 2026-11-28). Air time is counted in whole
+## microseconds so steps never drift.
 
 ## The multiplier moved to [param multiplier] (a step in the air, or the reset on landing).
 signal multiplier_changed(multiplier: float)
 ## The multiplier crossed into a new rank, named [param rank_name] (see [ComboRanks]).
 signal rank_changed(rank_name: String)
-## A combo was banked for [param points]; [param clean] is false if it was halved.
+## A combo was banked for [param points]; [param clean] is false if it was cut to a quarter
+## (a bail; [member last_full_points] is what it would have paid).
 signal combo_banked(points: int, clean: bool)
 ## The combo ended in an unclean landing (fired before [signal combo_banked]).
 signal combo_failed
@@ -28,8 +30,10 @@ const TENTHS_PER_STEP := 1
 ## Tenths per 1.0x.
 const TENTHS_PER_UNIT := 10.0
 ## Share of the combo kept after an unclean landing.
-const UNCLEAN_LANDING_FACTOR := 0.5
+const UNCLEAN_LANDING_FACTOR := 0.25
 
+## What the last banked combo was worth before a bail cut it (= the banked points when clean).
+var last_full_points: int = 0
 ## Banked points across all combos so far.
 var total_score: int = 0
 ## Current multiplier, 1.0 while grounded or before the first step.
@@ -88,13 +92,14 @@ func add_grab(points_per_second: float, delta: float) -> void:
 		_pending += points_per_second * delta
 
 
-## Ends the combo: banks the pending points times the multiplier (halved when
+## Ends the combo: banks the pending points times the multiplier (a quarter of that when
 ## [param clean] is false), adds them to [member total_score] and resets.
 ## Returns the banked points, or 0 if there was no combo to land.
 func land(clean: bool) -> int:
 	if not _airborne and _pending <= 0.0:
 		return 0
 	var factor := 1.0 if clean else UNCLEAN_LANDING_FACTOR
+	last_full_points = roundi(_pending * multiplier)
 	var banked := roundi(_pending * multiplier * factor)
 	total_score += banked
 	if not clean:
@@ -104,9 +109,36 @@ func land(clean: bool) -> int:
 	return banked
 
 
+## Pays [param cost] banked points (never below 0) and [param share] (0..1) of the pending
+## combo points, e.g. for a grapple hook.
+func spend(cost: int, share: float) -> void:
+	total_score = maxi(total_score - maxi(cost, 0), 0)
+	_pending *= 1.0 - clampf(share, 0.0, 1.0)
+
+
+## Takes [param tenths] tenths off the multiplier (never below 1.0x) and the air time that
+## earned them, so it doesn't just grow straight back. Returns the multiplier taken off.
+func cut_multiplier(tenths: int) -> float:
+	var cut := mini(maxi(tenths, 0), _steps)
+	if cut == 0:
+		return 0.0
+	var old_rank := rank_name
+	_steps -= cut
+	_air_usec = maxi(_air_usec - cut * STEP_USEC, 0)
+	multiplier_changed.emit(multiplier)
+	if rank_name != old_rank:
+		rank_changed.emit(rank_name)
+	return cut / TENTHS_PER_UNIT
+
+
 ## Drops any combo in progress without banking it and zeroes [member total_score].
 func reset() -> void:
 	total_score = 0
+	_reset_combo()
+
+
+## Drops any combo in progress without banking it; [member total_score] stays.
+func drop_combo() -> void:
 	_reset_combo()
 
 

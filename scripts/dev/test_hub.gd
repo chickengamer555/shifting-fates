@@ -21,7 +21,16 @@ extends Node
 const GAME_STATE := preload("res://autoload/game_state.gd")
 const MENU_SCENE_PATH := "res://scenes/dev/test_hub_menu.tscn"
 const GAME_FLOW_PATH := "res://scenes/game.tscn"
+## The game flow opening on its level select ([member GameFlow.start_on_level_select]).
+const LEVEL_SELECT_PATH := "res://scenes/dev/level_select_hub.tscn"
+## Entry key: the hub's progress counts the game as beaten while the scene plays.
+const KEY_BEATEN := "beaten"
 const INTRO_PATH := "res://scenes/levels/intro.tscn"
+const OPENING_PATH := "res://scenes/levels/opening.tscn"
+## Screen ids the music follows (as [GameFlow]'s).
+const SCREEN_LEVEL := &"level"
+const SCREEN_INTRO := &"intro"
+const SCREEN_OPENING := &"opening"
 const SAVE_PATH := "user://test_hub_save.cfg"
 const APPEARANCE_PATH := "user://test_hub_appearance.tres"
 ## Keys of an entry in [constant ENTRIES].
@@ -35,9 +44,14 @@ const KEY_RUN := "run"
 ## User arg that opens an entry at start (see the class docs).
 const GO_ARG := "--go="
 ## Every scene on offer, in list order.
+## Riding out of this level stops in the [HospitalInterlude] (as
+## [member GameFlow.hospital_after_level]).
+const HOSPITAL_AFTER_LEVEL := 2
 const ENTRIES: Array[Dictionary] = [
 	{"title": "Main menu", "path": GAME_FLOW_PATH, "level": 1,
 		"note": "the full game flow from the title screen"},
+	{"title": "Level select", "path": LEVEL_SELECT_PATH, "level": 9, "beaten": true,
+		"note": "the game beaten: its level select, points carried between levels"},
 	{"title": "Opening", "path": "res://scenes/levels/opening.tscn", "level": 1,
 		"note": "the story opening, then the intro"},
 	{"title": "Intro", "path": INTRO_PATH, "level": 1,
@@ -46,10 +60,26 @@ const ENTRIES: Array[Dictionary] = [
 		"note": "straight to painting the skater"},
 	{"title": "Level 1", "path": "res://scenes/levels/level_1.tscn", "level": 1, "run": true,
 		"note": "tutorial"},
+	{"title": "Combo lab", "path": "res://scenes/dev/combo_lab.tscn", "level": 1,
+		"note": "level 1, no tutorial: live combo / meter / zone readout, keys 1-5"},
 	{"title": "Level 2", "path": "res://scenes/levels/level_2.tscn", "level": 2, "run": true,
 		"note": "the god lights"},
 	{"title": "Level 3", "path": "res://scenes/levels/level_3.tscn", "level": 3, "run": true,
 		"note": "the torii gate"},
+	{"title": "Level 4", "path": "res://scenes/levels/level_4.tscn", "level": 4, "run": true,
+		"note": "rocket boots"},
+	{"title": "Level 5", "path": "res://scenes/levels/level_5.tscn", "level": 5, "run": true,
+		"note": "balloons"},
+	{"title": "Level 6", "path": "res://scenes/levels/level_6.tscn", "level": 6, "run": true,
+		"note": "the rock spire"},
+	{"title": "Level 7", "path": "res://scenes/levels/level_7.tscn", "level": 7, "run": true,
+		"note": "portals to place"},
+	{"title": "Level 8", "path": "res://scenes/levels/level_8.tscn", "level": 8, "run": true,
+		"note": "portals to place"},
+	{"title": "Void", "path": "res://scenes/levels/void.tscn", "level": 9, "run": true,
+		"note": "the ending: white void, hospital, credits, then the level select"},
+	{"title": "Gold ending", "path": "res://scenes/levels/void_gold.tscn", "level": 9,
+		"note": "level 8's gold portal: the black void, ascension, credits"},
 	{"title": "Skate test", "path": "res://scenes/main.tscn", "level": 0,
 		"note": "rails, kicker, towers, spectator camera (Tab)"},
 ]
@@ -67,6 +97,8 @@ var _switching: bool = false
 ## Scene path of the screen on show.
 var current_path: String = ""
 var _ride: LevelRide = null
+## The next game flow opened starts on its level select (the ending has just finished).
+var _flow_on_level_select: bool = false
 
 @onready var _screens: Node = $Screens
 @onready var _fade: ScreenFade = $Fade
@@ -86,9 +118,6 @@ func _ready() -> void:
 	_ride.name = "LevelRide"
 	add_child(_ride)
 	_swap_to(MENU_SCENE_PATH)
-	# Music while testing, as in the levels (shuffled).
-	if AudioDirector.has_method(&"on_screen"):
-		AudioDirector.call(&"on_screen", &"level")
 	var go := _go_arg_path()
 	if not go.is_empty():
 		open_entry.call_deferred(go)
@@ -111,6 +140,12 @@ func open_entry(path: String) -> void:
 	var level: int = entry[KEY_LEVEL]
 	if level > 0:
 		game_state.current_level = level
+	if entry.get(KEY_BEATEN, false):
+		game_state.game_beaten = true
+	# Each pick from the list chooses level 8's ending afresh, so both can be tried; within
+	# the ride it stays chosen, as in the game (CrossroadsLevel).
+	game_state.seen_scenes.erase(GAME_STATE.SCENE_ENDING_BLACK)
+	game_state.seen_scenes.erase(GAME_STATE.SCENE_ENDING_GOLD)
 	_transition(path)
 
 
@@ -193,6 +228,22 @@ func _swap_to(path: String, handoff: Dictionary = {}) -> void:
 		_stage_previous.call_deferred()
 	# The hub list needs no pause; the full game flow brings its own pause menu.
 	_pause_menu.enabled = not (screen is TestHubMenu or screen is GameFlow)
+	if not screen is GameFlow:
+		_tell_audio(path)
+
+
+## Lets the music follow the screen at [param path] as the game flow would: the intro loop on
+## the intro, silence on the opening, shuffle on the levels and on the hub list (music while
+## testing). The full game flow tells the music itself.
+func _tell_audio(path: String) -> void:
+	if not AudioDirector.has_method(&"on_screen"):
+		return
+	var screen_id := SCREEN_LEVEL
+	if path == INTRO_PATH:
+		screen_id = SCREEN_INTRO
+	elif path == OPENING_PATH:
+		screen_id = SCREEN_OPENING
+	AudioDirector.call(&"on_screen", screen_id)
 
 
 func _retire(screen: Node) -> void:
@@ -217,6 +268,9 @@ func _wire(screen: Node) -> void:
 		MouseCursor.release()
 	elif screen is GameFlow:
 		(screen as GameFlow).game_state = game_state
+		if _flow_on_level_select:
+			(screen as GameFlow).start_on_level_select = true
+		_flow_on_level_select = false
 	elif screen is OpeningScene:
 		(screen as OpeningScene).finished.connect(_on_opening_finished)
 	elif screen is LevelController:
@@ -239,13 +293,30 @@ func _on_level_completed(finished: LevelController) -> void:
 	if finished != current_screen:
 		return
 	var next := _next_path(finished)
-	if next.is_empty():
+	if finished is EndingLevel:
+		# The credits have rolled: on into the game itself, open on its level select.
+		_flow_on_level_select = true
+		_transition.call_deferred(GAME_FLOW_PATH)
+	elif next.is_empty():
 		show_hub.call_deferred()
 	elif finished.exit_handoff.is_empty():
 		open_entry.call_deferred(next)
 	else:
 		# Through the portal like the game: no fade, the ride carries on.
 		_ride_into.call_deferred(next, finished.exit_handoff, false)
+		if finished.level_number == HOSPITAL_AFTER_LEVEL \
+				and not game_state.has_seen_scene(GAME_STATE.SCENE_HOSPITAL):
+			# As in the game: the ride stops dead in the hospital, once (the hub's progress
+			# is not loaded at start, so restarting the hub shows it again).
+			_play_hospital.call_deferred()
+
+
+## Plays the [HospitalInterlude] over the level just ridden into.
+func _play_hospital() -> void:
+	var level := current_screen as LevelController
+	if level != null and level.level_number == HOSPITAL_AFTER_LEVEL + 1:
+		game_state.mark_scene_seen(GAME_STATE.SCENE_HOSPITAL)
+		HospitalInterlude.start(self, level, _pause_menu, AudioDirector)
 
 
 func _on_level_left_back(left: LevelController) -> void:
@@ -258,13 +329,29 @@ func _on_level_left_back(left: LevelController) -> void:
 
 func _on_level_exit_opened(level: LevelController) -> void:
 	if level == current_screen:
-		_ride.prepare(_next_path(level), _wire)
+		for path: String in _exit_paths(level):
+			_ride.prepare(path, _wire)
 
 
 ## Path of the level after [param level] (level 1 after the intro); empty past the last.
+## An exit of its own ([member LevelController.exit_scenes], level 8's gold portal) leads to
+## its own scene once ridden through.
 func _next_path(level: LevelController) -> String:
+	var own := level.next_scene_path()
+	if not own.is_empty():
+		return own
 	var entry := _level_entry(level.level_number + 1)
 	return entry[KEY_PATH] if not entry.is_empty() else ""
+
+
+## Every scene [param level]'s exits can lead to: the next level and its own exits' scenes.
+func _exit_paths(level: LevelController) -> PackedStringArray:
+	var paths := PackedStringArray()
+	var entry := _level_entry(level.level_number + 1)
+	if not entry.is_empty():
+		paths.append(entry[KEY_PATH])
+	paths.append_array(level.other_exit_scenes())
+	return paths
 
 
 ## Path of the level before [param level] (the intro before level 1); empty before that.
@@ -312,6 +399,11 @@ func _ride_into(path: String, handoff: Dictionary, back: bool) -> void:
 		current_screen = level
 		_ride.show_level(level)
 		level.activate(handoff, back)
-	_ride.keep_only([old_path])
+	# The level ridden into may have started building the one after it already (its exit is
+	# open: activate/host re-announce that), so that build stays too.
+	var kept := PackedStringArray([old_path])
+	kept.append_array(_exit_paths(level))
+	_ride.keep_only(kept)
 	_pause_menu.enabled = true
+	_tell_audio(path)
 	_stage_previous.call_deferred()

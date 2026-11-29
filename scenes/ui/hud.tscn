@@ -4,6 +4,12 @@
 [ext_resource type="Script" path="res://scripts/ui/grind_meter.gd" id="2_meter"]
 [ext_resource type="Script" path="res://scripts/ui/combo_popup.gd" id="3_popup"]
 [ext_resource type="Script" path="res://scripts/ui/crosshair.gd" id="90_crosshair"]
+[ext_resource type="PackedScene" path="res://scenes/ui/speed_lines.tscn" id="92_speed_lines"]
+[ext_resource type="Texture2D" path="res://scenes/ui/themes/chrome/bar.png" id="93_bar"]
+[ext_resource type="Texture2D" path="res://scenes/ui/themes/chrome/gold_strip.png" id="94_gold"]
+[ext_resource type="Script" path="res://scripts/ui/dash_pip.gd" id="95_dash_pip"]
+[ext_resource type="Script" path="res://scripts/ui/fuel_bar.gd" id="96_fuel_bar"]
+[ext_resource type="Script" path="res://scripts/ui/hook_pip.gd" id="97_hook_pip"]
 
 [sub_resource type="Theme" id="hud_theme"]
 default_font_size = 14
@@ -13,40 +19,44 @@ Label/constants/shadow_offset_x = 0
 Label/constants/shadow_offset_y = 1
 Label/constants/shadow_outline_size = 7
 
-[sub_resource type="Gradient" id="scrim_gradient"]
-offsets = PackedFloat32Array(0, 0.55, 1)
-colors = PackedColorArray(0, 0, 0, 0.55, 0, 0, 0, 0.22, 0, 0, 0, 0)
-
-[sub_resource type="GradientTexture2D" id="scrim_texture"]
-gradient = SubResource("scrim_gradient")
-width = 8
-height = 64
-fill_to = Vector2(0, 1)
-
 [sub_resource type="StyleBoxFlat" id="track"]
-bg_color = Color(1, 1, 1, 0.18)
-corner_radius_top_left = 1
-corner_radius_top_right = 1
-corner_radius_bottom_right = 1
-corner_radius_bottom_left = 1
+bg_color = Color(0.051, 0.078, 0.125, 1)
+border_width_top = 2
+border_width_bottom = 1
+border_color = Color(0, 0, 0, 0.9)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
-[sub_resource type="StyleBoxFlat" id="goal_fill"]
-bg_color = Color(1, 0.92, 0.74, 1)
-shadow_color = Color(1, 0.85, 0.55, 0.35)
-shadow_size = 3
-corner_radius_top_left = 1
-corner_radius_top_right = 1
-corner_radius_bottom_right = 1
-corner_radius_bottom_left = 1
+[sub_resource type="StyleBoxTexture" id="goal_fill"]
+texture = ExtResource("94_gold")
+texture_margin_left = 3.0
+texture_margin_right = 3.0
 
-[sub_resource type="StyleBoxFlat" id="fuel_fill"]
-bg_color = Color(1, 0.6, 0.28, 1)
-shadow_color = Color(1, 0.5, 0.2, 0.35)
-shadow_size = 3
-corner_radius_top_left = 1
-corner_radius_top_right = 1
-corner_radius_bottom_right = 1
-corner_radius_bottom_left = 1
+[sub_resource type="StyleBoxFlat" id="fuel_track"]
+bg_color = Color(0.051, 0.078, 0.125, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.06, 0.04, 0.025, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxTexture" id="fuel_fill"]
+texture = ExtResource("94_gold")
+texture_margin_left = 3.0
+texture_margin_right = 3.0
+modulate_color = Color(1, 0.62, 0.36, 1)
+
+[sub_resource type="StyleBoxTexture" id="fuel_full"]
+texture = ExtResource("94_gold")
+texture_margin_left = 3.0
+texture_margin_right = 3.0
+modulate_color = Color(1, 0.84, 0.6, 1)
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -60,6 +70,10 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme = SubResource("hud_theme")
+
+[node name="SpeedLines" parent="Root" instance=ExtResource("92_speed_lines")]
+unique_name_in_owner = true
+layout_mode = 1
 
 [node name="Crosshair" type="Control" parent="Root"]
 unique_name_in_owner = true
@@ -79,6 +93,24 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("90_crosshair")
 
+[node name="DashPip" type="Control" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -30.0
+offset_top = 30.0
+offset_right = 30.0
+offset_bottom = 50.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("95_dash_pip")
+
 [node name="TopStrip" type="Control" parent="Root"]
 unique_name_in_owner = true
 layout_mode = 1
@@ -88,36 +120,43 @@ offset_bottom = 72.0
 grow_horizontal = 2
 mouse_filter = 2
 
-[node name="Scrim" type="TextureRect" parent="Root/TopStrip"]
+[node name="ChromeBar" type="NinePatchRect" parent="Root/TopStrip"]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 130.0
+offset_left = 16.0
+offset_top = 8.0
+offset_right = -16.0
+offset_bottom = 70.0
 grow_horizontal = 2
 mouse_filter = 2
-texture = SubResource("scrim_texture")
-expand_mode = 1
-stretch_mode = 0
+texture = ExtResource("93_bar")
+patch_margin_left = 30
+patch_margin_right = 30
 
-[node name="ScoreGroup" type="VBoxContainer" parent="Root/TopStrip"]
+[node name="ScoreGroup" type="HBoxContainer" parent="Root/TopStrip"]
 layout_mode = 0
-offset_left = 36.0
-offset_top = 16.0
-offset_right = 236.0
-offset_bottom = 66.0
+offset_left = 58.0
+offset_top = 13.0
+offset_right = 278.0
+offset_bottom = 59.0
 mouse_filter = 2
-theme_override_constants/separation = 0
+theme_override_constants/separation = 10
 
 [node name="ScoreCaption" type="Label" parent="Root/TopStrip/ScoreGroup"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.75)
-theme_override_font_sizes/font_size = 12
+size_flags_vertical = 0
+theme_override_font_sizes/font_size = 18
 text = "SCORE"
 
 [node name="ScoreLabel" type="Label" parent="Root/TopStrip/ScoreGroup"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(118, 36)
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+vertical_alignment = 1
 text = "0"
 
 [node name="GoalGroup" type="VBoxContainer" parent="Root/TopStrip"]
@@ -125,11 +164,11 @@ layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.36
 anchor_right = 0.64
-offset_top = 22.0
-offset_bottom = 52.0
+offset_top = 11.0
+offset_bottom = 56.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_constants/separation = 7
+theme_override_constants/separation = 6
 
 [node name="GoalRow" type="HBoxContainer" parent="Root/TopStrip/GoalGroup"]
 layout_mode = 2
@@ -139,20 +178,18 @@ mouse_filter = 2
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 8
-theme_override_colors/font_color = Color(1, 1, 1, 0.75)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 18
 text = "GOAL"
 
 [node name="GoalLabel" type="Label" parent="Root/TopStrip/GoalGroup/GoalRow"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.85)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 18
 horizontal_alignment = 2
 
 [node name="GoalBar" type="ProgressBar" parent="Root/TopStrip/GoalGroup"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 3)
+custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/background = SubResource("track")
@@ -166,10 +203,10 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -336.0
-offset_top = 22.0
-offset_right = -36.0
-offset_bottom = 52.0
+offset_left = -346.0
+offset_top = 11.0
+offset_right = -58.0
+offset_bottom = 56.0
 grow_horizontal = 0
 mouse_filter = 2
 theme_override_constants/separation = 28
@@ -181,58 +218,61 @@ visible = false
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 9
+theme_override_constants/separation = 7
 
 [node name="FuelCaption" type="Label" parent="Root/TopStrip/Abilities/Fuel"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.75)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 18
 text = "BOOST"
 
 [node name="FuelBar" type="ProgressBar" parent="Root/TopStrip/Abilities/Fuel"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 3)
+custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 mouse_filter = 2
-theme_override_styles/background = SubResource("track")
+theme_override_styles/background = SubResource("fuel_track")
 theme_override_styles/fill = SubResource("fuel_fill")
 max_value = 1.0
 step = 0.0
 value = 1.0
 show_percentage = false
+script = ExtResource("96_fuel_bar")
+full_fill = SubResource("fuel_full")
 
 [node name="GrappleHooks" type="VBoxContainer" parent="Root/TopStrip/Abilities"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 9
+theme_override_constants/separation = 7
 
 [node name="HooksCaption" type="Label" parent="Root/TopStrip/Abilities/GrappleHooks"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.75)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 18
 text = "HOOKS"
 
 [node name="HookRow" type="HBoxContainer" parent="Root/TopStrip/Abilities/GrappleHooks"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 10
+alignment = 1
 
 [node name="LeftHook" type="ColorRect" parent="Root/TopStrip/Abilities/GrappleHooks/HookRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(22, 3)
+custom_minimum_size = Vector2(30, 12)
 layout_mode = 2
 mouse_filter = 2
-color = Color(1, 1, 1, 0.22)
+color = Color(1, 0.7882353, 0.3019608, 1)
+script = ExtResource("97_hook_pip")
 
 [node name="RightHook" type="ColorRect" parent="Root/TopStrip/Abilities/GrappleHooks/HookRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(22, 3)
+custom_minimum_size = Vector2(30, 12)
 layout_mode = 2
 mouse_filter = 2
-color = Color(1, 1, 1, 0.22)
+color = Color(1, 0.7882353, 0.3019608, 1)
+script = ExtResource("97_hook_pip")
 
 [node name="ComboPopup" type="Control" parent="Root"]
 unique_name_in_owner = true
@@ -263,8 +303,8 @@ theme_override_constants/separation = 10
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.08, 0.85)
-theme_override_constants/outline_size = 8
-theme_override_font_sizes/font_size = 34
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 52
 text = "x1.0"
 
 [node name="PendingLabel" type="Label" parent="Root/ComboPopup/ComboStack/NumberRow"]
@@ -273,19 +313,16 @@ layout_mode = 2
 theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.08, 0.85)
 theme_override_constants/outline_size = 5
 size_flags_vertical = 8
-theme_override_colors/font_color = Color(1, 1, 1, 0.78)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_constants/line_spacing = 0
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 20
 
 [node name="RankLabel" type="Label" parent="Root/ComboPopup/ComboStack"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.08, 0.85)
-theme_override_constants/outline_size = 7
-theme_override_colors/font_color = Color(1, 0.88, 0.62, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.3)
-theme_override_constants/shadow_outline_size = 3
-theme_override_font_sizes/font_size = 24
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 30
 text = "Baby"
 uppercase = true
 
@@ -298,8 +335,8 @@ theme_override_constants/outline_size = 8
 offset_left = 12.0
 offset_top = 40.0
 offset_right = 240.0
-offset_bottom = 80.0
-theme_override_font_sizes/font_size = 30
+offset_bottom = 90.0
+theme_override_font_sizes/font_size = 40
 uppercase = true
 
 [node name="GrindMeter" type="Control" parent="Root"]

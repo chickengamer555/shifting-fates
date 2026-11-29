@@ -53,6 +53,12 @@ var light_growth: float = 0.0
 ## True once the light has risen to its place at the top.
 var light_settled: bool = false
 
+## Set before the scene enters the tree: it starts in the dark (the heart monitor and the
+## doctor already playing) and the light and the dialogue wait for [method release]. The game
+## flow builds the whole run in that darkness behind a loading bar (user 2026-11-29: build the
+## game in the opening "with loading bar", nothing building once the light comes).
+var held: bool = false
+
 var _sequence: DialogueSequence = null
 var _lines_seen: int = 0
 var _flashing: bool = false
@@ -72,7 +78,7 @@ func _ready() -> void:
 	_flash.color.a = 0.0
 	_dialogue_box.orbs_visible = false
 	_light.presence_seconds = fade_in_seconds
-	_light.presence = 1.0
+	_light.presence = 0.0 if held else 1.0
 	_light.scale = Vector2.ONE * start_scale
 	_start_audio()
 	var voice := DialogueVoice.new()
@@ -87,7 +93,18 @@ func _ready() -> void:
 	if _sequence == null:
 		push_error("OpeningScene: dialogue '%s' is missing" % DIALOGUE_ID)
 		return
-	_dialogue_box.play(_sequence)
+	if not held:
+		_dialogue_box.play(_sequence)
+
+
+## Ends a [member held] start: the light fades in and the dialogue begins.
+func release() -> void:
+	if not held:
+		return
+	held = false
+	_light.presence = 1.0
+	if _sequence != null:
+		_dialogue_box.play(_sequence)
 
 
 func _exit_tree() -> void:

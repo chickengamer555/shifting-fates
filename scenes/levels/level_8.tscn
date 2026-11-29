@@ -1,0 +1,239 @@
+[gd_scene format=3 uid="uid://b8dsbjegbpgr"]
+
+[ext_resource type="Script" path="res://scripts/levels/crossroads_level.gd" id="1_level"]
+[ext_resource type="PackedScene" uid="uid://dwtwr4rgpy1ro" path="res://Assets/Levels/level 8.tscn" id="2_art"]
+[ext_resource type="PackedScene" path="res://scenes/world/portal.tscn" id="3_portal"]
+[ext_resource type="PackedScene" path="res://scenes/world/invisible_barrier.tscn" id="4_barrier"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="6_dialogue"]
+[ext_resource type="PackedScene" path="res://scenes/levels/void_art.tscn" id="7_next_art"]
+[ext_resource type="PackedScene" path="res://scenes/levels/void_black_art.tscn" id="8_gold_art"]
+[ext_resource type="PackedScene" path="res://Assets/Levels/level 7.tscn" id="90_prev_art"]
+[ext_resource type="Script" uid="uid://c2wqdxyjd4aaf" path="res://scripts/world/art_notes.gd" id="91_art_notes"]
+[ext_resource type="Script" uid="uid://rgpgnddrgghr" path="res://scripts/world/level_bounds.gd" id="95_level_bounds"]
+
+[node name="Level8" type="Node3D"]
+script = ExtResource("1_level")
+previous_art = ExtResource("90_prev_art")
+level_number = 8
+exit_scenes = Dictionary[NodePath, String]({
+NodePath("GoldPortal"): "res://scenes/levels/void_gold.tscn"
+})
+metadata/verify_unit = "Level8"
+
+[node name="Art" parent="." instance=ExtResource("2_art")]
+
+[node name="ArtNotes" type="Node" parent="."]
+script = ExtResource("91_art_notes")
+
+[node name="SpawnPoint" type="Marker3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -72, 0.2, 60)
+
+[node name="ArrivalPortal" parent="." instance=ExtResource("3_portal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72, 3.90, 45)
+opening_radius = 6.0
+follow_art_marker = false
+metadata/verify_unit = "Portal"
+
+[node name="Portal" parent="." instance=ExtResource("3_portal")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.4, 3.90, 1270.5)
+preview_scene = ExtResource("7_next_art")
+opens_onto = 1
+rim_color = Color(0.02, 0.02, 0.025, 1)
+auto_rim_color = false
+view_fill = 1.0
+rim_core_color = Color(0.25, 0.25, 0.28, 1)
+sparkles_follow_rim = false
+sparkle_color = Color(0.35, 0.35, 0.4, 1)
+motes_follow_rim = false
+motes_color = Color(0.05, 0.05, 0.06, 0.9)
+opening_radius = 6.0
+follow_art_marker = false
+metadata/verify_unit = "Portal"
+
+[node name="GoldPortal" parent="." instance=ExtResource("3_portal")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -175.9, 3.90, 1271.5)
+preview_scene = ExtResource("8_gold_art")
+opens_onto = 1
+rim_color = Color(1, 0.76, 0.2, 1)
+auto_rim_color = false
+view_fill = 0.8
+sparkles_follow_rim = true
+motes_follow_rim = true
+motes_color = Color(1, 0.8, 0.3, 0.9)
+opening_radius = 6.0
+follow_art_marker = false
+metadata/verify_unit = "Portal"
+
+[node name="GatesEnd" type="Marker3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -76, 1, 1150)
+
+[node name="GateWalls" type="Node3D" parent="."]
+
+[node name="Wall1" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, -9.750, 280.0, 104.325)
+size = Vector3(179.650, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall2" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(-0.006671, 0, -0.999978, 0, 1, 0, 0.999978, 0, -0.006671, -10.025, 280.0, 234.875)
+size = Vector3(83.452, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall3" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(0.020324, 0, -0.999793, 0, 1, 0, 0.999793, 0, 0.020324, -9.525, 280.0, 314.225)
+size = Vector3(77.266, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall4" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(-0.100248, 0, -0.994962, 0, 1, 0, 0.994962, 0, -0.100248, -13.750, 280.0, 401.975)
+size = Vector3(100.753, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall5" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(0.007624, 0, -0.999971, 0, 1, 0, 0.999971, 0, 0.007624, -18.450, 280.0, 490.950)
+size = Vector3(79.702, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall6" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(-0.001076, 0, -0.999999, 0, 1, 0, 0.999999, 0, -0.001076, -18.200, 280.0, 576.775)
+size = Vector3(93.950, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall7" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(0.152830, 0, -0.988253, 0, 1, 0, 0.988253, 0, 0.152830, -12.675, 280.0, 659.300)
+size = Vector3(73.957, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall8" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(-0.006671, 0, -0.999978, 0, 1, 0, 0.999978, 0, -0.006671, -7.375, 280.0, 736.575)
+size = Vector3(83.452, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall9" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(0.020965, 0, -0.999780, 0, 1, 0, 0.999780, 0, 0.020965, -6.850, 280.0, 815.950)
+size = Vector3(77.317, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall10" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(-0.100248, 0, -0.994962, 0, 1, 0, 0.994962, 0, -0.100248, -11.050, 280.0, 903.725)
+size = Vector3(100.753, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall11" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(0.007629, 0, -0.999971, 0, 1, 0, 0.999971, 0, 0.007629, -15.750, 280.0, 992.675)
+size = Vector3(79.652, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall12" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(-0.001075, 0, -0.999999, 0, 1, 0, 0.999999, 0, -0.001075, -15.500, 280.0, 1078.500)
+size = Vector3(94.000, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall13" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, 17.225, 280.0, 1125.000)
+size = Vector3(66.550, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall14" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, 0.000000, 50.000, 280.0, 1237.500)
+size = Vector3(226.000, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall15" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(-1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, -1.000000, -85.000, 280.0, 1350.000)
+size = Vector3(271.000, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall16" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(0.000000, 0, 1.000000, 0, 1, 0, -1.000000, 0, 0.000000, -220.000, 280.0, 1235.600)
+size = Vector3(229.800, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall17" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -178.550, 280.0, 1121.200)
+size = Vector3(83.900, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall18" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(0.000538, 0, 1.000000, 0, 1, 0, -1.000000, 0, 0.000538, -137.075, 280.0, 1074.725)
+size = Vector3(93.950, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall19" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(-0.006993, 0, 0.999976, 0, 1, 0, -0.999976, 0, -0.006993, -137.325, 280.0, 988.925)
+size = Vector3(79.652, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall20" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(0.100248, 0, 0.994962, 0, 1, 0, -0.994962, 0, 0.100248, -132.600, 280.0, 899.975)
+size = Vector3(100.753, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall21" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(-0.020965, 0, 0.999780, 0, 1, 0, -0.999780, 0, -0.020965, -128.400, 280.0, 812.200)
+size = Vector3(77.317, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall22" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(0.006671, 0, 0.999978, 0, 1, 0, -0.999978, 0, 0.006671, -128.925, 280.0, 732.825)
+size = Vector3(83.452, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall23" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(-0.152160, 0, 0.988356, 0, 1, 0, -0.988356, 0, -0.152160, -134.200, 280.0, 655.550)
+size = Vector3(73.949, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall24" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(0.000538, 0, 1.000000, 0, 1, 0, -1.000000, 0, 0.000538, -139.725, 280.0, 573.025)
+size = Vector3(93.950, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall25" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(-0.006988, 0, 0.999976, 0, 1, 0, -0.999976, 0, -0.006988, -139.975, 280.0, 487.200)
+size = Vector3(79.702, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall26" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(0.100248, 0, 0.994962, 0, 1, 0, -0.994962, 0, 0.100248, -135.250, 280.0, 398.225)
+size = Vector3(100.753, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall27" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(-0.020965, 0, 0.999780, 0, 1, 0, -0.999780, 0, -0.020965, -131.050, 280.0, 310.450)
+size = Vector3(77.317, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall28" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(0.006675, 0, 0.999978, 0, 1, 0, -0.999978, 0, 0.006675, -131.575, 280.0, 231.100)
+size = Vector3(83.402, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall29" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(0.000000, 0, 1.000000, 0, 1, 0, -1.000000, 0, 0.000000, -131.300, 280.0, 102.450)
+size = Vector3(175.900, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Wall30" parent="GateWalls" instance=ExtResource("4_barrier")]
+transform = Transform3D(1.000000, 0, -0.000000, 0, 1, 0, 0.000000, 0, 1.000000, -70.525, 280.0, 15.000)
+size = Vector3(122.550, 600.0, 1)
+floor_color = Color(0.784, 0.784, 0.784, 1)
+
+[node name="Barriers" type="Node3D" parent="."]
+script = ExtResource("95_level_bounds")
+
+[node name="North" parent="Barriers" instance=ExtResource("4_barrier")]
+size = Vector3(160, 240, 1)
+
+[node name="South" parent="Barriers" instance=ExtResource("4_barrier")]
+size = Vector3(160, 240, 1)
+
+[node name="East" parent="Barriers" instance=ExtResource("4_barrier")]
+size = Vector3(1, 240, 300)
+
+[node name="West" parent="Barriers" instance=ExtResource("4_barrier")]
+size = Vector3(1, 240, 300)
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="DialogueBox" parent="UI" instance=ExtResource("6_dialogue")]

@@ -10,7 +10,7 @@ billboard_mode = 3
 
 [sub_resource type="QuadMesh" id="QuadMesh_pixel"]
 material = SubResource("StandardMaterial3D_pixel")
-size = Vector2(0.07, 0.07)
+size = Vector2(0.09, 0.09)
 
 [sub_resource type="Gradient" id="Gradient_flame"]
 interpolation_mode = 1
@@ -22,13 +22,13 @@ script = ExtResource("1_rocket")
 
 [node name="PixelSpray" type="CPUParticles3D" parent="."]
 emitting = false
-amount = 48
+amount = 96
 lifetime = 0.35
 local_coords = false
 mesh = SubResource("QuadMesh_pixel")
 direction = Vector3(0, 0, 1)
 spread = 12.0
 gravity = Vector3(0, -2, 0)
-initial_velocity_min = 6.0
-initial_velocity_max = 10.0
+initial_velocity_min = 12.0
+initial_velocity_max = 20.0
 color_ramp = SubResource("Gradient_flame")

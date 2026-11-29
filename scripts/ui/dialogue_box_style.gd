@@ -26,9 +26,21 @@ const DEFAULT_CHARACTERS_PER_SECOND := 40.0
 @export var glow_color: Color = Color(1.0, 1.0, 1.0, 0.0)
 ## Soft dark halo behind the text so it reads over bright skies; alpha is its strength.
 @export var shade_color: Color = Color(0.0, 0.0, 0.0, 0.5)
+## Soft dark band behind each wrapped line (see [member DialogueText.backing_color]); alpha
+## is its strength over the line, 0 for none. It fades out over [member backing_feather] px to
+## the sides (less above and below).
+@export var backing_color: Color = Color(0.0, 0.0, 0.0, 0.0)
+@export var backing_feather: float = 110.0
 @export var font_size: int = DEFAULT_FONT_SIZE
 @export var alignment: HorizontalAlignment = HORIZONTAL_ALIGNMENT_CENTER
 @export var reveal: DialogueText.Reveal = DialogueText.Reveal.FADE_WORDS
+## Chrome lettering (the Chrome Halo look, [ChromeKit]): the line's faces are chromed and
+## stand on a brown extrusion [member extrude_pixels] deep with a thin dark outline.
+@export var chrome: bool = false
+@export var extrude_pixels: int = 0
+@export var extrude_color: Color = ChromeKit.EXTRUDE_COLOR
+@export var outline_pixels: int = 0
+@export var outline_color: Color = ChromeKit.OUTLINE_COLOR
 ## Typewriter speed for these lines.
 @export var characters_per_second: float = DEFAULT_CHARACTERS_PER_SECOND
 ## Show the speaker tag (e.g. [code]stranger >[/code]) before the line.
@@ -91,4 +103,5 @@ func _look_up_library() -> void:
 			_library_fonts.append(FontLibrary.player_font())
 		FontSet.GOD:
 			_library_fonts = FontLibrary.god_fonts()
-	_library_glyph_fonts = FontLibrary.god_glyph_fonts()
+	for glyph_font: Font in FontLibrary.god_glyph_fonts():
+		_library_glyph_fonts.append(FontLibrary.with_readable_fallback(glyph_font))

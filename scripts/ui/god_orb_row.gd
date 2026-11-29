@@ -25,9 +25,16 @@ var speaking_speaker: StringName = &""
 var colour_speaker: StringName = DialogueSpeakers.GOD
 ## True while the light flashes violently.
 var frenzy: bool = false
+## The colour the unknown gods (???) speak in: a new random one for every ??? line
+## ([method reroll_unknown_tint]), so the nameless gods never read as one voice.
+var unknown_tint: Color = DialogueSpeakers.tint(DialogueSpeakers.UNKNOWN_GOD)
 
 var _step_left: float = 0.0
 var _rng := RandomNumberGenerator.new()
+
+
+func _init() -> void:
+	_rng.randomize()
 
 
 func _ready() -> void:
@@ -47,7 +54,7 @@ func _process(delta: float) -> void:
 			_strobe(orb)
 		return
 	var weight := 1.0 - exp(-tint_rate * delta)
-	orb.tint = orb.tint.lerp(DialogueSpeakers.tint(colour_speaker), weight)
+	orb.tint = orb.tint.lerp(target_tint(colour_speaker), weight)
 
 
 ## The one god light; null if the row has none.
@@ -83,9 +90,26 @@ func set_presence(speaker: StringName, amount: float) -> void:
 func ensure_present(speaker: StringName) -> void:
 	for orb: GodOrb in orbs_for(speaker):
 		if orb.intensity <= 0.0 and orb.presence <= 0.0:
-			orb.tint = DialogueSpeakers.tint(speaker)
+			orb.tint = target_tint(speaker)
 		orb.presence = maxf(orb.presence, 1.0)
 		colour_speaker = speaker
+
+
+## The colour the light settles on while [param speaker] talks: the god's own tint, or
+## [member unknown_tint] for the unknown gods.
+func target_tint(speaker: StringName) -> Color:
+	if speaker == DialogueSpeakers.UNKNOWN_GOD:
+		return unknown_tint
+	return DialogueSpeakers.tint(speaker)
+
+
+## Picks a new random, vivid [member unknown_tint], never close in hue to the last one.
+func reroll_unknown_tint() -> void:
+	var last_hue := unknown_tint.h
+	var hue := _rng.randf()
+	if absf(hue - last_hue) < 0.12 or absf(hue - last_hue) > 0.88:
+		hue = fposmod(hue + 0.33, 1.0)
+	unknown_tint = Color.from_hsv(hue, _rng.randf_range(0.55, 0.8), 1.0)
 
 
 ## Makes the light talk for [param speaker] and glide to its colour; empty (or a non-god)

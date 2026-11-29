@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="DialogueSequence" format=3]
+
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_line.gd" id="1_line"]
+[ext_resource type="Script" path="res://scripts/dialogue/dialogue_sequence.gd" id="2_seq"]
+
+[sub_resource type="Resource" id="Line_01"]
+script = ExtResource("1_line")
+speaker = &"player"
+text = "What is this?"
+note = "User 2026-11-29: level 8, on riding out of the gold torii gates"
+
+[sub_resource type="Resource" id="Line_02"]
+script = ExtResource("1_line")
+speaker = &"god"
+text = "Nothing to fret about, just pick the right portal."
+note = "User 2026-11-29: level 8, on riding out of the gold torii gates"
+
+[sub_resource type="Resource" id="Line_03"]
+script = ExtResource("1_line")
+speaker = &"player"
+text = "But I feel I'll be running away from something."
+note = "User 2026-11-29: level 8, on riding out of the gold torii gates"
+
+[sub_resource type="Resource" id="Line_04"]
+script = ExtResource("1_line")
+speaker = &"god"
+text = "You will be a god. Such worries are not needed."
+note = "User 2026-11-29: level 8, on riding out of the gold torii gates"
+
+[resource]
+script = ExtResource("2_seq")
+id = &"level_8_gates"
+lines = Array[ExtResource("1_line")]([SubResource("Line_01"), SubResource("Line_02"), SubResource("Line_03"), SubResource("Line_04")])

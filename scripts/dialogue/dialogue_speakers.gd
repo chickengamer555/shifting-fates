@@ -12,12 +12,19 @@ const RED_GOD := &"red_god"
 const BLUE_GOD := &"blue_god"
 ## A god whose name the player does not know yet; shown as "???".
 const UNKNOWN_GOD := &"unknown_god"
+## Every god at once (the GDD's "All" in the ending, and Portal 8's "all together"): their
+## words come in the gods' flash (see [method DialogueBox.set_chorus]).
+const ALL_GODS := &"all_gods"
+## The player's mother, at the hospital bedside in the ending.
+const MOTHER := &"mother"
 const DOCTOR := &"doctor"
 ## Scene-setting text with no speaker name.
 const NARRATION := &"narration"
 
-const ALL: Array[StringName] = [PLAYER, GOD, RED_GOD, BLUE_GOD, UNKNOWN_GOD, DOCTOR, NARRATION]
-const GODS: Array[StringName] = [GOD, RED_GOD, BLUE_GOD, UNKNOWN_GOD]
+const ALL: Array[StringName] = [
+	PLAYER, GOD, RED_GOD, BLUE_GOD, UNKNOWN_GOD, ALL_GODS, DOCTOR, MOTHER, NARRATION,
+]
+const GODS: Array[StringName] = [GOD, RED_GOD, BLUE_GOD, UNKNOWN_GOD, ALL_GODS]
 
 const DISPLAY_NAMES: Dictionary[StringName, String] = {
 	PLAYER: "You",
@@ -25,7 +32,9 @@ const DISPLAY_NAMES: Dictionary[StringName, String] = {
 	RED_GOD: "Red God",
 	BLUE_GOD: "Blue God",
 	UNKNOWN_GOD: "???",
+	ALL_GODS: "All",
 	DOCTOR: "Doctor",
+	MOTHER: "Mother",
 	NARRATION: "",
 }
 
@@ -36,6 +45,7 @@ const TINTS: Dictionary[StringName, Color] = {
 	RED_GOD: Color(1.0, 0.4, 0.32),
 	BLUE_GOD: Color(0.42, 0.66, 1.0),
 	UNKNOWN_GOD: Color(0.72, 0.68, 0.92),
+	ALL_GODS: Color(1.0, 0.98, 0.92),
 }
 ## Every colour the light flickers through during the gods' flash.
 const FLASH_TINTS: Array[Color] = [

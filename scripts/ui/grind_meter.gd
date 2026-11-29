@@ -6,12 +6,13 @@ extends Control
 ## Like the balance arcs of other skate games: small, close to the skater, readable at a
 ## glance. The [Hud] calls [method follow] each frame with the skater's position; the meter
 ## projects it through the active camera and sits [member below_feet] px under the feet.
-## [br]- The arch is a hairline that fades out at both ends, with a slightly brighter safe
-##   zone in the middle ([member safe_fraction]) and its outer ends tinted towards
-##   [member danger_color] past [member danger_fraction].
-## [br]- The needle is a small dot with a short radial tick and a soft glow. It eases after
-##   [member balance] (no jitter), and its colour runs calm -> warm -> danger as it nears an
-##   end; in the danger zone its glow pulses.
+## [br]Drawn in the Chrome Halo look ([ChromeKit]): the arch is a thick dark groove with a
+##   chrome bevel (light outer lip, dark inner lip) and a dark outline, so it reads over any
+##   level and through the CRT filter. Its middle ([member safe_fraction]) is filled with
+##   gold, its ends past [member danger_fraction] with red.
+## [br]- The needle is a glass ball (the settings sliders' knob) riding in the groove. It eases
+##   after [member balance] (no jitter); it tints calm -> warm -> danger as it nears an end,
+##   and in the danger zone a red glow pulses round it.
 ## [br]Set [member balance]; read [member needle_offset] for where the needle is drawn.
 
 ## Points the arch is drawn with.
@@ -20,25 +21,26 @@ const ARC_SEGMENTS := 48
 const FALLBACK_ANCHOR := Vector2(0.5, 0.78)
 ## The meter is kept this far (px) inside the screen edges.
 const SCREEN_MARGIN := 12.0
+const BALL := preload("res://scenes/ui/themes/chrome/ball.png")
+## Chrome bevel: light outer lip, dark inner lip and the outline round the groove.
+const LIP_LIGHT := Color(1.0, 1.0, 1.0, 0.9)
+const LIP_DARK := Color("#3c4452")
 
 ## Radius (px) of the circle the arch is part of: larger is flatter.
 @export var arc_radius: float = 190.0
 ## Angle (degrees) the whole arch spans.
-@export var arc_span_deg: float = 50.0
-## Thickness (px) of the arch.
-@export var line_width: float = 2.5
-## Thickness (px) of the brighter safe zone.
-@export var safe_width: float = 3.5
+@export var arc_span_deg: float = 62.0
+## Thickness (px) of the groove.
+@export var line_width: float = 12.0
+## Thickness (px) of the gold safe zone and the red ends inside the groove.
+@export var safe_width: float = 7.0
 ## |balance| inside which the rider is safe (the brighter middle of the arch).
 @export var safe_fraction: float = 0.4
 ## |balance| past which the rider is about to fall (the ends tint, the needle turns red).
 @export var danger_fraction: float = 0.75
-## Radius (px) of the needle's dot and of its glow.
-@export var needle_radius: float = 5.0
-@export var glow_radius: float = 13.0
-## How far (px) the needle's tick reaches inside and outside the arch.
-@export var tick_inside: float = 11.0
-@export var tick_outside: float = 4.0
+## Radius (px) of the needle's glass ball and of its danger glow.
+@export var needle_radius: float = 11.0
+@export var glow_radius: float = 20.0
 ## How far (px) under the rider's projected feet the meter's centre sits.
 @export var below_feet: float = 34.0
 ## How quickly the meter follows the rider on screen and the needle follows the balance (1/s).
@@ -48,10 +50,10 @@ const SCREEN_MARGIN := 12.0
 @export var fade_seconds: float = 0.14
 ## How fast (rad/s) the glow pulses in the danger zone.
 @export var pulse_speed: float = 13.0
-@export var track_color: Color = Color(1.0, 1.0, 1.0, 0.6)
-@export var shadow_color: Color = Color(0.04, 0.03, 0.06, 0.42)
-@export var safe_color: Color = Color(1.0, 0.95, 0.86, 1.0)
-@export var calm_color: Color = Color(1.0, 0.95, 0.86, 1.0)
+@export var track_color: Color = Color("#0d1420")
+@export var shadow_color: Color = Color(0.1, 0.06, 0.03, 0.95)
+@export var safe_color: Color = Color("#e7b968")
+@export var calm_color: Color = Color(1.0, 1.0, 1.0, 1.0)
 @export var warm_color: Color = Color(1.0, 0.74, 0.38, 1.0)
 @export var danger_color: Color = Color(1.0, 0.36, 0.3, 1.0)
 
@@ -132,61 +134,52 @@ func needle_color(lean: float) -> Color:
 func _draw() -> void:
 	var half := _half_span()
 	var centre := Vector2(size.x * 0.5, size.y * 0.5 - _sag() * 0.5 + arc_radius)
-	var track := PackedVector2Array()
-	var track_colours := PackedColorArray()
-	var shadow_colours := PackedColorArray()
-	for index: int in ARC_SEGMENTS + 1:
-		var t := float(index) / float(ARC_SEGMENTS) * 2.0 - 1.0
-		track.append(_on_arc(centre, t * half, 0.0))
-		var end_fade := 1.0 - pow(absf(t), 10.0)
-		var tint := smoothstep(danger_fraction, 1.0, absf(t))
-		var colour := track_color.lerp(Color(danger_color, 0.6), tint)
-		track_colours.append(Color(colour, colour.a * end_fade * _fade))
-		shadow_colours.append(Color(shadow_color, shadow_color.a * end_fade * _fade))
-	draw_polyline_colors(track, shadow_colours, line_width + 3.5, true)
-	draw_polyline_colors(track, track_colours, line_width, true)
-	_draw_safe_zone(centre, half)
+	var lip := line_width * 0.5
+	_draw_band(centre, -half, half, 0.0, line_width + 5.0, shadow_color)
+	_draw_band(centre, -half, half, 0.0, line_width, track_color)
+	_draw_band(centre, -half, half, lip - 1.0, 2.0, LIP_LIGHT)
+	_draw_band(centre, -half, half, -lip + 1.0, 2.0, LIP_DARK)
+	_draw_band(centre, -half * safe_fraction, half * safe_fraction, 0.0, safe_width, safe_color)
+	_draw_band(centre, -half * safe_fraction, half * safe_fraction, safe_width * 0.3, 1.5,
+		Color(1.0, 0.96, 0.8, 0.9))
+	for side: float in [-1.0, 1.0]:
+		_draw_band(centre, side * half * danger_fraction, side * half, 0.0, safe_width,
+			danger_color)
 	_draw_ticks(centre, half)
 	_draw_needle(centre, half)
 
 
-func _draw_safe_zone(centre: Vector2, half: float) -> void:
-	var zone := PackedVector2Array()
-	var colours := PackedColorArray()
-	var steps := maxi(roundi(ARC_SEGMENTS * safe_fraction), 2)
+## A band along the arch from angle [param from] to [param to], centred [param lift] px
+## outside it, [param width] px thick, faded in with the meter.
+func _draw_band(centre: Vector2, from: float, to: float, lift: float, width: float,
+		colour: Color) -> void:
+	var points := PackedVector2Array()
+	var steps := maxi(roundi(ARC_SEGMENTS * absf(to - from) / (_half_span() * 2.0)), 2)
 	for index: int in steps + 1:
-		var t := float(index) / float(steps) * 2.0 - 1.0
-		zone.append(_on_arc(centre, t * half * safe_fraction, 0.0))
-		var soft := 1.0 - pow(absf(t), 6.0)
-		colours.append(Color(safe_color, safe_color.a * soft * _fade))
-	draw_polyline_colors(zone, colours, safe_width, true)
+		points.append(_on_arc(centre, lerpf(from, to, float(index) / float(steps)), lift))
+	draw_polyline(points, Color(colour, colour.a * _fade), width, true)
 
 
 func _draw_ticks(centre: Vector2, half: float) -> void:
-	var middle := Color(safe_color, 0.85 * _fade)
-	draw_line(_on_arc(centre, 0.0, -5.0), _on_arc(centre, 0.0, 5.0), middle, 1.5, true)
-	var end_colour := Color(danger_color, 0.8 * _fade)
-	for side: float in [-1.0, 1.0]:
-		var angle := side * half * danger_fraction
-		draw_line(_on_arc(centre, angle, -4.0), _on_arc(centre, angle, 4.0), end_colour, 1.5,
-				true)
+	var lip := line_width * 0.5 + 3.0
+	var middle := Color(1.0, 1.0, 1.0, _fade)
+	draw_line(_on_arc(centre, 0.0, -lip), _on_arc(centre, 0.0, lip), shadow_color, 4.0, true)
+	draw_line(_on_arc(centre, 0.0, -lip), _on_arc(centre, 0.0, lip), middle, 2.0, true)
 
 
 func _draw_needle(centre: Vector2, half: float) -> void:
 	var angle := _shown * half
 	var colour := needle_color(_shown)
 	var danger := smoothstep(danger_fraction, 1.0, absf(_shown))
-	var pulse := 1.0 + 0.7 * danger * (0.5 + 0.5 * sin(_clock * pulse_speed))
 	var tip := _on_arc(centre, angle, 0.0)
-	draw_circle(tip, glow_radius, Color(colour, 0.1 * pulse * _fade), true, -1.0, true)
-	draw_circle(tip, glow_radius * 0.55, Color(colour, 0.2 * pulse * _fade), true, -1.0, true)
-	var outline := Color(shadow_color, shadow_color.a * _fade)
-	var inner := _on_arc(centre, angle, -tick_inside)
-	var outer := _on_arc(centre, angle, tick_outside)
-	draw_line(inner, outer, outline, 4.0, true)
-	draw_line(inner, outer, Color(colour, _fade), 2.0, true)
-	draw_circle(tip, needle_radius + 1.5, outline, true, -1.0, true)
-	draw_circle(tip, needle_radius, Color(colour, _fade), true, -1.0, true)
+	if danger > 0.0:
+		var pulse := 0.5 + 0.5 * sin(_clock * pulse_speed)
+		draw_circle(tip, glow_radius, Color(danger_color, 0.35 * danger * pulse * _fade), true,
+			-1.0, true)
+	draw_circle(tip, needle_radius + 2.0, Color(shadow_color, shadow_color.a * _fade), true,
+		-1.0, true)
+	var box := Rect2(tip - Vector2.ONE * needle_radius, Vector2.ONE * needle_radius * 2.0)
+	draw_texture_rect(BALL, box, false, Color(colour, _fade))
 
 
 ## Point on the arch at [param angle] (0 = top middle), [param lift] px outside it.

@@ -1,0 +1,98 @@
+{
+  "id": "ScoreKeeper",
+  "kind": "scene",
+  "title": "Score keeper: level goals and grapple-tutorial reset",
+  "description": "Each level's point goal is raised about 25% (level 1: 12500). Combo points are unscaled catalog values. When a level's grapple-teaching tutorial course finishes its lessons, the score and the combo in progress start over.",
+  "script_paths": [
+    "res://scripts/scoring/combo_tracker.gd",
+    "res://scripts/scoring/score_keeper.gd",
+    "res://scripts/scoring/style_zone.gd",
+    "res://scripts/world/level_controller.gd",
+    "res://autoload/game_state.gd"
+  ],
+  "expected_fail": [
+    {
+      "fixture": "lie-tutorial-not-ended",
+      "must_fail": [
+        "tutorial-end-zeroes-score",
+        "tutorial-end-drops-combo"
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "trick-banks-unscaled",
+      "frames": 2
+    },
+    {
+      "id": "goal-raised",
+      "frames": 1,
+      "repro": true,
+      "reported": "increase score amount by a bit ... no i mean the score goal not the scores"
+    },
+    {
+      "id": "tutorial-end-resets",
+      "frames": 2,
+      "repro": true,
+      "reported": "In the grapple tutoiral when it ends restart the players current score and combo"
+    },
+    {
+      "id": "lie-tutorial-not-ended",
+      "frames": 2,
+      "probe": true
+    }
+  ],
+  "invariants": [
+    {
+      "id": "trick-500-banks-500",
+      "only_fixtures": [
+        "trick-banks-unscaled"
+      ],
+      "assertion": {
+        "kind": "property-equals",
+        "property": "score",
+        "value": 500
+      }
+    },
+    {
+      "id": "goals-raised",
+      "only_fixtures": [
+        "goal-raised"
+      ],
+      "code": true
+    },
+    {
+      "id": "tutorial-end-zeroes-score",
+      "only_fixtures": [
+        "tutorial-end-resets",
+        "lie-tutorial-not-ended"
+      ],
+      "assertion": {
+        "kind": "property-equals",
+        "property": "score",
+        "value": 0
+      }
+    },
+    {
+      "id": "tutorial-end-drops-combo",
+      "only_fixtures": [
+        "tutorial-end-resets",
+        "lie-tutorial-not-ended"
+      ],
+      "code": true
+    },
+    {
+      "id": "tutorial-end-scores-again",
+      "only_fixtures": [
+        "tutorial-end-resets"
+      ],
+      "code": true
+    },
+    {
+      "id": "clean",
+      "assertion": {
+        "kind": "no-errors"
+      }
+    }
+  ]
+}

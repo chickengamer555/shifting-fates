@@ -17,9 +17,15 @@ const DASH := &"dash"
 const GRAPPLE_FIRE := &"grapple_fire"
 const GRAPPLE_ATTACH := &"grapple_attach"
 const GRAPPLE_RELEASE := &"grapple_release"
+## A hook stuck: a bright two-note lock-on ping heard at the rider, however far the hook went.
+const GRAPPLE_LOCK := &"grapple_lock"
 const GRAPPLE_REEL := &"grapple_reel"
 const COMBO_GAIN := &"combo_gain"
 const COMBO_SUB := &"combo_sub"
+## Quiet low boop for a 0.1x combo step that stays inside the same whole number.
+const COMBO_TICK := &"combo_tick"
+## Hit under a landing that banks points; louder and deeper the more it banks.
+const SCORE_IMPACT := &"score_impact"
 const ROLLING := &"rolling"
 const ROLLING_WOOD := &"rolling_wood"
 const ROLLING_METAL := &"rolling_metal"
@@ -47,6 +53,9 @@ const TRICK := &"trick"
 const UI_HOVER := &"ui_hover"
 const UI_CLICK := &"ui_click"
 const UI_BACK := &"ui_back"
+## Time trial (route) rings: a checkpoint passed, and the end ring crossed.
+const TRIAL_CHECKPOINT := &"trial_checkpoint"
+const TRIAL_FINISH := &"trial_finish"
 
 ## Speakers that have voice slots. Ids match [DialogueSpeakers].
 const SPEAKER_GOD := &"god"
@@ -64,8 +73,10 @@ const LAND_CUES: Array[StringName] = [LAND, LAND_WOOD, LAND_METAL, LAND_GRASS, L
 
 ## Short sounds fired with [method AudioDirector.play_cue].
 const ONE_SHOTS: Array[StringName] = [
-	DASH, GRAPPLE_FIRE, GRAPPLE_ATTACH, GRAPPLE_RELEASE, COMBO_GAIN, COMBO_SUB, OLLIE,
+	DASH, GRAPPLE_FIRE, GRAPPLE_ATTACH, GRAPPLE_LOCK, GRAPPLE_RELEASE, COMBO_GAIN, COMBO_SUB,
+	COMBO_TICK, SCORE_IMPACT, OLLIE,
 	LAND, LAND_WOOD, LAND_METAL, LAND_GRASS, LAND_WATER, TRICK, UI_HOVER, UI_CLICK, UI_BACK,
+	TRIAL_CHECKPOINT, TRIAL_FINISH,
 ]
 ## Cues that play as seamless loops. [method get_stream] turns looping on for an authored
 ## Ogg or MP3 stream in one of these slots, in case its import settings left it off.
@@ -76,13 +87,15 @@ const LOOP_CUES: Array[StringName] = [
 ## Wind layers, quietest (slowest) first.
 const WIND_LAYERS: Array[StringName] = [WIND_LOW, WIND_MID, WIND_HIGH]
 const ALL_CUES: Array[StringName] = [
-	DASH, GRAPPLE_FIRE, GRAPPLE_ATTACH, GRAPPLE_RELEASE, GRAPPLE_REEL, COMBO_GAIN, COMBO_SUB,
+	DASH, GRAPPLE_FIRE, GRAPPLE_ATTACH, GRAPPLE_LOCK, GRAPPLE_RELEASE, GRAPPLE_REEL, COMBO_GAIN,
+	COMBO_SUB, COMBO_TICK, SCORE_IMPACT,
 	ROLLING, ROLLING_WOOD, ROLLING_METAL, ROLLING_GRASS, ROLLING_WATER,
 	GRIND, ROCKET, WIND_LOW, WIND_MID, WIND_HIGH, HEART_MONITOR,
 	GOD_VOICE_INTRO, GOD_VOICE_LOOP, GOD_VOICE_OUTRO,
 	DOCTOR_VOICE_INTRO, DOCTOR_VOICE_LOOP, DOCTOR_VOICE_OUTRO,
 	OLLIE, LAND, LAND_WOOD, LAND_METAL, LAND_GRASS, LAND_WATER, TRICK,
 	UI_HOVER, UI_CLICK, UI_BACK,
+	TRIAL_CHECKPOINT, TRIAL_FINISH,
 ]
 
 # Placeholder recipe numbers. Seeds only need to differ per sound and never change.
@@ -175,15 +188,21 @@ const DOCTOR_SEED := 707
 @export var grapple_fire: AudioStream
 ## Hook biting into the anchor.
 @export var grapple_attach: AudioStream
+## Hook stuck, heard at the rider: the "it caught" confirmation.
+@export var grapple_lock: AudioStream
 ## Hook letting go.
 @export var grapple_release: AudioStream
-## Rope reeling in while both hooks pull.
+## Rope reeling in while a hook zips the skater in.
 @export var grapple_reel: AudioStream
 
 @export_group("Combo")
 @export var combo_gain: AudioStream
 ## Low layer under [member combo_gain]; louder as the combo climbs.
 @export var combo_sub: AudioStream
+## Small 0.1x combo steps (the coin is kept for whole numbers).
+@export var combo_tick: AudioStream
+## Landing hit scaled by the points banked ([method AudioDirector.play_score_impact]).
+@export var score_impact: AudioStream
 
 @export_group("Wind")
 @export var wind_low: AudioStream
@@ -200,6 +219,12 @@ const DOCTOR_SEED := 707
 @export var ui_click: AudioStream
 ## Backing out of a menu.
 @export var ui_back: AudioStream
+
+@export_group("Time trials")
+## A route checkpoint ring passed: a quick rising bell (Sfx/trial_checkpoint.ogg).
+@export var trial_checkpoint: AudioStream
+## The route's end ring crossed: a bell arpeggio (Sfx/trial_finish.ogg).
+@export var trial_finish: AudioStream
 
 @export_group("Voices")
 @export var god_voice_intro: AudioStream

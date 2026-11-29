@@ -103,3 +103,4 @@ size_flags_horizontal = 3
 mouse_filter = 2
 script = ExtResource("8_text")
 visible_characters = 0
+line_spacing = 12.0

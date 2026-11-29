@@ -1,7 +1,7 @@
 class_name PaintChoiceButton
 extends Button
 ## A choice on the paint panel drawn the way the menu's wishes are: no box, just its text or
-## icon. The chosen one (pressed) glows in the gods' warm light with a short line of light
+## icon. The chosen one (pressed) glows in the levels' gold with a short line of light
 ## under it; hovering lights it halfway.
 
 ## Seconds the light takes to come or go.
@@ -14,7 +14,7 @@ const LINE_SHARE := 0.6
 ## How far inside its box an outlined choice's frame is drawn.
 const OUTLINE_INSET := 1.5
 
-@export var light_color: Color = Color(1.0, 0.96, 0.86, 1.0)
+@export var light_color: Color = Color(0.98, 0.8, 0.42, 1.0)
 ## Draws a faint frame of light round the choice, so a one-off action (not one of a set of
 ## choices) reads as a button.
 @export var outlined: bool = false

@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="PortalLayout" format=3 uid="uid://b01ampb0r5dae"]
+
+[ext_resource type="Script" uid="uid://b0uomnnsy7bs8" path="res://scripts/world/portal_layout.gd" id="1_8o244"]
+
+[resource]
+script = ExtResource("1_8o244")
+entries = {
+"res://Assets/Levels/intro level.tscn::Portal": {
+"frame": Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 132.02687, 32.03782, -101.89383),
+"radius": 4.55
+},
+"res://Assets/Levels/level 1.tscn::ArrivalPortal": {
+"frame": Transform3D(0.96244013, 0, -0.27149403, 0, 1, 0, 0.27149403, 0, 0.96244013, -11.609589, 2e-06, 35.83037),
+"radius": 2.1
+},
+"res://Assets/Levels/level 1.tscn::Portal": {
+"frame": Transform3D(-0.96244013, 0, 0.27149403, 0, 1, 0, -0.27149403, 0, -0.96244013, -42.350304, 2e-06, 144.80566),
+"radius": 2.1
+},
+"res://Assets/Levels/level 2.tscn::ArrivalPortal": {
+"frame": Transform3D(0.93067145, 0, 0.36585605, 0, 1, 0, -0.36585608, 0, 0.93067145, 93.686935, 22.433632, 118.15329),
+"radius": 7.65
+},
+"res://Assets/Levels/level 2.tscn::Portal": {
+"frame": Transform3D(0.941695, 0.30428594, 0.14359945, 0, 0.4267849, -0.9043532, -0.336468, 0.85162485, 0.40190113, 48.627304, 140.46996, 145.73872),
+"radius": 23.15
+},
+"res://Assets/Levels/level 3.tscn::ArrivalPortal": {
+"frame": Transform3D(-0.79780614, 0, -0.60291404, 0, 1, 0, 0.60291404, 0, -0.79780614, 14.025848, 72.150604, -26.073215),
+"radius": 4.85
+},
+"res://Assets/Levels/level 3.tscn::Portal": {
+"frame": Transform3D(0.79780614, 0, 0.60291404, 0, 1, 0, -0.60291404, 0, 0.79780614, 7.270767, 2.1014867, -52.296368),
+"radius": 5.1
+},
+"res://Assets/Levels/level 4.tscn::ArrivalPortal": {
+"frame": Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.330147, 98.55243, -32.65065),
+"radius": 6.783000040054322
+},
+"res://Assets/Levels/level 4.tscn::Portal": {
+"frame": Transform3D(-1, 0, 0, 0, 0.9640852, 0.26559305, 0, 0.26559305, -0.9640852, -32.104652, 75.91844, 330.87808),
+"radius": 13.496952
+},
+"res://Assets/Levels/level 5.tscn::ArrivalPortal": {
+"frame": Transform3D(-0.99319607, 0, 0.11645414, 0, 1, 0, -0.11645414, 0, -0.99319607, 78.26339, 107.82366, 27.507578),
+"radius": 2.1
+},
+"res://Assets/Levels/level 5.tscn::Portal": {
+"frame": Transform3D(0.21153393, 0, 0.97737074, 0, 1, 0, -0.97737074, 0, 0.21153395, -25.79125, 148.31927, 27.807861),
+"radius": 25.0
+},
+"res://Assets/Levels/level 6.tscn::ArrivalPortal": {
+"frame": Transform3D(0.22977005, 0, 0.97324497, 0, 1, 0, -0.97324497, 0, 0.22977003, -56.90215, 19.454498, 0),
+"radius": 16.470000386238098
+},
+"res://Assets/Levels/level 6.tscn::Portal": {
+"frame": Transform3D(0.06701731, -0.9977421, 0.0043942747, -0.0068679135, 0.0039427695, 0.99996865, -0.99772817, -0.06704538, -0.006588173, 135.34413, 624.4191, 30.92432),
+"radius": 23.1
+},
+"res://Assets/Levels/level 7.tscn::ArrivalPortal": {
+"frame": Transform3D(-0.9897012, 0.14155437, -0.021307735, 0.013618771, -0.05506658, -0.9983898, -0.14249979, -0.9883978, 0.052571658, 45.090294, 54.275017, -27.324131),
+"radius": 30.0
+},
+"res://Assets/Levels/level 7.tscn::Portal": {
+"frame": Transform3D(0.9991133, 0, 0.04210171, 0, 1, 0, -0.04210171, 0, 0.9991133, 60.636894, 548.87036, -268.0985),
+"radius": 5.9
+},
+"res://Assets/Levels/level 8.tscn::ArrivalPortal": {
+"frame": Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72, 3.9, 45),
+"radius": 6.0
+},
+"res://Assets/Levels/level 8.tscn::GoldPortal": {
+"frame": Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -175.9, 3.9, 1271.5),
+"radius": 6.0
+},
+"res://Assets/Levels/level 8.tscn::Portal": {
+"frame": Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4.4, 3.9, 1270.5),
+"radius": 6.0
+},
+"res://scenes/levels/void_art.tscn::ArrivalPortal": {
+"frame": Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0),
+"radius": 2.1
+}
+}

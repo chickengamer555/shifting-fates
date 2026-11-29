@@ -15,9 +15,35 @@ uniform float radius = 1.4;
 // 0 closed (only a speck of light) to 1 fully open.
 uniform float openness : hint_range(0.0, 1.0) = 1.0;
 uniform float glow_energy = 1.6;
+// The rim's hot centre runs towards this colour, by this much.
+uniform vec3 rim_core_color : source_color = vec3(1.0);
+uniform float rim_core_mix : hint_range(0.0, 1.0) = 0.55;
+// How tight the rim of light is (1 / its width in metres).
+uniform float rim_sharpness = 9.0;
+// How far (m) and how fast the rim wobbles.
+uniform float rim_wobble = 0.35;
+uniform float rim_wobble_speed = 0.35;
+// How much mist frays out from the rim, and how bright the sparks on the surface are.
+uniform float mist_amount = 0.8;
+uniform float sparkle_amount = 2.0;
+// The world seen through is tinted towards this colour (keeping its light and shade), by
+// this much (0: untinted).
+uniform vec3 view_tint : source_color = vec3(1.0);
+uniform float view_tint_amount : hint_range(0.0, 1.0) = 0.0;
+// Share of the view painted over flat in view_tint (keeps nothing of the world's brightness),
+// cleared as the viewer reaches the opening like the haze, so the ride through stays seamless.
+uniform float view_fill : hint_range(0.0, 1.0) = 0.0;
+// The sparks' colour: the rim's (towards white) while sparkle_follow_rim, else sparkle_color.
+uniform bool sparkle_follow_rim = true;
+uniform vec3 sparkle_color : source_color = vec3(1.0);
+// How dark the far world is shaded near the rim (0: not at all).
+uniform float edge_shade : hint_range(0.0, 1.0) = 0.3;
 // 1 when the viewer is right at the opening, in line with it: the view through shows pure,
 // with no rim, mist, sparks or ripple over it (set by portal.gd).
 uniform float clarity : hint_range(0.0, 1.0) = 0.0;
+// 1 in the editor: the opening is filled with a soft wash of the rim colour (there is no view
+// of the other world to show there).
+uniform float editor_fill : hint_range(0.0, 1.0) = 0.0;
 
 float hash(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -64,7 +90,7 @@ vec3 sample_preview(vec2 uv) {
 // opening reads as a passage with depth and the light around it stands out.
 vec3 deepen(vec3 view, float edge, vec3 tint) {
 	float depth = smoothstep(-0.02, -0.85, edge);
-	return view * mix(tint * 0.3, vec3(1.0), depth);
+	return view * mix(tint * edge_shade, vec3(1.0), depth);
 }
 
 void fragment() {
@@ -76,19 +102,24 @@ void fragment() {
 	float open_r = radius * openness;
 
 	// The rim is pushed around by slow noise and dissolves outward into mist.
-	float wobble = (fbm(vec2(a * 2.0, t * 0.35)) - 0.5) * 0.35;
+	float wobble = (fbm(vec2(a * 2.0, t * rim_wobble_speed)) - 0.5) * rim_wobble;
 	float edge = r - (open_r + wobble * openness);
 	float inside = smoothstep(0.12, -0.18, edge);
 	float mist = fbm(p * 1.6 + vec2(0.0, -t * 0.4)) * smoothstep(1.1, 0.0, edge);
-	float rim = exp(-abs(edge) * 9.0);
+	float rim = exp(-abs(edge) * rim_sharpness);
 	// The rim's hot core runs towards white; the mist keeps the colour.
-	vec3 light = mix(rim_color, mix(rim_color, vec3(1.0), 0.55), rim);
+	vec3 light = mix(rim_color, mix(rim_color, rim_core_color, rim_core_mix), rim);
 	float haze = 1.0 - clarity;
 	vec3 view = sample_preview(SCREEN_UV + p * 0.004 * sin(t + r * 4.0) * haze);
+	float shade = dot(view, vec3(0.299, 0.587, 0.114));
+	view = mix(view, view_tint * shade * 1.6, view_tint_amount);
+	view = mix(view, view_tint, view_fill * haze);
 	view = mix(view, deepen(view, edge, rim_color), haze);
-	vec3 col = mix(light * glow_energy * (rim + mist * 0.8), view, inside);
-	col += mix(rim_color, vec3(1.0), 0.6) * motes(p, t, 3.0, 0.35)
-		* smoothstep(1.4, 0.0, edge) * 2.0 * haze;
+	view = mix(view, rim_color * (0.25 + 0.2 * fbm(p * 0.9 + vec2(t * 0.1, 0.0))), editor_fill);
+	vec3 col = mix(light * glow_energy * (rim + mist * mist_amount), view, inside);
+	vec3 spark = sparkle_follow_rim ? mix(rim_color, vec3(1.0), 0.6) : sparkle_color;
+	col += spark * motes(p, t, 3.0, 0.35)
+		* smoothstep(1.4, 0.0, edge) * sparkle_amount * haze;
 	float alpha = max(inside, clamp(rim * 1.2 + mist * mist * 1.4, 0.0, 1.0)
 		* smoothstep(1.4, 0.2, edge) * haze);
 

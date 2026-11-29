@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://assembly.nz/godot-verify/feature-contract.schema.json",
+  "title": "Godot Verify — Feature Contract",
+  "description": "Tier-1 plain-language contract for a feature slice (e.g. 'player movement'). Each clause is a sentence bound to an invariant id on a unit, so the executable Tier-2 contracts trace back to agreed intent. Negotiated by proposer ↔ qa, signed by a human (Gateway 1).",
+  "type": "object",
+  "required": ["feature", "status", "clauses"],
+  "additionalProperties": false,
+  "properties": {
+    "feature": { "type": "string" },
+    "status": { "enum": ["draft", "executable", "signed"] },
+    "clauses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "statement"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Z][0-9]+$" },
+          "statement": { "type": "string", "description": "One observable sentence of intent." },
+          "invariant_id": { "type": "string", "description": "The Tier-2 invariant that proves this clause." },
+          "maps_to_unit": { "type": "string" },
+          "cites_policy": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "units": { "type": "array", "items": { "type": "string" } },
+    "out_of_scope": { "type": "array", "items": { "type": "string" } },
+    "fixtures_overview": { "type": "string" }
+  }
+}

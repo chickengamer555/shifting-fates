@@ -9,16 +9,18 @@ extends Node
 ## it is grinding, and while the wheels are down the [enum SurfaceTable.Surface] under them
 ## (found by a [SurfaceDetector]), so the rolling loop and the landing match the ground. A
 ## shift-phase activation plays the dash cue; a grapple cast plays the fire cue, a hook
-## sticking the attach cue at the anchor and a hook letting go the release cue, and while both
-## hooks pull the skater in the rope-reel loop runs; the rocket boost switches the rocket
-## loop; the keeper's [signal ScoreKeeper.combo_changed] reaches
-## [method AudioDirector.on_combo_changed]. Leaving the floor moving up at least
+## sticking the attach cue at the anchor and a hook letting go the release cue; the rocket
+## boost switches the rocket loop; the keeper's [signal ScoreKeeper.combo_changed] reaches
+## [method AudioDirector.on_combo_changed] and a banked combo (its points) to
+## [method AudioDirector.play_score_impact]. Leaving the floor moving up at least
 ## [constant OLLIE_MIN_RISE] m/s plays the ollie pop (rolling off a ledge does not), touching
 ## down plays the landing for the surface landed on (except the first touch-down after
 ## [method bind], which is the skater settling at its spawn) and each flip trick or grab plays
 ## the trick whoosh. Combo changes before that first touch-down are not forwarded either: a
 ## skater dropping onto its spawn floor builds air time, but it is no trick, so it must not
 ## sound the combo-gain hit and its sub-bass layer. Unbound, it forwards nothing.
+## [br]The keeper's combo bar and its zone ([StyleZone]) are heard through a [ZoneAudio]
+## child ([member zone_audio]), bound with the keeper.
 
 const AUDIO_DIRECTOR := preload("res://autoload/audio_director.gd")
 ## Upward speed (m/s) on leaving the floor that counts as a jump: a plain ollie is 5.
@@ -27,12 +29,16 @@ const OLLIE_MIN_RISE := 2.5
 const UNCLEAN_LAND_DB := -4.0
 ## Loudness of each grapple cast's whip, in dB. Both hooks usually cast together, doubling it.
 const GRAPPLE_FIRE_DB := -12.0
+## Points a banked combo must reach to sound the score impact (1 = any points).
+const IMPACT_MIN_POINTS := 1
 
 ## Where the sound goes. Null at ready means the [code]AudioDirector[/code] autoload; tests
 ## inject a fresh instance.
 var director: AUDIO_DIRECTOR = null
 ## Finds the ground's surface. Made at ready from the game's [SurfaceTable]; tests may swap it.
 var detector: SurfaceDetector = null
+## The combo bar's and zone's sounds, made at the first [method bind].
+var zone_audio: ZoneAudio = null
 
 var _skater: Skater = null
 var _keeper: ScoreKeeper = null
@@ -52,15 +58,17 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	if _skater == null or director == null:
 		return
-	var grinding := _skater.grind_ability != null and _skater.grind_ability.grinding
-	director.set_speed(_skater.speed)
+	var grinding := _skater.grind_ability != null \
+			and _skater.grind_ability.riding_meter()
+	# The wind hears the whole speed, a fall's counted half again, not just the flat part (a
+	# straight drop used to sound like standing still).
+	var v := _skater.velocity
+	director.set_speed(maxf(_skater.speed, v.length() + 0.5 * maxf(-v.y, 0.0)))
 	director.set_grounded(not _skater.is_airborne())
 	director.set_grinding(grinding)
 	var on_floor := _skater.is_on_floor()
 	if on_floor:
 		director.set_surface(detector.detect(_skater))
-	var grapple := _skater.grapple_ability
-	director.set_reeling(grapple != null and grapple.left_attached and grapple.right_attached)
 	if _was_on_floor and not on_floor and _skater.velocity.y >= OLLIE_MIN_RISE:
 		director.play_cue(SoundBank.OLLIE)
 	_was_on_floor = on_floor
@@ -91,6 +99,13 @@ func bind(skater: Skater, keeper: ScoreKeeper) -> void:
 		_skater.rocket_boost.deactivated.connect(_on_rocket_boost_deactivated)
 	if _keeper != null:
 		_keeper.combo_changed.connect(_on_keeper_combo_changed)
+		_keeper.combo_banked.connect(_on_keeper_combo_banked)
+	if zone_audio == null:
+		zone_audio = ZoneAudio.new()
+		zone_audio.name = "ZoneAudio"
+		add_child(zone_audio)
+	zone_audio.director = director
+	zone_audio.bind(_keeper)
 
 
 func _unbind() -> void:
@@ -106,6 +121,7 @@ func _unbind() -> void:
 		_skater.rocket_boost.deactivated.disconnect(_on_rocket_boost_deactivated)
 	if _keeper != null:
 		_keeper.combo_changed.disconnect(_on_keeper_combo_changed)
+		_keeper.combo_banked.disconnect(_on_keeper_combo_banked)
 	_skater = null
 	_keeper = null
 	if director != null:
@@ -137,7 +153,12 @@ func _on_grapple_hook_fired(_side: int) -> void:
 
 
 func _on_grapple_hook_attached(_side: int, point: Vector3) -> void:
+	# A hook carried through a portal is the same hook: no second clink or ping.
+	if _skater.grapple_ability.carrying:
+		return
 	director.play_cue(SoundBank.GRAPPLE_ATTACH, point)
+	# The clink is out at the anchor (often 100 m off): the lock-on ping says it caught.
+	director.play_cue(SoundBank.GRAPPLE_LOCK)
 
 
 func _on_grapple_hook_released(_side: int) -> void:
@@ -156,3 +177,10 @@ func _on_keeper_combo_changed(multiplier: float, _rank_name: String) -> void:
 	if not _settled:
 		return
 	director.on_combo_changed(multiplier)
+
+
+## A combo was banked on landing: the score impact, scaled by its points, layers over the
+## landing.
+func _on_keeper_combo_banked(points: int, _clean: bool) -> void:
+	if points >= IMPACT_MIN_POINTS:
+		director.play_score_impact(points)

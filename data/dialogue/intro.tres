@@ -11,7 +11,7 @@ text = "Where am I?"
 [sub_resource type="Resource" id="Line_02"]
 script = ExtResource("1_line")
 speaker = &"god"
-text = "You're in the upper echelon to godhood. You must appease the gods and show you have the skills to enter godhood"
+text = "You're in the upper echelon, the last step before godhood. You must appease the gods and prove you have the skill to join them."
 
 [sub_resource type="Resource" id="Line_03"]
 script = ExtResource("1_line")
@@ -30,17 +30,27 @@ speaker = &"god"
 text = "And you'll need to do the same for your board."
 event = &"open_board_paint"
 
+[sub_resource type="Resource" id="Line_05b"]
+script = ExtResource("1_line")
+speaker = &"player"
+text = "Wait... my leg. It snapped. How am I standing on it?"
+
+[sub_resource type="Resource" id="Line_05c"]
+script = ExtResource("1_line")
+speaker = &"god"
+text = "Here you are not made of bone, my child. Your body is your will, and your will was never broken. Your leg carries you as far as you believe it can."
+
 [sub_resource type="Resource" id="Line_06"]
 script = ExtResource("1_line")
 speaker = &"god"
-text = "Use WASD to move and Shift to do a big push"
+text = "Use {move} to move and {push} to do a big push"
 
 [sub_resource type="Resource" id="Line_07"]
 script = ExtResource("1_line")
 speaker = &"god"
-text = "You can press X to shift in and out of reality allowing for a boost of speed."
+text = "You can press {shift_phase} to shift in and out of reality allowing for a boost of speed."
 
 [resource]
 script = ExtResource("2_seq")
 id = &"intro"
-lines = Array[ExtResource("1_line")]([SubResource("Line_01"), SubResource("Line_02"), SubResource("Line_03"), SubResource("Line_04"), SubResource("Line_05"), SubResource("Line_06"), SubResource("Line_07")])
+lines = Array[ExtResource("1_line")]([SubResource("Line_01"), SubResource("Line_02"), SubResource("Line_03"), SubResource("Line_04"), SubResource("Line_05"), SubResource("Line_05b"), SubResource("Line_05c"), SubResource("Line_06"), SubResource("Line_07")])

@@ -5,17 +5,22 @@ extends Node
 ##
 ## Run it through the harness (real rendering, real physics, invisible display):
 ## [codeblock]
-## ./shoot.sh res://scenes/dev/grapple_bot.tscn <outdir> <frames> -- --scenario=zip|chain
+## ./shoot.sh res://scenes/dev/grapple_bot.tscn <outdir> <frames> -- --scenario=sling|lift|chain
 ## [/codeblock]
 ## Scenarios:
-## [br]- [code]zip[/code]: the real test level (res://scenes/main.tscn, its own progress
-##   unlocks the grapple). The skater stands 38 m in front of the two towers; the bot aims at
-##   the left tower and clicks and holds the left button, then aims at the right tower and
-##   holds the right button too: an Attack on Titan zip through the gap between them. It
-##   lets go of both [member zip_hold] seconds after the second hook sticks.
+## [br]- [code]sling[/code] (the slingshot): the real test level (res://scenes/main.tscn, its
+##   own progress unlocks the grapple). The skater stands 38 m in front of the two towers;
+##   the bot aims at the left tower and clicks and holds the left button, then aims at the
+##   right tower and holds the right button too: both ropes ease in and the skater whips
+##   round between the anchors (before Swing V3; both hooks are now two plain ropes). After
+##   [member sling_watch] seconds the bot lets go of both buttons.
 ## [br]- [code]lift[/code]: the same level and spot; the bot aims high up the left tower
-##   and holds only the left button for [member lift_hold] seconds: the lone hook reels the
-##   skater off the ground and up towards the anchor.
+##   and holds only the left button for [member lift_hold] seconds: a steep lone rope
+##   shortens to clear the ground and lifts the skater off it.
+## [br]- [code]drop[/code]: the canopy course; the skater drops from 45 m up, and once it has
+##   fallen [member drop_before_hook] m the bot aims at the canopy ahead and above and holds
+##   the left button: the line catches the fall and swings it through the bottom and back
+##   up; the bot lets go on the upswing as the climb slows ([member drop_release_rise] m/s).
 ## [br]- [code]chain[/code]: Spider-Man slings under a long high canopy (a course the bot
 ##   builds round the real skater.tscn: a floor, a 30 m high start deck and a canopy whose
 ##   underside is 60 m up). The bot holds Shift and W to roll off the deck; each time it is
@@ -33,9 +38,9 @@ const GAME_STATE := preload("res://autoload/game_state.gd")
 const SKATER_SCENE := preload("res://scenes/player/skater.tscn")
 const MAIN_SCENE := "res://scenes/main.tscn"
 const BOT_SAVE_PATH := "user://grapple_bot_save.cfg"
-## Zip: where the skater stands and the tower faces it aims at (main.tscn: towers at x +-10,
-## z -30, 2 m wide, 20 m tall).
-const ZIP_START := Vector3(0.0, 0.0, 8.0)
+## Sling and lift: where the skater stands and the tower faces it aims at (main.tscn:
+## towers at x +-10, z -30, 2 m wide, 20 m tall).
+const START_SPOT := Vector3(0.0, 0.0, 8.0)
 const LEFT_TOWER_SPOT := Vector3(-9.6, 13.0, -29.0)
 const RIGHT_TOWER_SPOT := Vector3(9.6, 13.0, -29.0)
 const LIFT_SPOT := Vector3(-9.6, 17.0, -29.0)
@@ -44,24 +49,31 @@ const DECK_TOP := 30.0
 const DECK_SIZE := Vector3(20.0, 30.0, 24.0)
 const DECK_CENTRE := Vector3(0.0, 15.0, 12.0)
 const CHAIN_START := Vector3(0.0, 30.0, 20.0)
+const DROP_START := Vector3(0.0, 45.0, -100.0)
+## Drop: the hook aims this far (m) ahead of the skater on the canopy.
+const DROP_HOOK_AHEAD := 30.0
+const HUD_SCENE := preload("res://scenes/ui/hud.tscn")
 const CANOPY_UNDERSIDE := 60.0
 const CANOPY_SIZE := Vector3(80.0, 2.0, 1200.0)
 const CANOPY_CENTRE := Vector3(0.0, 61.0, -590.0)
 const FLOOR_SIZE := Vector3(400.0, 1.0, 1600.0)
 const FLOOR_CENTRE := Vector3(0.0, -0.5, -560.0)
-## Frames after the closest pass at which the zip's kept speed is read.
-const AFTER_PASS_FRAMES := 20
+## Frames after both hooks let go over which velocity changes are still watched.
+const SLING_AFTER_FRAMES := 3
 ## Aiming: radians of error that count as on target, and frames it may take.
 const AIM_TOLERANCE := 0.01
 const AIM_FRAMES := 12
 const SCENARIO_TIMEOUT := 30.0
 const BUTTONS: Array[MouseButton] = [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]
 
-var scenario: String = "zip"
+var scenario: String = "sling"
 ## False: the bot never clicks (the lie-catcher run).
 var fire: bool = true
-## Zip: seconds both buttons stay held after the second hook sticks.
-var zip_hold: float = 2.0
+## Sling: seconds both buttons stay held after the second hook sticks.
+var sling_watch: float = 2.0
+## Drop: metres fallen before the hook, and the climbing speed (m/s) at which it lets go.
+var drop_before_hook: float = 18.0
+var drop_release_rise: float = 3.0
 ## Lift: seconds the lone left hook is held.
 var lift_hold: float = 1.2
 ## Chain: swings in a row, aim pitch above level, and release angle past straight down.
@@ -79,16 +91,24 @@ var skater: Skater = null
 var grapple: GrappleAbility = null
 var progress: GAME_STATE = null
 
-## Zip read-outs: seconds from both hooks stuck to 30 m/s (-1 if never), the fastest speed,
-## the closest pass to the anchors' midpoint, the speed there and the share of it kept
-## [constant AFTER_PASS_FRAMES] frames later, and the share of the speed kept 10 frames after
-## both buttons were let go.
-var zip_time_to_30: float = -1.0
-var zip_peak_speed: float = 0.0
-var pass_distance: float = INF
-var pass_speed: float = 0.0
-var after_pass_ratio: float = 0.0
-var release_keep_ratio: float = 0.0
+## Slingshot read-outs: seconds from both hooks stuck to 25 m/s (-1 if never), true while
+## every held frame rose, seconds from both stuck until neither is, the speed kept across
+## the launch, the biggest one-frame velocity change (m/s), the launch speed announced by
+## (no longer emitted since Swing V3), the height gained, and whether the skater
+## then fell.
+var sling_time_to_25: float = -1.0
+var sling_rising: bool = true
+var detach_time: float = -1.0
+var sling_keep: float = 0.0
+var sling_max_jerk: float = 0.0
+var launch_speed: float = 0.0
+var sling_rise: float = 0.0
+var fell_after: bool = false
+## Drop read-outs: the speed at the bottom of the swing over the free-fall speed from the
+## start height to there, and the height climbed after the bottom over the drop to it.
+var drop_bottom_ratio: float = 0.0
+var drop_rise_ratio: float = 0.0
+var drop_bottom_speed: float = 0.0
 ## Lift read-outs: height gained and metres closer to the anchor 1 s after the hook stuck,
 ## and physics frames on the floor after the skater first left it while the button was held.
 var lift_rise: float = 0.0
@@ -118,7 +138,9 @@ var chain_gain: float = 0.0
 var _time: float = 0.0
 var _held: Array[bool] = [false, false]
 var _both_since: float = -1.0
-var _since_pass: int = -1
+var _sling_y: float = 0.0
+var _last_velocity: Vector3 = Vector3.ZERO
+var _after_frames: int = 0
 var _launch_speed: float = 0.0
 
 
@@ -133,7 +155,7 @@ func _ready() -> void:
 
 
 func _start() -> void:
-	if scenario == "chain":
+	if scenario in ["chain", "drop"]:
 		_build_course()
 	else:
 		var scene := load(MAIN_SCENE) as PackedScene
@@ -156,13 +178,7 @@ func _physics_process(delta: float) -> void:
 	_time += delta
 	if skater == null:
 		return
-	var speed := skater.velocity.length()
-	if grapple.left_attached and grapple.right_attached:
-		_track_zip(speed)
-	elif _since_pass >= 0:
-		_since_pass += 1
-	if _since_pass == AFTER_PASS_FRAMES and pass_speed > 0.0:
-		after_pass_ratio = speed / pass_speed
+	_track_sling()
 
 
 func _read_args() -> void:
@@ -192,9 +208,16 @@ func _button(side: int, pressed: bool) -> void:
 	for other: int in BUTTONS.size():
 		if _held[other]:
 			event.button_mask |= 1 << (BUTTONS[other] - 1)
-	event.position = get_viewport().get_visible_rect().size * 0.5
+	event.position = _screen_centre()
 	event.global_position = event.position
 	Input.parse_input_event(event)
+
+
+## The screen centre in window pixels, as a real mouse event reports it (the window may be
+## stretched or letterboxed round the game's viewport).
+func _screen_centre() -> Vector2:
+	var viewport := get_viewport()
+	return viewport.get_screen_transform() * (viewport.get_visible_rect().size * 0.5)
 
 
 func _key(code: Key, pressed: bool) -> void:
@@ -222,7 +245,7 @@ func _aim_at(target: Vector3) -> void:
 			var motion := InputEventMouseMotion.new()
 			motion.relative = relative
 			motion.screen_relative = relative
-			motion.position = get_viewport().get_visible_rect().size * 0.5
+			motion.position = _screen_centre()
 			motion.global_position = motion.position
 			Input.parse_input_event(motion)
 		else:
@@ -243,17 +266,19 @@ func _run() -> void:
 	await _wait(0.5)
 	if scenario == "chain":
 		await _scenario_chain()
+	elif scenario == "drop":
+		await _scenario_drop()
 	elif scenario == "lift":
 		await _scenario_lift()
 	else:
-		await _scenario_zip()
+		await _scenario_sling()
 	for side: int in BUTTONS.size():
 		_button(side, false)
 	_finish()
 
 
-func _scenario_zip() -> void:
-	_place(ZIP_START, Vector3.FORWARD)
+func _scenario_sling() -> void:
+	_place(START_SPOT, Vector3.FORWARD)
 	await _wait(0.4)
 	await _aim_at(LEFT_TOWER_SPOT)
 	if fire:
@@ -262,27 +287,18 @@ func _scenario_zip() -> void:
 	await _aim_at(RIGHT_TOWER_SPOT)
 	if fire:
 		_button(1, true)
-	for i in 4:
-		await get_tree().physics_frame
-	_log("ZIP right held=%s hookable=%s at %.1f m, cam forward %s" % [
-		Input.is_action_pressed("grapple_right"), grapple.target_hookable,
-		grapple.target_distance, -skater.camera.global_basis.z])
-	var end := _time + SCENARIO_TIMEOUT
-	while _time < end and _both_since < 0.0 and fire:
-		await get_tree().physics_frame
-	await _wait(zip_hold)
-	var speed := skater.velocity.length()
+	await _wait(sling_watch)
+	_log("SLING 25 m/s after %.2f s, rising %s, let go after %.2f s keeping %.0f%% "
+		% [sling_time_to_25, sling_rising, detach_time, sling_keep * 100.0]
+		+ "(launched at %.1f m/s), worst jerk %.1f m/s, rose %.1f m, fell %s" % [launch_speed,
+		sling_max_jerk, sling_rise, fell_after])
 	_button(0, false)
 	_button(1, false)
-	await _wait(10.0 / Engine.physics_ticks_per_second)
-	if speed > 0.0:
-		release_keep_ratio = skater.velocity.length() / speed
-	_log("ZIP let go at %.1f m/s, %.1f m/s 10 frames later" % [speed, skater.velocity.length()])
-	await _wait(1.5)
+	await _wait(1.0)
 
 
 func _scenario_lift() -> void:
-	_place(ZIP_START, Vector3.FORWARD)
+	_place(START_SPOT, Vector3.FORWARD)
 	await _wait(0.4)
 	await _aim_at(LIFT_SPOT)
 	if fire:
@@ -309,6 +325,52 @@ func _scenario_lift() -> void:
 		lift_rise, lift_closer, lift_floor_frames, skater.velocity.length()])
 	_button(0, false)
 	await _wait(1.0)
+
+
+func _scenario_drop() -> void:
+	_place(DROP_START, Vector3.FORWARD)
+	var start_y := skater.global_position.y
+	var end := _time + SCENARIO_TIMEOUT
+	while _time < end and skater.global_position.y > start_y - drop_before_hook:
+		await get_tree().physics_frame
+	var hand := _hand_point()
+	await _aim_at(Vector3(hand.x, CANOPY_UNDERSIDE, hand.z - DROP_HOOK_AHEAD))
+	if not fire:
+		return
+	_button(0, true)
+	for i in 4:
+		await get_tree().physics_frame
+	if not grapple.left_attached:
+		_log("DROP the hook missed")
+		_button(0, false)
+		return
+	var bottom_y := INF
+	var top_y := -INF
+	var climb := 0.0
+	while _time < end:
+		var y := skater.global_position.y
+		if y < bottom_y:
+			bottom_y = y
+			drop_bottom_speed = skater.velocity.length()
+		climb = maxf(climb, skater.velocity.y)
+		# On the upswing, once the climb has got going and is slowing down again.
+		if climb > drop_release_rise * 2.0 and skater.velocity.y < drop_release_rise:
+			break
+		await get_tree().physics_frame
+	_button(0, false)
+	_log("DROP let go at %.1f m/s, y %.1f" % [skater.velocity.length(), skater.global_position.y])
+	while _time < end and skater.velocity.y > 0.0:
+		top_y = maxf(top_y, skater.global_position.y)
+		await get_tree().physics_frame
+	top_y = maxf(top_y, skater.global_position.y)
+	var drop := start_y - bottom_y
+	var free_fall := sqrt(2.0 * skater.body_gravity().length() * maxf(drop, 0.0))
+	drop_bottom_ratio = drop_bottom_speed / free_fall if free_fall > 0.0 else 0.0
+	drop_rise_ratio = (top_y - bottom_y) / drop if drop > 0.0 else 0.0
+	_log("DROP fell %.1f m to y %.1f at %.1f m/s (free fall %.1f: %.0f%%), climbed to y %.1f "
+		% [drop, bottom_y, drop_bottom_speed, free_fall, drop_bottom_ratio * 100.0, top_y]
+		+ "(%.0f%% of the drop)" % (drop_rise_ratio * 100.0))
+	await _wait(0.5)
 
 
 func _hand_point() -> Vector3:
@@ -393,21 +455,41 @@ func _place(at: Vector3, facing: Vector3) -> void:
 	skater.camera_rig.snap_behind(skater.global_position, skater.heading)
 
 
-func _track_zip(speed: float) -> void:
-	if _both_since < 0.0:
+func _track_sling() -> void:
+	var both := grapple.left_attached and grapple.right_attached
+	var velocity := skater.velocity
+	if both and _both_since < 0.0:
 		_both_since = _time
-	zip_peak_speed = maxf(zip_peak_speed, speed)
-	if zip_time_to_30 < 0.0 and speed >= 30.0:
-		zip_time_to_30 = _time - _both_since
-	var hand := skater.global_position + Vector3.UP * grapple.fire_height
-	var distance := hand.distance_to((grapple.left_anchor + grapple.right_anchor) * 0.5)
-	if distance < pass_distance:
-		pass_distance = distance
-		pass_speed = speed
-		_since_pass = 0
-		after_pass_ratio = 0.0
-	elif _since_pass >= 0:
-		_since_pass += 1
+		_sling_y = skater.global_position.y
+	if _both_since < 0.0 or _after_frames > SLING_AFTER_FRAMES:
+		_last_velocity = velocity
+		_track_fall()
+		return
+	var speed := velocity.length()
+	sling_max_jerk = maxf(sling_max_jerk, (velocity - _last_velocity).length())
+	if sling_time_to_25 < 0.0 and speed >= 25.0:
+		sling_time_to_25 = _time - _both_since
+	if both:
+		if _time - _both_since > 0.02 and velocity.y <= 0.0:
+			sling_rising = false
+	else:
+		if detach_time < 0.0:
+			detach_time = _time - _both_since
+			var before := _last_velocity.length()
+			sling_keep = speed / before if before > 0.0 else 0.0
+		_after_frames += 1
+	_last_velocity = velocity
+	_track_fall()
+
+
+func _track_fall() -> void:
+	if _both_since < 0.0:
+		return
+	var rise := skater.global_position.y - _sling_y
+	if rise > sling_rise:
+		sling_rise = rise
+	elif sling_rise > 1.0 and skater.velocity.y < 0.0:
+		fell_after = true
 
 
 func _build_course() -> void:
@@ -442,6 +524,9 @@ func _build_course() -> void:
 	skater = SKATER_SCENE.instantiate() as Skater
 	level.add_child(skater)
 	skater.bind_progress(progress)
+	var hud := HUD_SCENE.instantiate() as Hud
+	level.add_child(hud)
+	hud.bind(skater, null)
 
 
 func _add_box(box_name: String, centre: Vector3, size: Vector3, color: Color) -> void:
@@ -466,11 +551,11 @@ func _add_box(box_name: String, centre: Vector3, size: Vector3, color: Color) ->
 
 func _finish() -> void:
 	finished = true
-	_log("RESULT %s DONE zip_time_to_30=%.2f zip_peak=%.1f pass=%.2f m at %.1f m/s kept %.2f "
-		% [scenario, zip_time_to_30, zip_peak_speed, pass_distance, pass_speed,
-		after_pass_ratio] + "release_keep=%.2f unasked=%d hooks=%s peaks=%s releases=%s gain=%.2f"
-		% [release_keep_ratio, unasked_releases, hook_speeds, swing_peaks, release_speeds,
-		chain_gain])
+	_log("RESULT %s DONE to25=%.2f detach=%.2f keep=%.2f jerk=%.1f rise=%.1f fell=%s unasked=%d "
+		% [scenario, sling_time_to_25, detach_time, sling_keep, sling_max_jerk, sling_rise,
+		fell_after, unasked_releases] + "hooks=%s peaks=%s releases=%s gain=%.2f lift=%.1f/%.1f/%d"
+		% [hook_speeds, swing_peaks, release_speeds, chain_gain, lift_rise, lift_closer,
+		lift_floor_frames] + " drop=%.2f/%.2f" % [drop_bottom_ratio, drop_rise_ratio])
 	if quit_when_done:
 		get_tree().quit()
 

@@ -1,14 +1,14 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b8qr87h2rvb50"]
 
-[ext_resource type="Script" path="res://scripts/levels/intro_level.gd" id="1_intro"]
+[ext_resource type="Script" uid="uid://chn8mk1jqmn6d" path="res://scripts/levels/intro_level.gd" id="1_intro"]
 [ext_resource type="PackedScene" path="res://scenes/world/portal.tscn" id="2_portal"]
 [ext_resource type="PackedScene" path="res://scenes/world/invisible_barrier.tscn" id="3_barrier"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_box.tscn" id="4_dialogue"]
 [ext_resource type="PackedScene" path="res://Assets/Levels/level 1.tscn" id="5_next_art"]
-[ext_resource type="PackedScene" path="res://Assets/Levels/intro level.tscn" id="6_art"]
-[ext_resource type="FontFile" path="res://third_party/fonts/cinzel/Cinzel-Variable.ttf" id="7_cinzel"]
-[ext_resource type="Script" path="res://scripts/world/level_bounds.gd" id="95_level_bounds"]
-[ext_resource type="Script" path="res://scripts/world/surface_guard.gd" id="96_surface_guard"]
+[ext_resource type="PackedScene" uid="uid://dxdsr0sl61r75" path="res://Assets/Levels/intro level.tscn" id="6_art"]
+[ext_resource type="FontFile" uid="uid://m2hdjxywt3ym" path="res://third_party/fonts/cinzel/Cinzel-Variable.ttf" id="7_cinzel"]
+[ext_resource type="Script" uid="uid://rgpgnddrgghr" path="res://scripts/world/level_bounds.gd" id="95_level_bounds"]
+[ext_resource type="Script" uid="uid://yxoipb0wcsjm" path="res://scripts/world/surface_guard.gd" id="96_surface_guard"]
 
 [sub_resource type="StandardMaterial3D" id="cross_mat"]
 albedo_color = Color(1, 0.85, 0.4, 1)
@@ -26,9 +26,29 @@ size = Vector3(0.8, 6, 0.8)
 material = SubResource("cross_mat")
 size = Vector3(4, 0.8, 0.8)
 
-[sub_resource type="FontVariation" id="banner_font"]
-base_font = ExtResource("7_cinzel")
-variation_opentype = {2003265652: 680}
+[sub_resource type="StandardMaterial3D" id="rope_mat"]
+albedo_color = Color(0.4, 0.05, 0.09, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="rope_mesh"]
+material = SubResource("rope_mat")
+top_radius = 0.35
+bottom_radius = 0.35
+height = 10.0
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="spreader_mat"]
+albedo_color = Color(0.72, 0.08, 0.15, 1)
+metallic = 0.5
+roughness = 0.35
+emission_enabled = true
+emission = Color(0.85, 0.1, 0.2, 1)
+emission_energy_multiplier = 0.8
+
+[sub_resource type="BoxMesh" id="spreader_mesh"]
+material = SubResource("spreader_mat")
+size = Vector3(106, 0.9, 0.9)
 
 [sub_resource type="StandardMaterial3D" id="banner_edge_mat"]
 render_priority = 1
@@ -52,6 +72,12 @@ albedo_color = Color(0.42, 0.03, 0.08, 0.94)
 material = SubResource("banner_plate_mat")
 size = Vector2(102, 13)
 
+[sub_resource type="FontVariation" id="banner_font"]
+base_font = ExtResource("7_cinzel")
+variation_opentype = {
+2003265652: 680
+}
+
 [sub_resource type="Gradient" id="glow_falloff"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
 
@@ -68,30 +94,9 @@ shading_mode = 0
 vertex_color_use_as_albedo = true
 albedo_texture = SubResource("glow_texture")
 billboard_mode = 3
-
-[sub_resource type="StandardMaterial3D" id="rope_mat"]
-albedo_color = Color(0.4, 0.05, 0.09, 1)
-roughness = 0.9
-
-[sub_resource type="StandardMaterial3D" id="spreader_mat"]
-albedo_color = Color(0.72, 0.08, 0.15, 1)
-metallic = 0.5
-roughness = 0.35
-emission_enabled = true
-emission = Color(0.85, 0.1, 0.2, 1)
-emission_energy_multiplier = 0.8
-
-[sub_resource type="CylinderMesh" id="rope_mesh"]
-material = SubResource("rope_mat")
-top_radius = 0.35
-bottom_radius = 0.35
-height = 10.0
-radial_segments = 8
-rings = 1
-
-[sub_resource type="BoxMesh" id="spreader_mesh"]
-material = SubResource("spreader_mat")
-size = Vector3(106, 0.9, 0.9)
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
 
 [sub_resource type="QuadMesh" id="trail_mesh"]
 material = SubResource("trail_mat")
@@ -100,8 +105,7 @@ size = Vector2(10, 10)
 [sub_resource type="Gradient" id="trail_fade"]
 colors = PackedColorArray(1, 0.35, 0.42, 0.3, 0.85, 0.08, 0.18, 0)
 
-
-[node name="Intro" type="Node3D"]
+[node name="Intro" type="Node3D" unique_id=1269860719]
 script = ExtResource("1_intro")
 dialogue_id = &"intro"
 advances_level = false
@@ -110,81 +114,94 @@ trick_gate = 1
 scoring = false
 metadata/verify_unit = "IntroLevel"
 
-[node name="Art" parent="." instance=ExtResource("6_art")]
+[node name="Art" parent="." unique_id=295727335 instance=ExtResource("6_art")]
 
-[node name="SpawnPoint" type="Marker3D" parent="."]
+[node name="SpawnPoint" type="Marker3D" parent="." unique_id=15003702]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 110, 0.1, 30)
 
-[node name="Portal" parent="." instance=ExtResource("2_portal")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 110, 0, -60)
+[node name="Portal" parent="." unique_id=254708481 instance=ExtResource("2_portal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 132.02687, 32.03782, -101.89383)
 preview_scene = ExtResource("5_next_art")
 opens_onto = 1
+rim_color = Color(0.38431373, 0, 0.03529412, 1)
+auto_rim_color = false
+rim_core_color = Color(0.60784316, 0.101960786, 0.16470589, 1)
+rim_core_mix = 0.0
+mist_amount = 0.0
+sparkle_amount = 0.75
+sparkle_color = Color(0.9882353, 0.0627451, 0.3137255, 1)
+view_tint_amount = 0.6
+light_energy = 1.9
+motes_color = Color(0.31299153, 1, 0.9244628, 0.9019608)
+opening_radius = 4.55
+follow_art_marker = false
+metadata/verify_unit = "Portal"
 
-[node name="Barriers" type="Node3D" parent="."]
+[node name="Barriers" type="Node3D" parent="." unique_id=438063717]
 script = ExtResource("95_level_bounds")
 
-[node name="North" parent="Barriers" instance=ExtResource("3_barrier")]
+[node name="North" parent="Barriers" unique_id=448047216 instance=ExtResource("3_barrier")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 135, 210, -380)
 size = Vector3(400, 420, 1)
 floor_color = Color(0.898, 0, 0.235, 1)
 
-[node name="South" parent="Barriers" instance=ExtResource("3_barrier")]
+[node name="South" parent="Barriers" unique_id=1916407550 instance=ExtResource("3_barrier")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 135, 210, 100)
 size = Vector3(400, 420, 1)
 floor_color = Color(0.898, 0, 0.235, 1)
 
-[node name="East" parent="Barriers" instance=ExtResource("3_barrier")]
+[node name="East" parent="Barriers" unique_id=151657750 instance=ExtResource("3_barrier")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 335, 210, -140)
 size = Vector3(1, 420, 480)
 floor_color = Color(0.898, 0, 0.235, 1)
 
-[node name="West" parent="Barriers" instance=ExtResource("3_barrier")]
+[node name="West" parent="Barriers" unique_id=1680195059 instance=ExtResource("3_barrier")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65, 210, -140)
 size = Vector3(1, 420, 480)
 floor_color = Color(0.898, 0, 0.235, 1)
 
-[node name="WalkwayGuard" type="Node3D" parent="."]
+[node name="WalkwayGuard" type="Node3D" parent="." unique_id=439682926]
 script = ExtResource("96_surface_guard")
 surface_path = NodePath("../Art/Objects/Square")
 
-[node name="TitleCross" type="Node3D" parent="."]
+[node name="TitleCross" type="Node3D" parent="." unique_id=1426286466]
 visible = false
 
-[node name="Cross" type="Node3D" parent="TitleCross"]
+[node name="Cross" type="Node3D" parent="TitleCross" unique_id=1347823592]
 transform = Transform3D(3.5, 0, 0, 0, 3.5, 0, 0, 0, 3.5, 0, 0, 0)
 
-[node name="Upright" type="MeshInstance3D" parent="TitleCross/Cross"]
+[node name="Upright" type="MeshInstance3D" parent="TitleCross/Cross" unique_id=470082342]
 mesh = SubResource("cross_upright_mesh")
 
-[node name="Beam" type="MeshInstance3D" parent="TitleCross/Cross"]
+[node name="Beam" type="MeshInstance3D" parent="TitleCross/Cross" unique_id=1516389372]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 mesh = SubResource("cross_beam_mesh")
 
-[node name="Tow" type="Node3D" parent="TitleCross"]
+[node name="Tow" type="Node3D" parent="TitleCross" unique_id=1923472493]
 
-[node name="Rope" type="MeshInstance3D" parent="TitleCross/Tow"]
+[node name="Rope" type="MeshInstance3D" parent="TitleCross/Tow" unique_id=2099580798]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -5, 0)
 cast_shadow = 0
 mesh = SubResource("rope_mesh")
 
-[node name="Banner" type="Node3D" parent="TitleCross/Tow"]
+[node name="Banner" type="Node3D" parent="TitleCross/Tow" unique_id=1666478649]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -10, 0)
 
-[node name="Spreader" type="MeshInstance3D" parent="TitleCross/Tow/Banner"]
+[node name="Spreader" type="MeshInstance3D" parent="TitleCross/Tow/Banner" unique_id=723006583]
 cast_shadow = 0
 mesh = SubResource("spreader_mesh")
 
-[node name="BannerEdge" type="MeshInstance3D" parent="TitleCross/Tow/Banner"]
+[node name="BannerEdge" type="MeshInstance3D" parent="TitleCross/Tow/Banner" unique_id=405233368]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -7.9, -0.05)
 cast_shadow = 0
 mesh = SubResource("banner_edge_mesh")
 
-[node name="BannerPlate" type="MeshInstance3D" parent="TitleCross/Tow/Banner"]
+[node name="BannerPlate" type="MeshInstance3D" parent="TitleCross/Tow/Banner" unique_id=483143558]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -7.9, 0)
 cast_shadow = 0
 mesh = SubResource("banner_plate_mesh")
 
-[node name="Billboard" type="Label3D" parent="TitleCross/Tow/Banner"]
+[node name="Billboard" type="Label3D" parent="TitleCross/Tow/Banner" unique_id=860705503]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -7.9, 0.1)
 pixel_size = 0.05
 render_priority = 4
@@ -196,17 +213,17 @@ font = SubResource("banner_font")
 font_size = 256
 outline_size = 18
 
-[node name="Trail" type="CPUParticles3D" parent="TitleCross"]
+[node name="Trail" type="CPUParticles3D" parent="TitleCross" unique_id=1195421371]
 emitting = false
 amount = 60
 lifetime = 1.4
-local_coords = false
 mesh = SubResource("trail_mesh")
 emission_shape = 3
 emission_box_extents = Vector3(9, 24, 1)
 gravity = Vector3(0, 0, 0)
 color_ramp = SubResource("trail_fade")
 
-[node name="UI" type="CanvasLayer" parent="."]
+[node name="UI" type="CanvasLayer" parent="." unique_id=551158295]
 
-[node name="DialogueBox" parent="UI" instance=ExtResource("4_dialogue")]
+[node name="DialogueBox" parent="UI" unique_id=2145230899 instance=ExtResource("4_dialogue")]
+layout_mode = 3

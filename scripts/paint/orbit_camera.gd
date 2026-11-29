@@ -8,6 +8,12 @@ extends Node3D
 ## The camera keeps out of level geometry ([member collision_mask]): when a wall stands
 ## between the focus and the camera it moves in front of the wall instead of clipping into it.
 
+## With [member pass_floors], hits facing up more than this count as floor and are passed.
+const FLOOR_NORMAL_Y := 0.5
+## How far past a passed floor the next look starts (m), and how many floors are passed.
+const FLOOR_SKIP_STEP := 0.01
+const MAX_FLOOR_SKIPS := 4
+
 ## Radians of turn per pixel dragged.
 @export var drag_sensitivity: float = 0.008
 ## Closest and furthest camera distance (m).
@@ -24,6 +30,9 @@ extends Node3D
 @export var wall_margin: float = 0.15
 ## The camera never comes closer to the focus than this when pushed in by a wall (m).
 @export var min_wall_reach: float = 0.25
+## True: floors (surfaces facing up) do not stop the camera, so it can swing under a model
+## standing on the ground (the board painter); walls and ceilings still do.
+@export var pass_floors: bool = false
 
 ## Current camera distance from the focus (m).
 var distance: float = 2.5:
@@ -132,8 +141,16 @@ func _keep_out_of_walls() -> void:
 	if collision_mask == 0 or camera == null or not is_inside_tree():
 		return
 	var wanted := global_transform * Vector3(0.0, 0.0, distance)
-	var query := PhysicsRayQueryParameters3D.create(global_position, wanted, collision_mask)
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	var space := get_world_3d().direct_space_state
+	var from := global_position
+	var hit: Dictionary = {}
+	for i in range(MAX_FLOOR_SKIPS + 1):
+		var query := PhysicsRayQueryParameters3D.create(from, wanted, collision_mask)
+		hit = space.intersect_ray(query)
+		if hit.is_empty() or not pass_floors or (hit["normal"] as Vector3).y < FLOOR_NORMAL_Y:
+			break
+		from = (hit["position"] as Vector3) + (wanted - from).normalized() * FLOOR_SKIP_STEP
+		hit = {}
 	var reach := distance
 	if not hit.is_empty():
 		var wall: Vector3 = hit["position"]

@@ -1,5 +1,7 @@
-// Invisible barrier hint: ordered-dither dots in the colour of the nearest material that fade
-// in as the player gets close. Dots sit on a world-space grid projected onto the face, so they
+// Invisible barrier hint: ordered-dither dots in the hue of the nearest material that fade
+// in as the player gets close. Each dot is pushed well away from that material's brightness
+// (dark on a light floor, light on a dark one), so it keeps the floor's hue but never blends
+// into it. Dots are fully solid from a third of the way in; the fade is in how many show. Dots sit on a world-space grid projected onto the face, so they
 // stay put on the wall instead of swimming with the camera. Only the side of the wall facing
 // the player shows dots: never its top, its ends or its far side, so the box itself is never
 // seen, only a wall.
@@ -13,11 +15,15 @@ uniform vec3 player_position = vec3(0.0, -100000.0, 0.0);
 // Fully hidden beyond this distance (m); fully dotted at the wall.
 uniform float reveal_distance = 6.0;
 // Distance between dot centres on the wall (m).
-uniform float dot_spacing = 0.25;
+uniform float dot_spacing = 0.4;
 // Dot radius as a fraction of the spacing.
-uniform float dot_radius = 0.22;
+uniform float dot_radius = 0.34;
 // Strongest opacity of a dot.
-uniform float max_alpha = 0.9;
+uniform float max_alpha = 1.0;
+// How far (0..1) a dot's colour is pushed from the floor's brightness towards dark or light.
+uniform float contrast = 0.85;
+// Proximity (0..1) at which a shown dot is fully opaque.
+uniform float solid_at = 0.35;
 
 // 4x4 Bayer matrix: the order in which grid cells light up as the player approaches.
 const float BAYER_4X4[16] = float[](
@@ -61,6 +67,10 @@ void fragment() {
 	if (lit < 0.5) {
 		discard;
 	}
-	ALBEDO = floor_color.rgb;
-	ALPHA = max_alpha * floor_color.a * proximity;
+	vec3 base = floor_color.rgb;
+	float luma = dot(base, vec3(0.299, 0.587, 0.114));
+	vec3 deep = base * 0.15;
+	vec3 bright = mix(base, vec3(1.0), 0.8);
+	ALBEDO = mix(base, luma > 0.4 ? deep : bright, contrast);
+	ALPHA = max_alpha * floor_color.a * clamp(proximity / solid_at, 0.0, 1.0);
 }

@@ -3,6 +3,19 @@
 [ext_resource type="Script" path="res://scripts/ui/settings_menu.gd" id="1_menu"]
 [ext_resource type="Theme" path="res://scenes/ui/themes/menu_theme.tres" id="2_theme"]
 [ext_resource type="Script" path="res://scripts/ui/wish_button.gd" id="3_wish"]
+[ext_resource type="Texture2D" path="res://scenes/ui/themes/chrome/slab_dark.png" id="4_slab"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_panel"]
+content_margin_left = 44.0
+content_margin_top = 26.0
+content_margin_right = 44.0
+content_margin_bottom = 28.0
+texture = ExtResource("4_slab")
+texture_margin_left = 30.0
+texture_margin_top = 30.0
+texture_margin_right = 30.0
+texture_margin_bottom = 38.0
+expand_margin_bottom = 8.0
 
 [sub_resource type="Gradient" id="Gradient_rule"]
 offsets = PackedFloat32Array(0, 0.5, 1)
@@ -41,33 +54,56 @@ grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="Center"]
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_panel")
 
 [node name="Layout" type="VBoxContainer" parent="Center/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="Center/Panel/Layout"]
+unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.98, 0.94, 1)
-theme_override_colors/font_shadow_color = Color(1, 0.93, 0.8, 0.16)
-theme_override_constants/shadow_offset_y = 0
-theme_override_constants/shadow_outline_size = 16
-theme_override_font_sizes/font_size = 32
-text = "Settings"
+theme_override_font_sizes/font_size = 40
+text = "SETTINGS"
 horizontal_alignment = 1
 
 [node name="TitleRule" type="TextureRect" parent="Center/Panel/Layout"]
-custom_minimum_size = Vector2(300, 1)
+custom_minimum_size = Vector2(360, 1)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
 texture = SubResource("GradientTexture2D_rule")
 expand_mode = 1
 
+[node name="Tabs" type="HBoxContainer" parent="Center/Panel/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="GeneralTab" type="Button" parent="Center/Panel/Layout/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+button_pressed = true
+text = "General"
+
+[node name="KeyboardTab" type="Button" parent="Center/Panel/Layout/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "Keyboard"
+
+[node name="ControllerTab" type="Button" parent="Center/Panel/Layout/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "Controller"
+
 [node name="Grid" type="GridContainer" parent="Center/Panel/Layout"]
 layout_mode = 2
-theme_override_constants/h_separation = 24
-theme_override_constants/v_separation = 16
+theme_override_constants/h_separation = 22
+theme_override_constants/v_separation = 8
 columns = 3
 
 [node name="MasterLabel" type="Label" parent="Center/Panel/Layout/Grid"]
@@ -83,9 +119,10 @@ size_flags_vertical = 4
 
 [node name="MasterValue" type="Label" parent="Center/Panel/Layout/Grid"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(80, 0)
+custom_minimum_size = Vector2(96, 32)
 layout_mode = 2
-horizontal_alignment = 2
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="MusicLabel" type="Label" parent="Center/Panel/Layout/Grid"]
 layout_mode = 2
@@ -100,9 +137,10 @@ size_flags_vertical = 4
 
 [node name="MusicValue" type="Label" parent="Center/Panel/Layout/Grid"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(80, 0)
+custom_minimum_size = Vector2(96, 32)
 layout_mode = 2
-horizontal_alignment = 2
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="SfxLabel" type="Label" parent="Center/Panel/Layout/Grid"]
 layout_mode = 2
@@ -117,13 +155,14 @@ size_flags_vertical = 4
 
 [node name="SfxValue" type="Label" parent="Center/Panel/Layout/Grid"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(80, 0)
+custom_minimum_size = Vector2(96, 32)
 layout_mode = 2
-horizontal_alignment = 2
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="SensitivityLabel" type="Label" parent="Center/Panel/Layout/Grid"]
 layout_mode = 2
-text = "Mouse sensitivity"
+text = "Sensitivity"
 
 [node name="SensitivitySlider" type="HSlider" parent="Center/Panel/Layout/Grid"]
 unique_name_in_owner = true
@@ -134,9 +173,10 @@ size_flags_vertical = 4
 
 [node name="SensitivityValue" type="Label" parent="Center/Panel/Layout/Grid"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(80, 0)
+custom_minimum_size = Vector2(96, 32)
 layout_mode = 2
-horizontal_alignment = 2
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="FullscreenLabel" type="Label" parent="Center/Panel/Layout/Grid"]
 layout_mode = 2
@@ -193,9 +233,60 @@ size_flags_vertical = 4
 
 [node name="CrtIntensityValue" type="Label" parent="Center/Panel/Layout/Grid"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(80, 0)
+custom_minimum_size = Vector2(96, 32)
 layout_mode = 2
-horizontal_alignment = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PhotoFolderLabel" type="Label" parent="Center/Panel/Layout/Grid"]
+layout_mode = 2
+text = "Photo folder"
+
+[node name="PhotoFolderButton" type="Button" parent="Center/Panel/Layout/Grid"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Pick the folder free cam photos are saved in"
+clip_text = true
+text_overrun_behavior = 3
+alignment = 0
+
+[node name="PhotoFolderOpen" type="Button" parent="Center/Panel/Layout/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Open the photo folder"
+text = "Open"
+
+[node name="KeyboardPage" type="ScrollContainer" parent="Center/Panel/Layout"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="KeyboardList" type="GridContainer" parent="Center/Panel/Layout/KeyboardPage"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 22
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="ControllerPage" type="ScrollContainer" parent="Center/Panel/Layout"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="ControllerList" type="GridContainer" parent="Center/Panel/Layout/ControllerPage"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 22
+theme_override_constants/v_separation = 8
+columns = 2
 
 [node name="BackButton" type="Button" parent="Center/Panel/Layout"]
 unique_name_in_owner = true
