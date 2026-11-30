@@ -1,7 +1,5 @@
 # Shifting Fates
 
-A third-person 3D skateboarding game made with Godot 4.7, by **chickengamer555**.
-
 > ## ⚠️ Read this before using anything from this repository
 >
 > | What | Can I use it? |
@@ -18,23 +16,6 @@ A third-person 3D skateboarding game made with Godot 4.7, by **chickengamer555**
 > Chicken
 > ```
 
-## Features
-
-- Momentum-based skating with a free-orbit third-person camera.
-- Air tricks, grabs, manuals and a style zone that rewards trick variety.
-- Rail and wall grinding with a balance minigame.
-- **Shift**: dash and phase out of reality, through phaseable walls.
-- God-given gifts: grapple hooks and a rocket booster.
-- Paint your own body and board after you lose your physical form.
-- Courses, time trials and portals that open onto the next level.
-
-See [docs/CONTROLS.md](docs/CONTROLS.md) for the full control list.
-
-## Project layout
-
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the folder layout and code
-conventions.
-
 ## License summary
 
 - **Code:** [MIT License with attribution](LICENSE). Use it, change it, even sell
@@ -47,10 +28,5 @@ conventions.
 
 For permission to use the art, open an issue or contact
 [chickengamer555](https://github.com/chickengamer555) on GitHub.
-
-## Credits
-
-Created by chickengamer555. Built with the [Godot Engine](https://godotengine.org).
-Third-party credits are in [THIRD_PARTY.md](THIRD_PARTY.md).
 
 Copyright (c) 2026 chickengamer555.
