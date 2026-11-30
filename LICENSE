@@ -1,0 +1,39 @@
+MIT License with Attribution Requirement
+
+Copyright (c) 2026 chickengamer555
+
+SCOPE: This license covers the SOURCE CODE of Shifting Fates only (GDScript files and
+scene, resource and project configuration). It does NOT cover the art, music, sound
+effects, levels, environments, models, textures, UI art, story, characters or dialogue
+text. Those are All Rights Reserved: see ASSETS_LICENSE.md. Third-party material is
+listed in THIRD_PARTY.md and keeps its own license.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+1. The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+2. Attribution. Any project, game, product or other work that uses or is based
+   on the Software, or on any substantial portion of it, must give clear credit
+   to the original author in a place where users can see it (for example the
+   game's credits screen, the "About" page, or the README and store page). The
+   credit must name the author and link to the original repository, like this:
+
+       Contains code from Shifting Fates by chickengamer555
+       https://github.com/chickengamer555/shifting-fates
+
+   You must not remove this credit, and you must not present the code, or work
+   based on it, as entirely your own.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
