@@ -7,7 +7,7 @@ A third-person 3D skateboarding game made with Godot 4.7, by **chickengamer555**
 > | What | Can I use it? |
 > |---|---|
 > | **Art, music, sound effects, levels, models, textures, UI art, story, characters, dialogue** | **No.** All Rights Reserved. You may not copy, reuse, redistribute, sell, remix or train AI on any of it. See [ASSETS_LICENSE.md](ASSETS_LICENSE.md). |
-> | **Code** (GDScript, scenes and project configuration) | **Yes**, under the [MIT License with an attribution requirement](LICENSE). You **must** visibly credit chickengamer555 and link to this repository in anything that uses it. |
+> | **Code** (GDScript, scenes and project configuration) | **Yes**, under the [MIT License with an attribution requirement](LICENSE). You **must** visibly credit **Chicken** in anything that uses it. |
 > | **Third-party files** (fonts, some CC0 sounds and models) | Under their own licenses. See [THIRD_PARTY.md](THIRD_PARTY.md). |
 >
 > Being public on GitHub does **not** make the art free to use. Forking this repository
@@ -15,16 +15,8 @@ A third-person 3D skateboarding game made with Godot 4.7, by **chickengamer555**
 > add this credit where your players can see it:
 >
 > ```
-> Contains code from Shifting Fates by chickengamer555
-> https://github.com/chickengamer555/shifting-fates
+> Chicken
 > ```
-
-## About the game
-
-After a career-ending wipeout, a skater wakes up in hospital and is visited by God. They
-make one wish: to become the best skateboarder in the universe. To earn it, they have to
-shift the fates and impress a whole pantheon of gods, one level at a time. Each god hands
-out new powers along the way.
 
 ## Features
 
@@ -38,15 +30,6 @@ out new powers along the way.
 
 See [docs/CONTROLS.md](docs/CONTROLS.md) for the full control list.
 
-## Running
-
-1. Install [Godot 4.7](https://godotengine.org/download) (standard build).
-2. Clone this repository and open `project.godot` in Godot.
-3. Press F5.
-
-Some level art uses models whose license is unconfirmed, so it is not in this repository.
-Those levels only load on the author's machine.
-
 ## Project layout
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the folder layout and code
@@ -55,8 +38,8 @@ conventions.
 ## License summary
 
 - **Code:** [MIT License with attribution](LICENSE). Use it, change it, even sell
-  things made with it, but you must keep the copyright notice and give chickengamer555
-  visible credit with a link to this repository.
+  things made with it, but you must keep the copyright notice and give visible credit
+  to **Chicken**.
 - **Everything else made by chickengamer555** (art, music, sound, levels, story,
   characters, dialogue, the name "Shifting Fates", logo and icon): **All Rights
   Reserved.** See [ASSETS_LICENSE.md](ASSETS_LICENSE.md).
